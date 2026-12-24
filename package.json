@@ -42,7 +42,6 @@
   "files": [
     "dist",
     "API.md",
-    "NOTICE",
     "CHANGELOG.md"
   ],
   "scripts": {

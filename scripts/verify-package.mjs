@@ -29,9 +29,9 @@ try {
   for (const path of members)
     assert.match(
       path,
-      /^package\/(?:(?:README|CHANGELOG|API)\.md|package\.json|LICENSE|NOTICE|dist\/[\w.-]+\.(js|cjs|ts|cts))$/,
+      /^package\/(?:(?:README|CHANGELOG|API)\.md|package\.json|LICENSE|dist\/[\w.-]+\.(js|cjs|ts|cts))$/,
     )
-  for (const name of ['README.md', 'API.md', 'NOTICE', 'CHANGELOG.md', 'LICENSE', 'package.json'])
+  for (const name of ['README.md', 'API.md', 'CHANGELOG.md', 'LICENSE', 'package.json'])
     assert(members.includes('package/' + name), name)
   const manifest = JSON.parse(
     execFileSync('tar', ['-xOzf', file, 'package/package.json'], { encoding: 'utf8' }),
