@@ -1,7 +1,9 @@
 import WeCom, {
   BotClient,
+  CustomizedClient,
   HardwareClient,
   ProviderClient,
+  SheetWebhookClient,
   type APIPromise,
   type CustomRequest,
   type RequestClient,
@@ -51,14 +53,15 @@ app.request({ ...custom, query: { access_token: 'override' } })
 app.request({ ...custom, body: { key: 'override' } })
 // @ts-expect-error 禁止为自定义请求自行开启重试
 app.request({ ...custom, retry: true })
-const member: UserGetResponse = await app.users.get({ userid: 'id' })
+const member: UserGetResponse = await app.user.get({ userid: 'id' })
 const id: string = member.userid
 const attribute: string | undefined = member.extattr?.attrs?.[0]?.text?.value
-const created = await app.users.create({ userid: 'u', name: 'U', email: 'u@example.org' })
+const sync = WeCom.forContactSync({ corpId: 'c', corpSecret: 's' })
+const created = await sync.user.create({ userid: 'u', name: 'U', email: 'u@example.org' })
 const newDepartment: number | undefined = created.created_department_list?.department_info?.[0]?.id
 // @ts-expect-error 新建的部门通过 department_info 返回
 created.created_department_list?.map(Number)
-const cardUpdate = await app.messages.updateTemplateCard({
+const cardUpdate = await app.message.updateTemplateCard({
   agentid: 1,
   response_code: 'code',
   button: { replace_name: '已处理' },
@@ -66,24 +69,24 @@ const cardUpdate = await app.messages.updateTemplateCard({
 const failed: string[] | undefined = cardUpdate.invaliduser
 // @ts-expect-error 更新卡片返回账号数组
 cardUpdate.invaliduser?.split('|')
-const sheet = await app.docs.smartSheet.getRecords({ docid: 'd', sheet_id: 's' })
+const sheet = await app.weDoc.smartSheet.getRecords({ docid: 'd', sheet_id: 's' })
 const recordId: string | undefined = sheet.records?.[0]?.record_id
-const approval = await app.oa.getApprovalInfo({ starttime: 1, endtime: 2 })
+const approval = await app.oa.approval.getApprovalInfo({ starttime: 1, endtime: 2 })
 const next: string | undefined = approval.new_next_cursor
-const menus = await app.menus.get({ agentid: 1 })
+const menus = await app.menu.get({ agentid: 1 })
 const menuKey: string | undefined = menus.button?.[0]?.sub_button?.[0]?.key
-const info = await app.meetings.getInfo({ meetingid: 'meeting' })
+const info = await app.meeting.getInfo({ meetingid: 'meeting' })
 const muted: boolean | 0 | 1 | 2 | undefined = info.settings?.enable_enter_mute
-const recordings = await app.meetings.record.list({ start_time: 1, end_time: 2 })
+const recordings = await app.meeting.record.list({ start_time: 1, end_time: 2 })
 const fileId: string | undefined =
   recordings.record_list?.[0]?.record_file_list?.[0]?.record_file_id
 void [attribute, newDepartment, failed, recordId, next, menuKey, muted, fileId]
-app.miniPrograms.jsCodeToSession({ js_code: 'code', grant_type: 'authorization_code' })
+app.miniProgram.jsCodeToSession({ js_code: 'code', grant_type: 'authorization_code' })
 // @ts-expect-error 小程序登录必须传入固定授权类型
-app.miniPrograms.jsCodeToSession({ js_code: 'code' })
+app.miniProgram.jsCodeToSession({ js_code: 'code' })
 // @ts-expect-error 商品描述和价格均必填
-app.externalContacts.updateProductAlbum({ product_id: 'p', price: 100 })
-app.externalContacts.momentStrategy.create({
+app.externalContact.product.updateProductAlbum({ product_id: 'p', price: 100 })
+app.externalContact.momentStrategy.create({
   strategy_name: 'team',
   admin_list: ['u'],
   privilege: { send_moment: false },
@@ -94,25 +97,24 @@ const text: MessageSendParams = {
   msgtype: 'text',
   text: { content: 'hello' },
 }
-await app.messages.send(text, { timeout: 3000 })
+await app.message.send(text, { timeout: 3000 })
 // @ts-expect-error Missing recipient
-await app.messages.send({ agentid: 1, msgtype: 'text', text: { content: 'text' } })
+await app.message.send({ agentid: 1, msgtype: 'text', text: { content: 'text' } })
 // @ts-expect-error Incorrect discriminant
-await app.messages.send({ agentid: 1, touser: 'x', msgtype: 'image', text: { content: 'x' } })
+await app.message.send({ agentid: 1, touser: 'x', msgtype: 'image', text: { content: 'x' } })
 // @ts-expect-error Invalid payload for the selected type
-await app.messages.send({ ...text, image: { media_id: 'media' } })
+await app.message.send({ ...text, image: { media_id: 'media' } })
 // @ts-expect-error Object spelling must follow protocol
-await app.users.get({ userId: 'id' })
+await app.user.get({ userId: 'id' })
 // @ts-expect-error Invalid argument type
-await app.users.get({ userid: 1 })
+await app.user.get({ userid: 1 })
 // @ts-expect-error No token override
-await app.users.get({ userid: 'x', access_token: 'x' })
+await app.user.get({ userid: 'x', access_token: 'x' })
 // @ts-expect-error Incomplete explicit credentials
 new WeCom({ corpId: 'corp' })
 // @ts-expect-error Directories require a different credential
-app.users.listIds()
-const sync = WeCom.forContactSync({ corpId: 'c', corpSecret: 's' })
-for await (const item of sync.users.listIds()) {
+app.user.listId()
+for await (const item of sync.user.listId()) {
   const userid: string = item.userid
   void userid
   // @ts-expect-error Third-party identifier not available as a string
@@ -125,29 +127,76 @@ const suite = new ThirdPartyClient({
   suiteTicket: async () => 'ticket',
 })
 const tenant = suite.forCorp({ authCorpId: 'corp', permanentCode: 'code' })
+const customized = new CustomizedClient({ corpId: 'c', permanentCode: 'p' })
+const write = { userid: 'u', name: 'U', email: 'u@example.org' }
+tenant.user.create(write)
+sync.users.create(write)
+// @ts-expect-error 普通自建应用不能创建成员
+app.user.create(write)
+// @ts-expect-error 兼容路径也不能以普通自建应用身份写通讯录
+app.users.create(write)
+// @ts-expect-error 代开发应用不能删除成员
+customized.user.delete({ userid: 'u' })
+tenant.user.listSelectedTicketUser({ selected_ticket: 't' })
+// @ts-expect-error 选人票据仅适用于第三方授权企业
+app.user.listSelectedTicketUser({ selected_ticket: 't' })
+sync.auth.getTfaInfo({ code: 'c' })
+sync.user.tfaSucc({ userid: 'u', tfa_code: 't' })
+// @ts-expect-error 第三方应用不能提交二次验证
+tenant.user.tfaSucc({ userid: 'u', tfa_code: 't' })
+app.oa.meetingRoom.list()
+app.kf.knowledge.listGroup()
+app.security.network.getServerDomainIp()
+// @ts-expect-error 会议室接口仅支持自建应用
+tenant.oa.meetingRoom.list()
+// @ts-expect-error 代开发应用不能访问客服知识库
+customized.kf.knowledge.listGroup()
+// @ts-expect-error 代开发应用不能管理可信设备
+customized.security.trustDevice.list({ type: 1 })
+// @ts-expect-error 企业域名 IP 仅支持自建应用
+tenant.security.network.getServerDomainIp()
+// @ts-expect-error 代开发应用不能获取自建应用群聊
+customized.appChat.get({ chatid: 'c' })
+customized.corpGroup.unionIdToPendingId({ unionid: 'u', openid: 'o' })
+// @ts-expect-error 必须使用共享的自建应用或代开发应用
+tenant.corpGroup.unionIdToPendingId({ unionid: 'u', openid: 'o' })
+suite.service.auth.getPermanentCodeV2({ auth_code: 'code' })
+tenant.service.auth.getAuthInfoV2()
+// @ts-expect-error 查询授权企业信息前须绑定企业
+suite.service.auth.getAuthInfoV2()
+const oldGet: typeof app.user.get = app.users.get
+const oldApproval: typeof app.oa.approval.getApprovalDetail = app.oa.getApprovalDetail
+const oldList: typeof tenant.user.listId = tenant.users.listIds
+void [oldGet, oldApproval, oldList]
 // @ts-expect-error 第三方应用不能获取自建应用群聊
-tenant.appChats.get({ chatid: 'c' })
+tenant.appChat.get({ chatid: 'c' })
 // @ts-expect-error 第三方应用不能调用自定义菜单接口
-tenant.menus.get({ agentid: 1 })
-for await (const row of tenant.users.listIds()) {
+tenant.menu.get({ agentid: 1 })
+for await (const row of tenant.user.listId()) {
   const open: string = row.open_userid
   void open
   // @ts-expect-error Third-party users do not carry a plain userid
   void row.userid
 }
 // @ts-expect-error Unbound suite
-suite.users.get({ userid: 'x' })
+suite.user.get({ userid: 'x' })
 // @ts-expect-error Explicitly forbidden identity
-tenant.auth.getDownstreamAccessToken({ corpid: 'x', agentid: 1 })
+tenant.corpGroup.corp.getToken({ corpid: 'x', agentid: 1 })
 // @ts-expect-error Mobile and email both missing
-app.users.create({ userid: 'x', name: 'x' })
+sync.user.create({ userid: 'x', name: 'x' })
 // @ts-expect-error Specifying both room selectors is illegal
-app.meetings.rooms.call({ meetingid: 'm', meeting_room_id: 'r', mra_address: 'x' })
+app.meeting.rooms.call({ meetingid: 'm', meeting_room_id: 'r', mra_address: 'x' })
 const hook = new WebhookClient({ key: 'key' })
+hook.webhook.send({ msgtype: 'text', text: { content: 'ok' } })
+new SheetWebhookClient({ key: 'key' }).weDoc.smartSheet.upsertByWebhook({
+  add_records: [{ values: { name: 'item' } }],
+})
+// @ts-expect-error 企业令牌不能替代智能表格的 Webhook key
+app.weDoc.smartSheet.upsertByWebhook({ add_records: [{ values: {} }] })
 // @ts-expect-error File uploads need a ticket or both parent identifiers
-app.drive.fileUpload({ file_name: 'sample', file_base64_content: 'dGVzdA==' })
+app.weDrive.file.fileUpload({ file_name: 'sample', file_base64_content: 'dGVzdA==' })
 // @ts-expect-error Time window must be complete for request type 2
-app.docs.getFormStatistic({ repeated_id: 'task', req_type: 2, start_time: 0 })
+app.weDoc.form.getFormStatistic({ repeated_id: 'task', req_type: 2, start_time: 0 })
 // @ts-expect-error Product albums only accept images
 app.media.uploadAttachment({
   media_type: 'video',
@@ -155,7 +204,7 @@ app.media.uploadAttachment({
   media: { filename: 'sample', data: Buffer.alloc(6) },
 })
 // @ts-expect-error Conditional process is missing
-app.oa.applyEvent({
+app.oa.approval.applyEvent({
   creator_userid: 'usr',
   template_id: 'id',
   use_template_approver: 0,
@@ -192,7 +241,7 @@ const renewal = {
 // @ts-expect-error 续期需要购买时长
 provider.payTool.openOrder({ business_type: 1, pay_type: 0, product_list: renewal })
 // @ts-expect-error Credentials are required to check a specific member
-app.users.checkMemberAuth()
+app.user.checkMemberAuth()
 hook.send({ msgtype: 'markdown_v2', markdown_v2: { content: 'hi' } })
 // @ts-expect-error Webhooks do not accept an agent
 hook.send({ msgtype: 'text', agentid: 1, text: { content: 'x' } })
@@ -212,16 +261,22 @@ cb.on('message.text', (evt) => {
 cb.on('message.something', () => {})
 
 // 静态条件与请求前校验一致。可选的筛选条件不能让必填参数也变为可省略。
-app.agents.replaceGroup({ reset: true })
-app.agents.replaceGroup({ grouplist: [{ name: 'team' }] })
+app.agent.group.replaceGroup({ reset: true })
+app.agent.group.replaceGroup({ grouplist: [{ name: 'team' }] })
 // @ts-expect-error 未重置分组时必须传入列表
-app.agents.replaceGroup()
+app.agent.group.replaceGroup()
 // @ts-expect-error reset 为 false 时不能省略列表
-app.agents.replaceGroup({ reset: false })
+app.agent.group.replaceGroup({ reset: false })
 const workbench = { agentid: 1, userid_list: ['u'] }
-app.agents.batchSetWorkbenchData({ ...workbench, data: { type: 'image', image: { url: 'u' } } })
-// @ts-expect-error data.type 和正文键必须对应
-app.agents.batchSetWorkbenchData({ ...workbench, data: { type: 'image', list: { items: [] } } })
+app.agent.workbench.batchSetWorkbenchData({
+  ...workbench,
+  data: { type: 'image', image: { url: 'u' } },
+})
+app.agent.workbench.batchSetWorkbenchData({
+  ...workbench,
+  // @ts-expect-error data.type 和正文键必须对应
+  data: { type: 'image', list: { items: [] } },
+})
 app.hr.getStaffInfo({ userid: 'u', get_all: true })
 app.hr.getStaffInfo({ userid: 'u', fieldids: [{ fieldid: 1 }] })
 // @ts-expect-error 未指定 get_all 时不能省略 fieldids
@@ -230,19 +285,19 @@ app.exmail.app.composeSend({ subject: 's', content: 'c', to: { userids: ['u'] } 
 // @ts-expect-error 邮件需要收件人
 app.exmail.app.composeSend({ subject: 's', content: 'c', to: {} })
 const meeting = { title: 'meeting', admin_userid: 'u' }
-app.meetings.create(meeting)
-tenant.meetings.create({ ...meeting, cal_id: 'c' })
+app.meeting.create(meeting)
+tenant.meeting.create({ ...meeting, cal_id: 'c' })
 // @ts-expect-error 授权企业必须指定日历
-tenant.meetings.create(meeting)
+tenant.meeting.create(meeting)
 const bot = new BotClient({ botId: 'b', botSecret: 's' })
-bot.bot.topic.search({ keyword_list: ['k'], permission: 0, public_range: {} })
+bot.aiBot.topic.search({ keyword_list: ['k'], permission: 0, public_range: {} })
 // @ts-expect-error permission 为 1 不能同时传 public_range
-bot.bot.topic.search({ keyword_list: ['k'], permission: 1, public_range: {} })
+bot.aiBot.topic.search({ keyword_list: ['k'], permission: 1, public_range: {} })
 const device = new HardwareClient({ modelId: 'm', modelSecret: 's', modelTicket: 't' }).forDevice({
   deviceSn: 'd',
   deviceSecret: 's',
 })
-const printer = device.hardware.device
+const printer = device.openHw.printer
 printer.reportPrinterJobStatus({ jobid: 'j', status: 1, errcode: 1, errmsg: 'error' })
 printer.reportPrinterJobStatus({ jobid: 'j', status: 2 })
 // @ts-expect-error 打印失败需要错误码和说明
@@ -252,14 +307,14 @@ printer.setPrinterJobTransResult({ ...job, type: 1, page: 1 })
 // @ts-expect-error 按页返回时必须指定页码
 printer.setPrinterJobTransResult({ ...job, type: 1 })
 
-app.messages.send({ ...text, text: { content: 'ok', extra: { value: [0, true, null] } } })
+app.message.send({ ...text, text: { content: 'ok', extra: { value: [0, true, null] } } })
 // @ts-expect-error 扩展字段必须能表示为 JSON
-app.messages.send({ ...text, text: { content: 'ok', extra: () => 1 } })
+app.message.send({ ...text, text: { content: 'ok', extra: () => 1 } })
 const to = { agentid: 1, touser: 'u' }
 const article = { title: 'title', appid: 'a' }
-app.messages.send({ ...to, msgtype: 'news', news: { articles: [{ ...article, pagepath: '/' }] } })
+app.message.send({ ...to, msgtype: 'news', news: { articles: [{ ...article, pagepath: '/' }] } })
 // @ts-expect-error 小程序图文缺少 pagepath
-app.messages.send({ ...to, msgtype: 'news', news: { articles: [article] } })
+app.message.send({ ...to, msgtype: 'news', news: { articles: [article] } })
 const notice = { card_type: 'text_notice', sub_title_text: 'ok' } as const
 const linked = { ...notice, card_action: { type: 1, url: 'https://example.org' } } as const
 hook.send({ msgtype: 'template_card', template_card: linked })
@@ -267,15 +322,15 @@ hook.send({ msgtype: 'template_card', template_card: linked })
 hook.send({ msgtype: 'template_card', template_card: notice })
 const broken = { ...notice, card_action: { type: 2 } } as const
 // @ts-expect-error 小程序跳转需要 appid
-app.messages.send({ ...to, msgtype: 'template_card', template_card: broken })
+app.message.send({ ...to, msgtype: 'template_card', template_card: broken })
 const task = { card_type: 'button_interaction', task_id: 't', main_title: { title: 't' } } as const
 // @ts-expect-error 按钮交互卡片需要 button_list
-app.messages.send({ ...to, msgtype: 'template_card', template_card: task })
+app.message.send({ ...to, msgtype: 'template_card', template_card: task })
 const badButton = { ...task, button_list: [{ text: 'ok' }] }
 // @ts-expect-error 非跳转按钮需要 key
-app.messages.send({ ...to, msgtype: 'template_card', template_card: badButton })
+app.message.send({ ...to, msgtype: 'template_card', template_card: badButton })
 
-const call = app.users.get({ userid: 'id' })
+const call = app.user.get({ userid: 'id' })
 const response: WithResponse<UserGetResponse> = await call.withResponse()
 const extra: unknown = response.data.extension
 void extra
@@ -283,7 +338,7 @@ void extra
 const name: string = response.data.name
 void name
 // @ts-expect-error 令牌方法可能使用缓存，不返回 HTTP 元数据
-app.auth.getAccessToken().withResponse()
+app.auth.getToken().withResponse()
 const stream = new ReadableStream<Uint8Array>()
 app.media.upload({ type: 'file', media: { filename: 'doc', data: stream, size: 10 } })
 // @ts-expect-error 流上传需要准确字节数

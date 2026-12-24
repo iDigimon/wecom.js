@@ -62,7 +62,7 @@ try {
     `import W = require('wecom.js')
 import C = require('wecom.js/callbacks')
 const client = new W.WeCom({corpId:'corp',corpSecret:'secret'})
-const p:Promise<W.UserGetResponse>=client.users.get({userid:'a'})
+const p:Promise<W.UserGetResponse>=client.user.get({userid:'a'})
 void C.Callback
 void p
 `,

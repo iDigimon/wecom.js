@@ -70,7 +70,11 @@ test('invalid input, missing credentials and abort cause zero I/O', async () => 
   )
   await assert.rejects(c.users.get({ userid: '字'.repeat(22) }), RequestValidationError)
   await assert.rejects(c.users.get(member, { signal: AbortSignal.abort('private') }), AbortError)
-  await assert.rejects(c.users.create({ name: 'U', userid: 'u' } as never), RequestValidationError)
+  const directory = WeCom.forContactSync({ ...auth, transport: { send } })
+  await assert.rejects(
+    directory.user.create({ name: 'U', userid: 'u' } as never),
+    RequestValidationError,
+  )
   await assert.rejects(
     c.meetings.rooms.call({ meetingid: 'x', meeting_room_id: 'a', mra_address: 'b' } as never),
     RequestValidationError,
@@ -152,16 +156,20 @@ test('typed result fields reject malformed data and preserve permission gaps and
     { created_department_list: [9] },
     { invaliduser: 'u' },
   ]
-  const c = app(async (r) => {
-    calls++
-    return r.path.endsWith('gettoken') ? token() : Response.json(replies.shift())
-  })
+  const transport: Transport = {
+    async send(r) {
+      calls++
+      return r.path.endsWith('gettoken') ? token() : Response.json(replies.shift())
+    },
+  }
+  const c = new WeCom({ ...auth, transport })
+  const directory = WeCom.forContactSync({ ...auth, transport })
   assert.equal((await c.users.get(member)).extattr, undefined)
   const result = await c.users.get(member)
   assert.equal(result.extattr?.attrs?.[0]?.text?.extra, 42)
   await assert.rejects(c.users.get(member), ResponseValidationError)
   await assert.rejects(
-    c.users.create({ userid: 'u', name: 'U', email: 'u@example.org' }),
+    directory.user.create({ userid: 'u', name: 'U', email: 'u@example.org' }),
     ResponseValidationError,
   )
   await assert.rejects(
@@ -172,7 +180,7 @@ test('typed result fields reject malformed data and preserve permission gaps and
     }),
     ResponseValidationError,
   )
-  assert.equal(calls, 6)
+  assert.equal(calls, 7)
 })
 
 test('drive file sizes retain all digits beyond the safe integer range', async () => {

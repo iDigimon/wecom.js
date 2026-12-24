@@ -4,6 +4,7 @@ import { inspect } from 'node:util'
 import WeCom, {
   APIError,
   HardwareClient,
+  ThirdPartyClient,
   ConnectionError,
   ResponseValidationError,
   RequestValidationError,
@@ -12,6 +13,45 @@ import WeCom, {
 
 const credentials = { corpId: 'issuer', corpSecret: 'private-key' }
 const access = (token: string) => Response.json({ access_token: token, expires_in: 7200 })
+test('service.auth keeps both authorization API versions and shares the suite token', async () => {
+  const calls: TransportRequest[] = []
+  const suite = new ThirdPartyClient({
+    suiteId: 'id',
+    suiteSecret: 'secret',
+    suiteTicket: 'ticket',
+    transport: {
+      async send(request) {
+        calls.push(request)
+        if (request.path === '/cgi-bin/service/get_suite_token')
+          return Response.json({ suite_access_token: 'suite', expires_in: 7200 })
+        return Response.json({ errcode: 0 })
+      },
+    },
+  })
+  const tenant = suite.forCorp({ authCorpId: 'corp', permanentCode: 'code' })
+  assert.equal(suite.service.auth.getPermanentCodeV2, suite.service.v2.getPermanentCode)
+  assert.equal(tenant.service.auth.getAuthInfoV2, tenant.service.v2.getAuthInfo)
+  assert(!Object.keys(suite.service).includes('v2'))
+  await suite.service.auth.getPermanentCode({ auth_code: 'first' })
+  await suite.service.auth.getPermanentCodeV2({ auth_code: 'second' })
+  await tenant.service.auth.getAuthInfo()
+  await tenant.service.auth.getAuthInfoV2()
+  assert.deepEqual(
+    calls.map((r) => r.path),
+    [
+      '/cgi-bin/service/get_suite_token',
+      '/cgi-bin/service/get_permanent_code',
+      '/cgi-bin/service/v2/get_permanent_code',
+      '/cgi-bin/service/get_auth_info',
+      '/cgi-bin/service/v2/get_auth_info',
+    ],
+  )
+  for (const request of calls.slice(1))
+    assert.deepEqual(request.query, { suite_access_token: 'suite' })
+  for (const request of calls.slice(3))
+    assert.deepEqual(request.json, { auth_corpid: 'corp', permanent_code: 'code' })
+})
+
 test('downstream tokens are scoped per enterprise, app and business type', async () => {
   const calls: TransportRequest[] = []
   const app = new WeCom({

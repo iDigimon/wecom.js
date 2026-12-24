@@ -74,9 +74,9 @@ for (const [pkg, cb] of [
     },
   }
   const client = new pkg.WeCom({ corpId: 'demo', corpSecret: 'sample', transport })
-  const { userid, extended_id } = await client.users.get({ userid: 'usr' })
+  const { userid, extended_id } = await client.user.get({ userid: 'usr' })
   assert.equal(extended_id, '9223372036854775807')
-  const result = await client.messages.send({
+  const result = await client.message.send({
     agentid: 1,
     msgtype: 'text',
     touser: userid,
@@ -101,13 +101,13 @@ for (const [pkg, cb] of [
     '/cgi-bin/webhook/send',
   ])
   await assert.rejects(
-    client.messages.send({ agentid: 1, msgtype: 'text', text: { content: 'test' } }),
+    client.message.send({ agentid: 1, msgtype: 'text', text: { content: 'test' } }),
     pkg.RequestValidationError,
   )
   assert.equal(calls.length, 6)
-  await assert.rejects(client.users.get({ userid: 'expired' }, { maxRetries: 2 }), pkg.APIError)
+  await assert.rejects(client.user.get({ userid: 'expired' }, { maxRetries: 2 }), pkg.APIError)
   assert.equal(calls.length, 7)
-  await assert.rejects(client.users.get({ userid: 'slow' }, { timeout: 100 }), pkg.TimeoutError)
+  await assert.rejects(client.user.get({ userid: 'slow' }, { timeout: 100 }), pkg.TimeoutError)
   assert.deepEqual(calls.slice(6), ['/cgi-bin/user/get', '/cgi-bin/gettoken', '/cgi-bin/user/get'])
   const custom = client.request({ method: 'GET', path: '/cgi-bin/example/get' })
   assert(custom instanceof pkg.APIPromise)

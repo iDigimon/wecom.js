@@ -4,9 +4,43 @@ import { readFileSync } from 'node:fs'
 import { notifyMember } from '../../examples/application.js'
 import { uploadAndRead } from '../../examples/media.js'
 import { createExampleResource } from '../../examples/request.js'
+import { customerOverview } from '../../examples/resources.js'
 import { notifyGroup } from '../../examples/webhook.js'
 import { handler } from '../../examples/callback.js'
 import WeCom, { WebhookClient, type Transport } from '../../src/index.js'
+
+test('customer resources use separate routes and reuse the application token', async () => {
+  const paths: string[] = []
+  const app = new WeCom({
+    corpId: 'c',
+    corpSecret: 's',
+    transport: {
+      async send(request) {
+        paths.push(request.path)
+        if (request.path === '/cgi-bin/gettoken')
+          return Response.json({ access_token: 'corp', expires_in: 7200 })
+        assert.equal(request.query.access_token, 'corp')
+        if (request.path === '/cgi-bin/externalcontact/get_product_album_list') {
+          assert.equal(request.method, 'POST')
+          assert.deepEqual(request.json, { limit: 20, cursor: 'start' })
+          return Response.json({ product_list: [{ product_id: 'p' }], next_cursor: 'next' })
+        }
+        assert.equal(request.method, 'GET')
+        return Response.json({ balance: 0 })
+      },
+    },
+  })
+  assert.deepEqual(await customerOverview(app, 'start'), {
+    products: [{ product_id: 'p' }],
+    nextCursor: 'next',
+    balance: 0,
+  })
+  assert.deepEqual(paths, [
+    '/cgi-bin/gettoken',
+    '/cgi-bin/externalcontact/get_product_album_list',
+    '/cgi-bin/externalcontact/customer_acquisition_quota',
+  ])
+})
 
 test('example modules run with a local transport', async () => {
   const data = Buffer.from('hello world')

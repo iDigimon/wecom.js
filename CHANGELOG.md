@@ -2,6 +2,9 @@
 
 ## 未发布
 
+- 按业务重组 828 个接口，支持 `user.get()`、`externalContact.product.getProductAlbumList()`、`oa.approval.getApprovalDetail()` 等调用。旧方法仍可调用，已标记为 `@deprecated`。在编辑器中悬停或在 [API 索引](API.md#按业务查找)中搜索旧方法即可查看迁移目标。操作 ID、请求字段和已导出的类型名保持不变。
+- **身份限制调整。** 成员写入改用通讯录同步助手或获授权的第三方通讯录应用。通讯录同步客户端支持 `auth.getTfaInfo()` 和 `user.tfaSucc()`。选人票据仅供切换到成员授权模式的第三方应用使用。
+- 应用群聊、客服知识库、会议室、可信设备管理和企业域名 IP 查询仅向自建应用提供。上下游的 `pending_id` 转换须使用共享自建应用或代开发应用。兼容方法和 `request()` 调用已收录接口时同样检查身份。
 - 各类客户端新增 `request<T>()`，可用当前身份调用尚未收录的企业微信 JSON 接口。支持 GET、POST 和 `.withResponse()`，用法见[自定义接口](README.md#自定义接口)。
 
 ## 1.0.0

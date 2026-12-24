@@ -37,6 +37,7 @@ export type Field =
 export interface Operation {
   id: string
   name: string
+  legacyName?: string
   method: 'POST' | 'GET'
   path: string
   roles: Role[]

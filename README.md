@@ -2,7 +2,7 @@
 
 在 Node.js 服务端调用企业微信 API，收发应用消息、推送群通知、查询通讯录、上传文件和处理回调。SDK 自带 TypeScript 类型，按客户端身份提供可用方法，并自动获取和缓存访问令牌。
 
-[安装](#安装) · [自建应用](#自建应用) · [群机器人](#群机器人) · [选择客户端](#选择客户端) · [常用操作](#常用操作) · [自定义接口](#自定义接口) · [接收回调](#接收回调) · [排查问题](#排查问题) · [接口索引](API.md)
+[安装](#安装) · [自建应用](#自建应用) · [群机器人](#群机器人) · [选择客户端](#选择客户端) · [按业务选择资源](#按业务选择资源) · [常用操作](#常用操作) · [自定义接口](#自定义接口) · [接收回调](#接收回调) · [排查问题](#排查问题) · [接口索引](API.md)
 
 ## 安装
 
@@ -41,10 +41,10 @@ const userid = process.env.WECOM_USER_ID?.trim()
 
 try {
   if (userid) {
-    const member = await client.users.get({ userid })
+    const member = await client.user.get({ userid })
     console.log('成员读取成功，所属部门数', member.department?.length ?? '未返回')
   } else {
-    await client.auth.getAccessToken()
+    await client.auth.getToken()
     console.log('已获取访问令牌')
   }
 } catch (error) {
@@ -62,7 +62,7 @@ node --env-file=.env read.mjs
 
 #### 发送应用消息
 
-在 `.env` 中指定一个应用可见的测试成员 `WECOM_USER_ID`，再添加同一应用的 AgentId，例如 `WECOM_AGENT_ID=1000002`。将以下代码保存为 `send.mjs`。运行后会向该成员发送一条通知，无需先调用 `users.get()`。
+在 `.env` 中指定一个应用可见的测试成员 `WECOM_USER_ID`，再添加同一应用的 AgentId，例如 `WECOM_AGENT_ID=1000002`。将以下代码保存为 `send.mjs`。运行后会向该成员发送一条通知，无需先调用 `user.get()`。
 
 ```js
 import WeCom from 'wecom.js'
@@ -73,7 +73,7 @@ const touser = process.env.WECOM_USER_ID?.trim()
 if (!Number.isSafeInteger(agentid) || agentid <= 0) throw new Error('请检查 WECOM_AGENT_ID')
 if (!touser || touser === '@all' || touser.includes('|')) throw new Error('请指定一个测试成员')
 
-const result = await client.messages.send({
+const result = await client.message.send({
   agentid,
   touser,
   msgtype: 'text',
@@ -92,7 +92,7 @@ if (result.invaliduser || result.unlicenseduser) {
 node --env-file=.env send.mjs
 ```
 
-运行后请在测试成员的企业微信中确认消息。批量发送时，即使请求成功，也要检查 `invaliduser`、`invalidparty`、`invalidtag` 和 `unlicenseduser`，只处理失败的接收方。若返回 `msgid`，可在权限和时限允许时调用 `await client.messages.recall({ msgid: result.msgid })` 撤回。
+运行后请在测试成员的企业微信中确认消息。批量发送时，即使请求成功，也要检查 `invaliduser`、`invalidparty`、`invalidtag` 和 `unlicenseduser`，只处理失败的接收方。若返回 `msgid`，可在权限和时限允许时调用 `await client.message.recall({ msgid: result.msgid })` 撤回。
 
 ### 群机器人
 
@@ -106,8 +106,8 @@ import { WebhookClient } from 'wecom.js'
 const key = process.env.WECOM_WEBHOOK_KEY
 if (!key) throw new Error('请配置 WECOM_WEBHOOK_KEY')
 
-const webhook = new WebhookClient({ key })
-await webhook.send({ msgtype: 'text', text: { content: '部署完成' } })
+const client = new WebhookClient({ key })
+await client.webhook.send({ msgtype: 'text', text: { content: '部署完成' } })
 console.log('群通知请求已被接受')
 ```
 
@@ -117,15 +117,15 @@ node --env-file=.env webhook.mjs
 
 ## 选择客户端
 
-在 [API 索引](API.md) 中搜索中文操作名、方法名或请求路径，再看“身份”列。例如搜索 `/cgi-bin/user/list_id` 会找到 `users.listIds()`，它只在通讯录同步客户端和第三方授权企业客户端上提供。点击操作名可查企业微信文档和权限要求。
+在 [API 索引](API.md) 中搜索中文操作名、方法名或请求路径，再看“身份”列。例如搜索 `/cgi-bin/user/list_id` 会找到 `user.listId()`，它只在通讯录同步客户端和第三方授权企业客户端上提供。点击操作名可查企业微信文档和权限要求。
 
 | 使用场景             | 创建方式                                                                                                               |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | 企业自建应用         | `new WeCom()` 或 `new WeCom({ corpId, corpSecret })`                                                                   |
 | 通讯录同步           | `WeCom.forContactSync({ corpId, corpSecret })`，传入通讯录同步密钥                                                     |
-| 群机器人             | `new WebhookClient({ key })`，可调用 `send()` 和 `uploadMedia()`                                                       |
+| 群机器人             | `new WebhookClient({ key })`，可调用 `webhook.send()` 和 `webhook.uploadMedia()`                                       |
 | 智能机器人           | `new BotClient({ botId, botSecret })`                                                                                  |
-| 智能表格推送         | `new SheetWebhookClient({ key }).sendRecords(params)`                                                                  |
+| 智能表格推送         | `new SheetWebhookClient({ key }).weDoc.smartSheet.upsertByWebhook(params)`                                             |
 | 代开发应用           | `new CustomizedClient({ corpId, permanentCode })`                                                                      |
 | 第三方套件与授权企业 | `new ThirdPartyClient({ suiteId, suiteSecret, suiteTicket })`，再用 `.forCorp({ authCorpId, permanentCode })` 绑定企业 |
 | 服务商               | `new ProviderClient({ corpId, providerSecret })`，订单签名接口另需 `payKey`                                            |
@@ -135,6 +135,32 @@ node --env-file=.env webhook.mjs
 - 上表中的类均可从 `wecom.js` 具名导入。CommonJS 可用 `const { WeCom, WebhookClient } = require('wecom.js')`，将异步调用放在 `async` 函数中。
 - 只有 `new WeCom()` 在省略凭据时自动读取 `WECOM_CORP_ID` 和 `WECOM_CORP_SECRET`。显式配置时两项须一起传入。其他环境变量由示例代码读取。
 - 业务参数沿用企业微信字段名，如 `userid`、`agentid`、`media_id`。SDK 配置使用驼峰命名，如 `corpId`、`maxRetries`。TypeScript 可从包根导入 `MessageSendParams`、`UserGetResponse` 等类型。
+
+### 按业务选择资源
+
+客户端按业务提供资源。以客户联系为例，商品图册和获客额度分别在 `product` 和 `customerAcquisition` 下，两个资源共用当前应用的访问令牌。
+
+```ts
+import type WeCom from 'wecom.js'
+
+export async function customerOverview(client: WeCom) {
+  const { product, customerAcquisition } = client.externalContact
+  const page = await product.getProductAlbumList({ limit: 20 })
+  const quota = await customerAcquisition.getQuota()
+  return { products: page.product_list ?? [], nextCursor: page.next_cursor, balance: quota.balance }
+}
+```
+
+| 业务                       | 调用示例                                                  |
+| -------------------------- | --------------------------------------------------------- |
+| [审批](API.md#oa)          | `client.oa.approval.getApprovalDetail({ sp_no })`         |
+| [微盘文件](API.md#wedrive) | `client.weDrive.file.getFileInfo({ fileid })`             |
+| [智能表格](API.md#wedoc)   | `client.weDoc.smartSheet.getRecords({ docid, sheet_id })` |
+| [套件授权](API.md#service) | `suite.service.auth.getPermanentCodeV2({ auth_code })`    |
+
+旧方法仍可调用，已用 `@deprecated` 标记。将鼠标悬停在旧方法名上可查看迁移目标，也可在[接口索引](API.md#按业务查找)的“兼容方法（已废弃）”列搜索旧路径。例如，将 `client.users.get()` 改为 `client.user.get()`，将 `client.oa.getApprovalDetail()` 改为 `client.oa.approval.getApprovalDetail()`。新旧路径共用参数、返回类型和身份限制。
+
+**成员写入需要专用身份。** [创建](https://developer.work.weixin.qq.com/document/path/90195)、[更新](https://developer.work.weixin.qq.com/document/path/90197)、[删除](https://developer.work.weixin.qq.com/document/path/90198)和[批量删除](https://developer.work.weixin.qq.com/document/path/90199)成员时，请使用 `WeCom.forContactSync()` 返回的客户端，或使用已获得通讯录编辑权限的第三方授权企业客户端。普通 `new WeCom()` 可以用 `user.get()` 读取可见成员。
 
 ### TypeScript 类型提示
 
@@ -151,7 +177,7 @@ export function notify(client: WeCom, agentid: number, touser: string) {
     msgtype: 'text',
     text: { content: '部署完成' },
   } satisfies MessageSendParams
-  return client.messages.send(message)
+  return client.message.send(message)
 }
 ```
 
@@ -187,13 +213,13 @@ console.log(response.status, data.length) // 200 7
 
 直接 `await client.media.get({ media_id })` 得到 `Buffer`。在 `await` 前调用 `.withResponse()` 可以从同一次请求中获取数据、HTTP 状态和筛选过的响应头。
 
-- **发送文件**时，在应用消息中保留接收方和 `agentid`，将消息类型和正文换成 `{ msgtype: 'file', file: { media_id } }`。群机器人用自己的 `webhook.uploadMedia({ type: 'file', media })` 上传，再调用 `webhook.send()`。
+- **发送文件**时，在应用消息中保留接收方和 `agentid`，将消息类型和正文换成 `{ msgtype: 'file', file: { media_id } }`。群机器人用自己的 `client.webhook.uploadMedia({ type: 'file', media })` 上传，再调用 `client.webhook.send()`。
 - **上传**支持 `Buffer`、`Uint8Array`、`Blob`。使用 `Readable` 或 `ReadableStream` 时还要提供准确的字节数 `media.size`。临时素材和群机器人上传须大于 5 字节，文件最大 20 MiB，语音 2 MiB，应用图片和视频 10 MiB。语音需自行确认 AMR 格式和时长。
 - **下载**单次文件响应上限为 32 MiB，普通 JSON 为 16 MiB。大文件可用 `for await (const part of client.media.downloadChunks({ media_id }))` 逐块读取。`chunkSize` 以字节为单位，默认和上限均为 20 MiB。服务端未按要求返回区间时会抛出异常。
 
 ### 分页读取成员 ID
 
-使用企业 ID 和独立的[通讯录同步密钥](https://developer.work.weixin.qq.com/document/path/96067)。直接 `await directory.users.listIds({ limit: 100 })` 只取一页，返回 `dept_user` 和可选的 `next_cursor`。要自动翻页，将调用结果直接交给 `for await`。
+使用企业 ID 和独立的[通讯录同步密钥](https://developer.work.weixin.qq.com/document/path/96067)。直接 `await directory.user.listId({ limit: 100 })` 只取一页，返回 `dept_user` 和可选的 `next_cursor`。要自动翻页，将调用结果直接交给 `for await`。
 
 ```ts
 import WeCom from 'wecom.js'
@@ -201,14 +227,14 @@ import WeCom from 'wecom.js'
 export async function countMembers(corpId: string, contactSyncSecret: string) {
   const directory = WeCom.forContactSync({ corpId, corpSecret: contactSyncSecret })
   const members = new Set<string>()
-  for await (const { userid } of directory.users.listIds({ limit: 100 })) {
+  for await (const { userid } of directory.user.listId({ limit: 100 })) {
     members.add(userid) // 一名成员可能属于多个部门
   }
   return members.size
 }
 ```
 
-[第三方授权企业](https://developer.work.weixin.qq.com/document/path/96021)通过 `.forCorp()` 调用同一接口时，使用 `open_userid`。另一个支持自动翻页的方法是 `users.listMemberAuth()`，其余列表按各自协议传入分页字段。
+[第三方授权企业](https://developer.work.weixin.qq.com/document/path/96021)通过 `.forCorp()` 调用同一接口时，使用 `open_userid`。另一个支持自动翻页的方法是 `user.listMemberAuth()`，其余列表按各自协议传入分页字段。
 
 ### 自定义接口
 
@@ -304,7 +330,7 @@ import WeCom from 'wecom.js'
 
 const client = new WeCom({ timeout: 10_000, maxRetries: 0 })
 const controller = new AbortController()
-const member = await client.users.get(
+const member = await client.user.get(
   { userid: 'zhangsan' },
   { timeout: 5_000, maxRetries: 1, signal: controller.signal },
 )
@@ -312,18 +338,18 @@ const member = await client.users.get(
 
 - 客户端默认总超时为 10 秒，包含等待令牌、重试间隔和读取响应的时间。单次请求可覆盖 `timeout`（毫秒）和 `maxRetries`，也可传入 `signal`。没有业务参数的方法直接将选项作为第一个参数。
 - 默认不重试。上例最多额外尝试一次。只有明确标记为可重试的 GET 遇到网络连接错误或 HTTP 502、503、504 时才会重试。令牌失效时，SDK 按版本清除缓存，下次请求重新获取令牌，当前请求不会自动重发。
-- 按应用身份复用客户端。同一客户端会合并相同身份的并发令牌请求。`client.auth.getAccessToken()` 返回 `Promise<string>`，与业务调用共用缓存。多进程可通过 `tokenStore` 注入共享的 `TokenStore`，实现 `get`、`set` 和原子操作 `deleteIfVersion`，并自行协调跨进程刷新。
+- 按应用身份复用客户端。同一客户端会合并相同身份的并发令牌请求。`client.auth.getToken()` 返回 `Promise<string>`，与业务调用共用缓存。多进程可通过 `tokenStore` 注入共享的 `TokenStore`，实现 `get`、`set` 和原子操作 `deleteIfVersion`，并自行协调跨进程刷新。
 - 日志可用 `onRequest` 记录操作名、尝试次数、HTTP 状态和耗时。自定义 `transport` 能接触凭据，只能使用可信实现。避免记录完整 URL、请求体、授权码或回调明文。
 
 ## 接口索引与示例
 
 按业务查找接口，点击操作名可查看企业微信文档中的权限要求和调用限制。
 
-[通讯录与消息](API.md#b1) · [授权与机器人](API.md#b2) · [组织与应用](API.md#b3) · [客户与客服](API.md#b4) · [办公与行业](API.md#b5) · [文档与文件](API.md#b6) · [会议与通话](API.md#b7) · [服务与收款](API.md#b8) · [设备与安全](API.md#b9)
+[通讯录与应用消息](API.md#通讯录与应用消息) · [身份与授权](API.md#身份与授权) · [企业与应用管理](API.md#企业与应用管理) · [客户联系与客服](API.md#客户联系与客服) · [办公与行业应用](API.md#办公与行业应用) · [文档与存储](API.md#文档与存储) · [会议与通话](API.md#会议与通话) · [服务与收款](API.md#服务与收款) · [设备与安全](API.md#设备与安全)
 
 **TypeScript 示例**
 
-[应用通知](https://github.com/iDigimon/wecom.js/blob/main/examples/application.ts) · [群推送](https://github.com/iDigimon/wecom.js/blob/main/examples/webhook.ts) · [素材上传下载](https://github.com/iDigimon/wecom.js/blob/main/examples/media.ts) · [回调处理](https://github.com/iDigimon/wecom.js/blob/main/examples/callback.ts)
+[应用通知](https://github.com/iDigimon/wecom.js/blob/main/examples/application.ts) · [客户联系](https://github.com/iDigimon/wecom.js/blob/main/examples/resources.ts) · [群推送](https://github.com/iDigimon/wecom.js/blob/main/examples/webhook.ts) · [素材上传下载](https://github.com/iDigimon/wecom.js/blob/main/examples/media.ts) · [回调处理](https://github.com/iDigimon/wecom.js/blob/main/examples/callback.ts)
 
 ## 许可证
 

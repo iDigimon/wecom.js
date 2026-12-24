@@ -1,5 +1,7 @@
 Includes adapted interface descriptions, protocol contracts and synthetic test data from wecom-py 1.1.0 (iDigimon/wecom-py, 8fed7717e642).
 
+API module organization and method names adapted from wecom-py 1.1.1 (iDigimon/wecom-py, 83234559f1bd).
+
 MIT License
 
 Copyright (c) 2026 iDigimon

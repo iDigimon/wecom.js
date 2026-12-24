@@ -15,13 +15,20 @@ export function verifyEditor(dir, extension) {
       : "import SDK = require('wecom.js')\nimport C = require('wecom.js/callbacks')"
   let code = `${imports}
 const app = new SDK.WeCom()
-const call = app.users.get({ userid: 'x' }, { timeout: 500 })
+const call = app.user.get({ userid: 'x' }, { timeout: 500 })
 app.request<{ items: string[] }>({ method: 'POST', path: '/cgi-bin/example/list' })
   .then(result => result.items)
 call.withResponse().then(({ data }) => data.department)
 call.then(member => member.extattr?.attrs?.[0]?.text?.value)
-app.docs.smartSheet.getRecords({ docid: 'd', sheet_id: 's' }).then(page => page.records?.[0]?.values)
-app.messages.send({ agentid: 1, touser: 'x', msgtype: 'text', text: { content: 'test' } })
+app.weDoc.smartSheet.getRecords({ docid: 'd', sheet_id: 's' }).then(page => page.records?.[0]?.values)
+app.message.send({ agentid: 1, touser: 'x', msgtype: 'text', text: { content: 'test' } })
+app.users.get({ userid: 'x' })
+app.oa.getApprovalDetail({ sp_no: 's' })
+const hook = new SDK.WebhookClient({ key: 'key' })
+hook.send({ msgtype: 'text', text: { content: 'test' } })
+void hook.uploadMedia
+const sheet = new SDK.SheetWebhookClient({ key: 'key' })
+sheet.sendRecords({ add_records: [{ values: {} }] })
 const callback = C.Callback.forCorp({ corpId: 'c', token: 't', encodingAESKey: 'k' })
 callback.on('message.text', ({ data }) => ({ MsgType: 'text', Content: data.Content }))
 callback.on('event.sys_approval_change', ({ data }) => { void data.ApprovalInfo.SpStatus })
@@ -72,17 +79,32 @@ callback.on('event.meeting_change.join_meeting', ({ data: meeting }) => { void m
     const info = service.getQuickInfoAtPosition(file, position(prefix))
     assert.match(ts.displayPartsToString(info?.documentation), pattern, prefix)
   }
+  /** @param {string} prefix */
+  function migration(prefix) {
+    const info = service.getQuickInfoAtPosition(file, position(prefix))
+    assert.ok(info, prefix)
+    const tag = info.tags?.find((item) => item.name === 'deprecated')
+    return ts.displayPartsToString(tag?.text)
+  }
   try {
     assert.deepEqual(
       service.getSemanticDiagnostics(file).map((d) => d.messageText),
       [],
     )
-    completions('app.', ['users', 'messages', 'media', 'request'], ['forCorp'])
+    completions(
+      'app.',
+      ['user', 'message', 'media', 'request', 'externalContact', 'weDrive'],
+      ['forCorp'],
+    )
     completions("method: 'POST', ", ['path', 'query', 'body'])
     completions('result => result.', ['items'])
     hover('app.request', /自定义|JSON/)
-    completions('app.users.', ['get', 'create'], ['listIds'])
-    completions('users.get({ ', ['userid'], ['userId', 'access_token'])
+    completions(
+      'app.user.',
+      ['get', 'list'],
+      ['listId', 'create', 'update', 'delete', 'listSelectedTicketUser'],
+    )
+    completions('user.get({ ', ['userid'], ['userId', 'access_token'])
     completions("userid: 'x' }, { ", ['timeout', 'maxRetries', 'signal'])
     completions('call.', ['withResponse', 'then'])
     completions('=> data.', ['department', 'userid'])
@@ -100,12 +122,19 @@ callback.on('event.meeting_change.join_meeting', ({ data: meeting }) => { void m
     completions('Content: data.', ['Content', 'MsgId'], ['MediaId'])
     completions('data.ApprovalInfo.', ['SpStatus', 'ApplyTime'])
     hover('app.', /通讯录/)
-    hover('app.users.', /读取成员/)
-    hover('users.get({ ', /成员账号/)
+    hover('app.user.', /读取成员/)
+    // 在调用处也要能看到旧方法的迁移目标，不能被新方法的签名文档覆盖。
+    assert.equal(migration('app.user.'), '')
+    assert.match(migration('app.users.'), /\buser\.get\(\)/)
+    assert.match(migration('app.oa.'), /oa\.approval\.getApprovalDetail\(\)/)
+    assert.match(migration('hook.'), /webhook\.send\(\)/)
+    assert.match(migration('void hook.'), /webhook\.uploadMedia\(\)/)
+    assert.match(migration('sheet.'), /weDoc\.smartSheet\.upsertByWebhook\(\)/)
+    hover('user.get({ ', /成员账号/)
     hover("userid: 'x' }, { ", /毫秒/)
     hover('text: { ', /2048/)
     hover('call.', /复用/)
-    const signature = service.getSignatureHelpItems(file, position('app.users.get('), {})
+    const signature = service.getSignatureHelpItems(file, position('app.user.get('), {})
     const params = signature?.items[signature.selectedItemIndex]?.parameters
     assert.deepEqual(
       params?.map((p) => [p.name, p.isOptional]),

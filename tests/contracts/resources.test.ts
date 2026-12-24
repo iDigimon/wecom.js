@@ -12,6 +12,7 @@ import WeCom, {
   SheetWebhookClient,
   WebhookClient,
   RequestValidationError,
+  PermissionError,
   ConnectionError,
   type Transport,
   type TransportRequest,
@@ -29,9 +30,10 @@ function fixture<T extends { id: string }>(name: string) {
 type Obj = Record<string, unknown>
 const expected = fixture<{
   id: string
-  method: string
-  path: string
+  method: 'GET' | 'POST'
+  path: `/cgi-bin/${string}`
   unsupported: Role[]
+  roles?: Role[]
   retry: boolean
 }>('contracts')
 const cases = fixture<{ id: string; input: Obj; query: Obj; body: Obj | null; reply: Obj | null }>(
@@ -93,22 +95,34 @@ test('all fixture and operation IDs match', () => {
   assert.deepEqual([...expected.keys()].sort(), ids)
   assert.deepEqual([...cases.keys()].sort(), ids)
 })
-test('all permitted identities expose the declared methods', () => {
-  const instances = new Map<Role, unknown>()
+test('resource paths and compatibility aliases respect the same identity limits', async () => {
+  let calls = 0
+  const transport: Transport = {
+    async send() {
+      calls++
+      assert.fail('unexpected I/O')
+    },
+  }
+  const instances = new Map(
+    [...new Set(operations.flatMap((op) => op.roles))].map((r) => [r, client(r, transport)]),
+  )
   for (const op of operations) {
-    for (const role of op.roles) {
-      if (!instances.has(role))
-        instances.set(
-          role,
-          client(role, {
-            async send() {
-              assert.fail('unexpected I/O')
-            },
-          }),
-        )
-      assert.equal(typeof resolve(instances.get(role), op.name), 'function', op.id + ' ' + role)
+    const { roles, method, path } = expected.get(op.id)!
+    for (const [role, instance] of instances) {
+      const name = op.id + ' ' + role
+      const fn = resolve(instance, op.name)
+      if ((roles ?? op.roles).includes(role)) {
+        assert.equal(typeof fn, 'function', name)
+        if (op.legacyName) assert.equal(resolve(instance, op.legacyName), fn, name)
+      } else {
+        assert.equal(fn, undefined, name)
+        if (!roles) continue
+        if (op.legacyName) assert.equal(resolve(instance, op.legacyName), undefined, name)
+        await assert.rejects(instance.request({ method, path }), PermissionError, name)
+      }
     }
   }
+  assert.equal(calls, 0)
 })
 
 for (const op of operations) {

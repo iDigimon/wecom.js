@@ -7,8 +7,30 @@ import { chunks, type DownloadOptions } from '../files/media.js'
 import type { APIPromise } from '../core/api-promise.js'
 import type * as API from '../generated/api.js'
 
-type Node = { children: Map<string, Node>; methods: Map<string, Operation> }
-const node = (): Node => ({ children: new Map(), methods: new Map() })
+type Node = {
+  children: Map<string, Node>
+  methods: Map<string, Operation>
+  aliases: Map<string, string[]>
+  enumerable: boolean
+}
+const node = (): Node => ({
+  children: new Map(),
+  methods: new Map(),
+  aliases: new Map(),
+  enumerable: false,
+})
+function branch(root: Node, path: string[], primary: boolean) {
+  for (const part of path.slice(0, -1)) {
+    let next = root.children.get(part)
+    if (!next) {
+      next = node()
+      root.children.set(part, next)
+    }
+    if (primary) next.enumerable = true
+    root = next
+  }
+  return root
+}
 const trees = new Map<Role, Node>()
 function resources(role: Role) {
   const existing = trees.get(role)
@@ -16,29 +38,30 @@ function resources(role: Role) {
   const root = node()
   for (const op of operations) {
     if (!op.roles.includes(role)) continue
-    let at = root
     const path = op.name.split('.')
-    for (const part of path.slice(0, -1)) {
-      let next = at.children.get(part)
-      if (!next) {
-        next = node()
-        at.children.set(part, next)
-      }
-      at = next
+    branch(root, path, true).methods.set(path.at(-1)!, op)
+    if (op.legacyName) {
+      const old = op.legacyName.split('.')
+      branch(root, old, false).aliases.set(old.at(-1)!, path)
     }
-    at.methods.set(path.at(-1)!, op)
   }
   trees.set(role, root)
   return root
 }
-function bind(target: object, tree: Node, i: Identity, exec: Executor) {
+function bind(target: object, tree: Node, i: Identity, exec: Executor, root = target) {
   for (const [name, child] of tree.children) {
     let instance: object | undefined
     Object.defineProperty(target, name, {
-      enumerable: true,
+      enumerable: child.enumerable,
       get() {
-        return (instance ??= bind({}, child, i, exec))
+        return (instance ??= bind({}, child, i, exec, root))
       },
+    })
+  }
+  // 兼容路径按需指向同一个函数，不重复枚举或创建业务请求。
+  for (const [alias, path] of tree.aliases) {
+    Object.defineProperty(target, alias, {
+      get: () => path.reduce<object>((at, key) => Reflect.get(at, key), root),
     })
   }
   for (const [method, op] of tree.methods) {
@@ -124,7 +147,7 @@ type AppCredentials = {
 export type WeComOptions = ClientOptions & (AppCredentials | { corpId?: never; corpSecret?: never })
 /** 通讯录同步配置，须显式指定企业 ID 和通讯录同步密钥。 */
 export type ContactSyncOptions = ClientOptions & AppCredentials
-/** 使用 WeCom.forContactSync 创建，可通过 users.listIds 分页读取成员 ID。 */
+/** 使用 WeCom.forContactSync 创建，可通过 user.listId 分页读取成员 ID 并管理成员。 */
 export interface ContactSyncClient extends API.ContactSyncClientResources, RequestClient {}
 export interface WeCom extends API.WeComResources, RequestClient {}
 /** 企业自建应用。未显式配置时，构造器读取 WECOM_CORP_ID 和 WECOM_CORP_SECRET。 */
@@ -142,7 +165,7 @@ export class WeCom extends Upstream {
       options,
     )
   }
-  /** 使用独立的通讯录同步密钥查询企业成员 ID。 */
+  /** 使用独立的通讯录同步密钥管理成员、查询成员 ID 或完成二次验证。 */
   static forContactSync(options: ContactSyncOptions): ContactSyncClient {
     return attach(
       {} as ContactSyncClient,
@@ -303,7 +326,7 @@ export interface SheetWebhookOptions extends ClientOptions {
   key: string
 }
 export interface SheetWebhookClient extends API.SheetWebhookClientResources, RequestClient {}
-/** 智能表格 Webhook 客户端，使用 sendRecords 添加或更新记录。 */
+/** 智能表格 Webhook 客户端，使用 weDoc.smartSheet.upsertByWebhook 添加或更新记录。 */
 export class SheetWebhookClient {
   constructor(options: SheetWebhookOptions) {
     attach(this, { role: 'sheet', key: options.key }, options)
