@@ -2,7 +2,11 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import ts from 'typescript'
 
-// Query the actual installed declarations, with the cursor in a valid consumer program.
+/**
+ * 用有效的消费端代码检查已安装包的类型提示。
+ * @param {string} dir
+ * @param {'mts' | 'cts'} extension
+ */
 export function verifyEditor(dir, extension) {
   const file = join(dir, 'editor.' + extension)
   const imports =
@@ -30,6 +34,7 @@ callback.on('event.meeting_change.join_meeting', ({ data: meeting }) => { void m
   }
   const service = ts.createLanguageService({
     ...ts.sys,
+    useCaseSensitiveFileNames: () => ts.sys.useCaseSensitiveFileNames,
     getCompilationSettings: () => options,
     getCurrentDirectory: () => dir,
     getDefaultLibFileName: ts.getDefaultLibFilePath,
@@ -40,17 +45,27 @@ callback.on('event.meeting_change.join_meeting', ({ data: meeting }) => { void m
       if (source !== undefined) return ts.ScriptSnapshot.fromString(source)
     },
   })
+  /** @param {string} prefix */
   function position(prefix) {
     const index = code.indexOf(prefix)
     assert.notEqual(index, -1, prefix)
     return index + prefix.length
   }
+  /**
+   * @param {string} prefix
+   * @param {string[]} expected
+   * @param {string[]} [excluded]
+   */
   function completions(prefix, expected, excluded = []) {
     const list = service.getCompletionsAtPosition(file, position(prefix), {})?.entries ?? []
     const names = new Set(list.map((item) => item.name))
     for (const item of expected) assert(names.has(item), prefix + ' missing ' + item)
     for (const item of excluded) assert(!names.has(item), prefix + ' unexpected ' + item)
   }
+  /**
+   * @param {string} prefix
+   * @param {RegExp} pattern
+   */
   function hover(prefix, pattern) {
     const info = service.getQuickInfoAtPosition(file, position(prefix))
     assert.match(ts.displayPartsToString(info?.documentation), pattern, prefix)
