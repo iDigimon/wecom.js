@@ -65,7 +65,7 @@ function bind(target: object, tree: Node, i: Identity, exec: Executor, root = ta
     })
   }
   for (const [method, op] of tree.methods) {
-    const noArgs = !op.input && !op.upload
+    const noArgs = !op.upload && !Object.keys(op.body).length && !Object.keys(op.query).length
     const call = noArgs
       ? (options?: RequestOptions) => exec.call(i, op, {}, options)
       : (params: unknown, options?: RequestOptions) => exec.call(i, op, params, options)

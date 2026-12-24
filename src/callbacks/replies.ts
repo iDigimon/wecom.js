@@ -1,129 +1,150 @@
-import * as v from '../core/validation.js'
+import { z } from 'zod'
+import { finiteNumber, literals, plainRecord } from '../core/zod.js'
 import { CallbackError } from '../core/errors.js'
 import { replyPermission, type CallbackEvent } from './events.js'
 import { xml, type Fields } from './codec.js'
 
-const array =
-  <T>(read: v.Reader<T>, min = 0, max = Infinity) =>
-  (value: unknown) =>
-    v.list(value, read, min, max)
-const text = v.refine(v.string, (s) => s.length > 0)
-const bytes = (max: number) => v.refine(text, (s) => Buffer.byteLength(s) <= max)
+const text = z.string().min(1)
+const bytes = (max: number) => text.refine((s) => Buffer.byteLength(s) <= max)
 const key = bytes(1024)
-const media = v.struct({ MediaId: text })
-const title = v.struct({ 'Title?': v.string, 'Desc?': v.string })
-const action = v.refine(
-  v.struct({
-    'Type?': v.literal(0, 1, 2),
-    'Url?': text,
-    'AppId?': text,
-    'PagePath?': v.string,
-  }),
-  (item) => (item.Type !== 1 || !!item.Url) && (item.Type !== 2 || !!item.AppId),
-)
-const choice = v.struct({ Id: text, Text: text, 'IsChecked?': v.boolean })
-const select = v.struct({
+const media = z.strictObject({ MediaId: text })
+const details = { Title: bytes(128).optional(), Description: bytes(512).optional() }
+const title = z.strictObject({ Title: z.string().optional(), Desc: z.string().optional() })
+const action = z
+  .strictObject({
+    Type: literals([0, 1, 2]).optional(),
+    Url: text.optional(),
+    AppId: text.optional(),
+    PagePath: z.string().optional(),
+  })
+  .refine((v) => (v.Type !== 1 || !!v.Url) && (v.Type !== 2 || !!v.AppId))
+const choice = z.strictObject({ Id: text, Text: text, IsChecked: z.boolean().optional() })
+const select = z.strictObject({
   QuestionKey: key,
-  'Title?': v.string,
-  'SelectedId?': v.string,
-  OptionList: array(choice, 1, 10),
-  'Disable?': v.boolean,
+  Title: z.string().optional(),
+  SelectedId: z.string().optional(),
+  OptionList: z.array(choice).min(1).max(10),
+  Disable: z.boolean().optional(),
 })
-const submit = v.struct({ Key: key, 'Text?': text })
+const submit = z.strictObject({ Key: key, Text: text.optional() })
 const common = {
-  'MainTitle?': title,
-  'Source?': v.struct({
-    'IconUrl?': v.string,
-    'Desc?': v.string,
-    'DescColor?': v.literal(0, 1, 2, 3),
-  }),
-  'ReplaceText?': text,
+  MainTitle: title.optional(),
+  Source: z
+    .strictObject({
+      IconUrl: z.string().optional(),
+      Desc: z.string().optional(),
+      DescColor: literals([0, 1, 2, 3]).optional(),
+    })
+    .optional(),
+  ReplaceText: text.optional(),
 }
-const row = (x: unknown) =>
-  v.record(x, (item) => (typeof item === 'string' ? item : v.number(item)))
+const cardFields = plainRecord(z.union([z.string(), finiteNumber]))
 const extra = {
-  'ActionMenu?': v.struct({
-    'Desc?': v.string,
-    ActionList: v.refine(
-      array(v.struct({ Key: key, Text: text }), 1, 10),
-      (items) => new Set(items.map((item) => item.Key)).size === items.length,
-    ),
-  }),
-  'HorizontalContentList?': array(row, 0, 6),
-  'QuoteArea?': row,
-  'SubTitleText?': v.string,
+  ActionMenu: z
+    .strictObject({
+      Desc: z.string().optional(),
+      ActionList: z
+        .array(z.strictObject({ Key: key, Text: text }))
+        .min(1)
+        .max(10)
+        .refine((a) => new Set(a.map((x) => x.Key)).size === a.length),
+    })
+    .optional(),
+  HorizontalContentList: z.array(cardFields).max(6).optional(),
+  QuoteArea: cardFields.optional(),
+  SubTitleText: z.string().optional(),
 }
 const notice = {
   ...common,
   ...extra,
   CardAction: action,
-  'JumpList?': array(v.struct({ Title: text }, true), 0, 3),
+  JumpList: z
+    .array(z.object({ Title: text }).passthrough())
+    .max(3)
+    .optional(),
 }
-const card = v.refine(
-  v.tagged('CardType', {
-    text_notice: { ...notice, 'EmphasisContent?': title },
-    news_notice: {
+const card = z
+  .discriminatedUnion('CardType', [
+    z.strictObject({
       ...notice,
-      'CardImage?': v.struct({ Url: text }, true),
-      'ImageTextArea?': v.struct({ ImageUrl: text }, true),
-      'VerticalContentList?': array(title),
-    },
-    button_interaction: {
+      CardType: z.literal('text_notice'),
+      EmphasisContent: title.optional(),
+    }),
+    z.strictObject({
+      ...notice,
+      CardType: z.literal('news_notice'),
+      CardImage: z.object({ Url: text }).passthrough().optional(),
+      ImageTextArea: z.object({ ImageUrl: text }).passthrough().optional(),
+      VerticalContentList: z.array(title).optional(),
+    }),
+    z.strictObject({
       ...common,
       ...extra,
-      'ButtonList?': array(
-        v.struct({ Key: key, Text: text, 'Style?': v.literal(1, 2, 3, 4) }),
-        1,
-        6,
-      ),
-      'ButtonSelection?': select,
-      'CardAction?': action,
-    },
-    vote_interaction: {
+      CardType: z.literal('button_interaction'),
+      ButtonList: z
+        .array(z.strictObject({ Key: key, Text: text, Style: literals([1, 2, 3, 4]).optional() }))
+        .min(1)
+        .max(6)
+        .optional(),
+      ButtonSelection: select.optional(),
+      CardAction: action.optional(),
+    }),
+    z.strictObject({
       ...common,
-      CheckBox: v.struct({
+      CardType: z.literal('vote_interaction'),
+      CheckBox: z.strictObject({
         QuestionKey: key,
-        'Mode?': v.literal(0, 1),
-        OptionList: array(choice, 1, 20),
-        'Disable?': v.boolean,
+        Mode: literals([0, 1]).optional(),
+        OptionList: z.array(choice).min(1).max(20),
+        Disable: z.boolean().optional(),
       }),
       SubmitButton: submit,
-    },
-    multiple_interaction: {
+    }),
+    z.strictObject({
       ...common,
-      SelectList: array(select, 1, 3),
+      CardType: z.literal('multiple_interaction'),
+      SelectList: z.array(select).min(1).max(3),
       SubmitButton: submit,
-    },
-  }),
-  (item) => {
-    switch (item.CardType) {
+    }),
+  ])
+  .refine((v) => {
+    switch (v.CardType) {
       case 'text_notice':
-        return !!(item.MainTitle?.Title || item.SubTitleText)
+        return !!(v.MainTitle?.Title || v.SubTitleText)
       case 'news_notice':
-        return !!(item.CardImage || item.ImageTextArea)
+        return !!(v.CardImage || v.ImageTextArea)
       case 'button_interaction':
-        return !!(item.ButtonList || item.ReplaceText)
+        return !!(v.ButtonList || v.ReplaceText)
       default:
         return true
     }
-  },
-)
-const schema = v.tagged('MsgType', {
-  text: { Content: bytes(2048) },
-  image: { Image: media },
-  voice: { Voice: media },
-  video: { Video: v.struct({ MediaId: text, 'Title?': bytes(128), 'Description?': bytes(512) }) },
-  news: {
-    Articles: array(
-      v.struct({ Title: bytes(128), 'Description?': bytes(512), Url: text, 'PicUrl?': v.string }),
-      1,
-    ),
-  },
-  update_button: { Button: v.struct({ ReplaceName: text }) },
-  update_template_card: { TemplateCard: card },
-})
-// 字段类型来自读取函数，额外的联合类型描述卡片的跨字段约束。
-type Payload = ReturnType<typeof schema>
+  })
+const schema = z.discriminatedUnion('MsgType', [
+  z.strictObject({ MsgType: z.literal('text'), Content: bytes(2048) }),
+  z.strictObject({ MsgType: z.literal('image'), Image: media }),
+  z.strictObject({ MsgType: z.literal('voice'), Voice: media }),
+  z.strictObject({ MsgType: z.literal('video'), Video: media.extend(details) }),
+  z.strictObject({
+    MsgType: z.literal('news'),
+    Articles: z
+      .array(
+        z.strictObject({ ...details, Title: bytes(128), Url: text, PicUrl: z.string().optional() }),
+      )
+      .min(1),
+  }),
+  z.strictObject({
+    MsgType: z.literal('update_button'),
+    Button: z.strictObject({ ReplaceName: text }),
+  }),
+  z.strictObject({ MsgType: z.literal('update_template_card'), TemplateCard: card }),
+])
+function parseReply(input: unknown) {
+  const parsed = schema.safeParse(input)
+  if (!parsed.success) throw new CallbackError('reply')
+  return parsed.data
+}
+// 只导出回复正文的结构，跨字段约束与运行时检查保持一致。
+type Payload = ReturnType<typeof parseReply>
 type TemplateReply = Extract<Payload, { MsgType: 'update_template_card' }>
 type ActionFields = { Type?: 0 } | { Type: 1; Url: string } | { Type: 2; AppId: string }
 type CardFields =
@@ -141,12 +162,7 @@ type CardFields =
 /** 被动回复正文，按 MsgType 选择内容。收发方和时间由 SDK 填写。 */
 export type Reply = Exclude<Payload, TemplateReply> | (TemplateReply & { TemplateCard: CardFields })
 export function renderReply(event: CallbackEvent, input: Reply) {
-  let reply: Payload
-  try {
-    reply = schema(input)
-  } catch {
-    throw new CallbackError('reply')
-  }
+  const reply = parseReply(input)
   const category = reply.MsgType.startsWith('update_') ? 'card' : 'message'
   if (replyPermission(event.type) !== category || !event.data.FromUserName)
     throw new CallbackError('reply')

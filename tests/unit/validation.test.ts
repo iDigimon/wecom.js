@@ -23,7 +23,7 @@ function client(...replies: unknown[]) {
   return { app: new WeCom(auth), directory: WeCom.forContactSync(auth), calls }
 }
 
-test('generated checks bound error paths and reject invalid input before authentication', async () => {
+test('input validation limits error paths and runs before authentication', async () => {
   const { app, directory, calls } = client()
   await assert.rejects(
     directory.user.batchDelete({ useridlist: Array(12).fill(false) }),
@@ -57,7 +57,15 @@ test('nested JSON is checked and copied before awaiting the token', async () => 
   const ids = { program_id: 'id', ability_id: 'id' }
   const cycle: Record<string, unknown> = {}
   cycle.self = cycle
-  for (const request_data of [null, [undefined], { x: NaN }, 1n, new Date(), cycle])
+  for (const request_data of [
+    null,
+    [undefined],
+    { x: NaN },
+    1n,
+    new Date(),
+    { data: new Uint8Array([1]) },
+    cycle,
+  ])
     await assert.rejects(
       app.chatData.syncCallProgram({ ...ids, request_data } as never),
       RequestValidationError,
@@ -71,7 +79,7 @@ test('nested JSON is checked and copied before awaiting the token', async () => 
   assert.equal(calls.length, 2)
 })
 
-test('generated response readers validate nested fields and preserve extensions', async () => {
+test('response validation checks nested fields and preserves extensions', async () => {
   const { app, calls } = client(
     { download_url: null, extra: true },
     { userid: 'member', extattr: { attrs: [{ text: { value: false } }] } },
@@ -97,7 +105,7 @@ const event = {
 const decode = (data: Record<string, unknown>) =>
   decodeEvent('corp', 'corp', 'self-built', { ...event, ...data })
 
-test('callback field readers convert XML numbers and reject malformed or unsafe values', () => {
+test('callbacks convert XML numbers and reject malformed or unsafe values', () => {
   const location = { Event: 'LOCATION', Latitude: '-1.5e1', Longitude: '+.5', Precision: '1' }
   const { data } = decode({ ...location, Extra: 'kept' })
   assert.equal(data.Latitude, -15)
@@ -135,6 +143,8 @@ test('reply validation preserves byte limits, strict fields and card constraints
     { MsgType: 'text', Content: '字'.repeat(683) },
     { MsgType: 'text', Content: 'ok', ToUserName: 'override' },
     { MsgType: 'update_template_card', TemplateCard: { ...notice, CardAction: { Type: 1 } } },
+    { MsgType: 'update_template_card', TemplateCard: { ...notice, Source: { DescColor: 4 } } },
+    { MsgType: 'update_template_card', TemplateCard: { ...notice, QuoteArea: { Type: Infinity } } },
     {
       MsgType: 'update_template_card',
       TemplateCard: { ...notice, ActionMenu: { ActionList: [action, action] } },

@@ -10,6 +10,7 @@ import {
   writeFileSync,
   statSync,
 } from 'node:fs'
+import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { basename, delimiter, join, resolve } from 'node:path'
 import { strict as assert } from 'node:assert'
@@ -18,9 +19,8 @@ import { contractConsumer } from '../tests/package/contracts.mjs'
 
 const dir = mkdtempSync(join(tmpdir(), 'wecom-pack-'))
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'))
-const run = (cmd, args, cwd = dir) => execFileSync(cmd, args, { cwd, stdio: 'inherit' })
 try {
-  run('pnpm', ['pack', '--pack-destination', dir], process.cwd())
+  execFileSync('pnpm', ['pack', '--pack-destination', dir], { stdio: 'inherit' })
   const file = join(
     dir,
     readdirSync(dir).find((x) => x.endsWith('.tgz')),
@@ -36,7 +36,7 @@ try {
   const manifest = JSON.parse(
     execFileSync('tar', ['-xOzf', file, 'package/package.json'], { encoding: 'utf8' }),
   )
-  for (const key of ['name', 'version', 'engines', 'dependencies', 'exports'])
+  for (const key of ['name', 'version', 'engines', 'dependencies', 'peerDependencies', 'exports'])
     assert.deepEqual(manifest[key], pkg[key])
   assert.equal(manifest.engines.node, '>=22.0.0')
   for (const name of ['.', './callbacks'])
@@ -44,7 +44,24 @@ try {
       for (const target of Object.values(manifest.exports[name][mode]))
         assert(members.includes('package/' + target.slice(2)), target)
     }
-  writeFileSync(join(dir, 'package.json'), '{"private":true,"type":"module"}')
+  verifyConsumer(file, 3, 'zod@3.23.0')
+  // 同时验证默认安装时 npm 能自动补齐 Zod 4。
+  verifyConsumer(file, 4)
+  console.log(manifest.name, manifest.version, statSync(file).size, 'bytes packed')
+  console.log('SHA256', createHash('sha256').update(readFileSync(file)).digest('hex'))
+  if (process.env.WECOM_PACK_DIR) {
+    mkdirSync(process.env.WECOM_PACK_DIR, { recursive: true })
+    copyFileSync(file, join(process.env.WECOM_PACK_DIR, basename(file)))
+  }
+} finally {
+  rmSync(dir, { recursive: true, force: true })
+}
+
+function verifyConsumer(file, major, ...dependencies) {
+  const cwd = join(dir, 'zod-' + major)
+  mkdirSync(cwd)
+  const run = (cmd, args) => execFileSync(cmd, args, { cwd, stdio: 'inherit' })
+  writeFileSync(join(cwd, 'package.json'), '{"private":true,"type":"module"}')
   run('npm', [
     'install',
     '--ignore-scripts',
@@ -53,12 +70,18 @@ try {
     '--prefer-offline',
     file,
     '@types/node@22',
+    ...dependencies,
   ])
-  copyFileSync('tests/package/consumer.mjs', join(dir, 'consumer.mjs'))
-  copyFileSync('tests/fixtures/callback-vectors.json', join(dir, 'callback-vectors.json'))
-  copyFileSync('tests/types/usage.ts', join(dir, 'consumer.mts'))
+  const require = createRequire(join(cwd, 'package.json'))
+  const version = require('zod/package.json').version
+  assert.equal(Number(version.split('.')[0]), major)
+  assert.equal(createRequire(require.resolve('wecom.js')).resolve('zod'), require.resolve('zod'))
+  console.log('Testing installed consumer with Zod', version)
+  copyFileSync('tests/package/consumer.mjs', join(cwd, 'consumer.mjs'))
+  copyFileSync('tests/fixtures/callback-vectors.json', join(cwd, 'callback-vectors.json'))
+  copyFileSync('tests/types/usage.ts', join(cwd, 'consumer.mts'))
   writeFileSync(
-    join(dir, 'consumer.cts'),
+    join(cwd, 'consumer.cts'),
     `import W = require('wecom.js')
 import C = require('wecom.js/callbacks')
 const client = new W.WeCom({corpId:'corp',corpSecret:'secret'})
@@ -67,7 +90,7 @@ void C.Callback
 void p
 `,
   )
-  writeFileSync(join(dir, 'contracts.mts'), contractConsumer())
+  writeFileSync(join(cwd, 'contracts.mts'), contractConsumer())
   run(process.execPath, [
     resolve('node_modules/typescript/bin/tsc'),
     '--strict',
@@ -83,20 +106,12 @@ void p
     'contracts.mts',
     'consumer.cts',
   ])
-  verifyEditor(dir, 'mts')
-  verifyEditor(dir, 'cts')
+  verifyEditor(cwd, 'mts')
+  verifyEditor(cwd, 'cts')
   for (const node of new Set([
     process.execPath,
     ...(process.env.WECOM_TEST_NODES ?? '').split(delimiter).filter(Boolean),
   ])) {
     run(node, ['--import', resolve('tests/guard.mjs'), 'consumer.mjs'])
   }
-  console.log(manifest.name, manifest.version, statSync(file).size, 'bytes packed')
-  console.log('SHA256', createHash('sha256').update(readFileSync(file)).digest('hex'))
-  if (process.env.WECOM_PACK_DIR) {
-    mkdirSync(process.env.WECOM_PACK_DIR, { recursive: true })
-    copyFileSync(file, join(process.env.WECOM_PACK_DIR, basename(file)))
-  }
-} finally {
-  rmSync(dir, { recursive: true, force: true })
 }

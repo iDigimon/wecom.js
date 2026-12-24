@@ -1,5 +1,3 @@
-import type { Shape } from './validation.js'
-
 export type Role =
   | 'self-built'
   | 'customized'
@@ -14,6 +12,28 @@ export type Role =
   | 'webhook'
   | 'sheet'
 export type TokenKind = 'corp' | 'suite' | 'provider' | 'bot' | 'model' | 'device' | 'downstream'
+export type Fields = Record<string, Field>
+export type Field =
+  | 'integer'
+  | 'number'
+  | 'string'
+  | 'boolean'
+  | 'object'
+  | 'json'
+  | 'null'
+  | { enum: (string | number)[] }
+  | { union: Field[] }
+  | { items: Field; minItems?: number; maxItems?: number }
+  | { fields: Fields }
+  | {
+      type: 'integer' | 'number' | 'string'
+      minLength?: number
+      maxLength?: number
+      pattern?: string
+      minimum?: number
+      maximum?: number
+      exclusiveMinimum?: number
+    }
 export interface Operation {
   id: string
   name: string
@@ -28,12 +48,12 @@ export interface Operation {
   binary?: boolean
   upload?: boolean
   retry?: boolean
-  query?: string[]
-  input?: Shape
-  result?: Shape
+  query: Fields
+  body: Fields
+  result: Fields
   any_of?: string[]
   one_of?: string[]
-  content?: { key: string; variants: string[] }
+  content_key?: string
   downloads?: string[]
   page?: string
 }

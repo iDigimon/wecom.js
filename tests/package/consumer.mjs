@@ -78,12 +78,13 @@ for (const [pkg, cb] of [
   const client = new pkg.WeCom({ corpId: 'demo', corpSecret: 'sample', transport })
   const { userid, extended_id } = await client.user.get({ userid: 'usr' })
   assert.equal(extended_id, '9223372036854775807')
-  const result = await client.message.send({
+  const text = {
     agentid: 1,
     msgtype: 'text',
     touser: userid,
     text: { content: 'example' },
-  })
+  }
+  const result = await client.message.send(text)
   assert.equal(result.errcode, 0)
   const { media_id } = await client.media.upload({
     type: 'file',
@@ -104,6 +105,20 @@ for (const [pkg, cb] of [
   ])
   await assert.rejects(
     client.message.send({ agentid: 1, msgtype: 'text', text: { content: 'test' } }),
+    pkg.RequestValidationError,
+  )
+  for (const overrides of [{ agentid: Number.MAX_SAFE_INTEGER + 1 }, { debug: 2 }])
+    await assert.rejects(client.message.send({ ...text, ...overrides }), pkg.RequestValidationError)
+  await assert.rejects(
+    client.request({ method: 'GET', path: '/cgi-bin/example/get', query: { n: Infinity } }),
+    pkg.RequestValidationError,
+  )
+  await assert.rejects(
+    client.request({
+      method: 'POST',
+      path: '/cgi-bin/example/set',
+      body: { data: new Uint8Array([1]) },
+    }),
     pkg.RequestValidationError,
   )
   assert.equal(calls.length, 6)

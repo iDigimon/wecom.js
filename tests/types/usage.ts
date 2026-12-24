@@ -423,8 +423,14 @@ const cardReply = {
 const cardEvent = 'event.template_card_event'
 cb.on(cardEvent, () => ({
   MsgType: 'update_template_card',
-  TemplateCard: { ...cardReply, SubTitleText: 'ok' },
+  TemplateCard: { ...cardReply, SubTitleText: 'ok', Source: { DescColor: 3 } },
 }))
+const invalidCard: ReplyFor<typeof cardEvent> = {
+  MsgType: 'update_template_card',
+  // @ts-expect-error 来源文字颜色只允许 0、1、2、3
+  TemplateCard: { ...cardReply, SubTitleText: 'ok', Source: { DescColor: 4 } },
+}
+void invalidCard
 // @ts-expect-error 文字通知卡片需要主标题或副标题
 cb.on(cardEvent, () => ({ MsgType: 'update_template_card', TemplateCard: cardReply }))
 declare const event: EventFor<'message.text' | 'message.image'>

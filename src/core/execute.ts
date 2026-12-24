@@ -106,7 +106,11 @@ export class Executor {
     const payload: Values = await credentials(op, i, rest)
     d.signal.throwIfAborted()
     for (const key of Object.keys(payload)) {
-      if (op.method === 'GET' || op.query?.includes(key)) {
+      if (
+        op.method === 'GET' ||
+        Object.hasOwn(op.query, key) ||
+        Object.hasOwn(op.query, key + '?')
+      ) {
         query[key] = String(payload[key])
         delete payload[key]
       }
