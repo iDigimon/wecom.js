@@ -408,6 +408,14 @@ cb.on('event.active_restored', () => ({ MsgType: 'text', Content: 'hello' }))
 cb.on('event.template_card_event', async () => ({ MsgType: 'text', Content: 'hi' }))
 const reply: ReplyFor<'message.text'> = { MsgType: 'text', Content: 'hello' }
 cb.on('message.text', async () => reply)
+const news: ReplyFor<'message.text'> = {
+  MsgType: 'news',
+  Articles: [{ Title: 'title', Url: 'https://example.org' }],
+}
+void news
+// @ts-expect-error 图文回复的每篇文章都需要 Url
+const missingUrl: ReplyFor<'message.text'> = { MsgType: 'news', Articles: [{ Title: 'title' }] }
+void missingUrl
 const cardReply = {
   CardType: 'text_notice',
   CardAction: { Type: 1, Url: 'https://example.org' },

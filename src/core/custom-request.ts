@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as v from './validation.js'
 import operations from '../generated/routes.js'
 import { validPath } from '../transport/requests.js'
 import { RequestValidationError } from './errors.js'
@@ -52,30 +52,28 @@ for (const op of operations) {
   methods[op.method] = op
   byPath.set(op.path, methods)
 }
-const key = z
-  .string()
-  .min(1)
-  .refine((name) => !reserved.some((k) => k === name.toLowerCase()))
-const schema = z.strictObject({
-  method: z.enum(['GET', 'POST']),
-  path: z.string().refine(validPath),
-  query: z.record(key, z.union([z.string(), z.number(), z.boolean()])).optional(),
-  body: z.record(key, z.json()).optional(),
-})
+function params(value: unknown, read: v.Reader) {
+  const values = v.record(value, read)
+  if (Object.keys(values).some((name) => !name || reserved.some((k) => k === name.toLowerCase())))
+    v.fail()
+  return values
+}
 
+const request = v.struct({
+  method: v.literal('GET', 'POST'),
+  path: v.refine(v.string, validPath),
+  'query?': (x) =>
+    params(x, (value) =>
+      typeof value === 'string' || typeof value === 'boolean' ? value : v.number(value),
+    ),
+  'body?': (x) => params(x, v.json),
+})
 function parse(input: unknown) {
   try {
-    const result = schema.safeParse(input)
-    if (result.success) {
-      // z.json() 允许循环引用，须在取令牌前确认正文能序列化。
-      if (result.data.body) JSON.stringify(result.data.body)
-      return result.data
-    }
-    const field = result.error.issues[0]?.path[0]
-    throw new RequestValidationError('request', [typeof field === 'string' ? field : 'params'])
+    return request(input)
   } catch (error) {
-    if (error instanceof RequestValidationError) throw error
-    throw new RequestValidationError('request', ['params'])
+    const field = error instanceof v.Invalid && error.paths[0]?.split('.')[0]
+    throw new RequestValidationError('request', [field || 'params'])
   }
 }
 
@@ -89,8 +87,7 @@ export function prepareRequest(role: Role, input: unknown) {
     if (!known) throw new RequestValidationError('request', ['method'])
     if (known.token || known.upload || known.binary)
       throw new RequestValidationError('request', ['path'])
-    const inQuery = (name: string) =>
-      Object.hasOwn(known.query, name) || Object.hasOwn(known.query, name + '?')
+    const inQuery = (name: string) => known.query?.includes(name)
     if (Object.keys(query).some((k) => !inQuery(k)))
       throw new RequestValidationError('request', ['query'])
     if (body && Object.keys(body).some(inQuery))
@@ -106,9 +103,6 @@ export function prepareRequest(role: Role, input: unknown) {
     method,
     path,
     ...defaults[role],
-    query: {},
-    body: {},
-    result: {},
   }
   return {
     op,

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { createHash, createHmac } from 'node:crypto'
 import WeCom, {
   APIError,
@@ -20,14 +20,28 @@ import WeCom, {
 import { operations } from '../../src/core/execute.js'
 import type { Role } from '../../src/core/operation.js'
 
-function fixture<T extends { id: string }>(name: string) {
-  const rows = readFileSync(new URL('../fixtures/' + name + '.jsonl', import.meta.url), 'utf8')
+function rows<T>(path: string) {
+  return readFileSync(new URL(path, import.meta.url), 'utf8')
     .trim()
     .split('\n')
     .map((s) => JSON.parse(s) as T)
-  return new Map(rows.map((r) => [r.id, r]))
+}
+function fixture<T extends { id: string }>(name: string) {
+  return new Map(rows<T>('../fixtures/' + name + '.jsonl').map((r) => [r.id, r]))
 }
 type Obj = Record<string, unknown>
+// 从源契约读取必填项，防止生成的校验函数漏掉字段时反例也被跳过。
+const required = new Map<string, string[]>()
+for (const file of readdirSync(new URL('../../spec/', import.meta.url))) {
+  if (!/^B\d+\.jsonl$/.test(file)) continue
+  for (const { id, query, body } of rows<{ id: string; query: Obj; body: Obj }>(
+    '../../spec/' + file,
+  ))
+    required.set(
+      id,
+      Object.keys({ ...query, ...body }).filter((key) => !key.endsWith('?')),
+    )
+}
 const expected = fixture<{
   id: string
   method: 'GET' | 'POST'
@@ -148,8 +162,7 @@ for (const op of operations) {
     const input = { ...f.input }
     if (op.upload)
       input.media = { filename: 'proof.png', contentType: 'image/png', data: Buffer.from('abcdef') }
-    for (const key of Object.keys({ ...op.query, ...op.body })) {
-      if (key.endsWith('?')) continue
+    for (const key of required.get(op.id)!) {
       const missing = { ...input }
       delete missing[key]
       await assert.rejects(call()(missing), RequestValidationError)

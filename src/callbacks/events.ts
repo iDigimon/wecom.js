@@ -1,4 +1,5 @@
-import { z } from 'zod'
+import * as v from '../core/validation.js'
+import { fields, modelTicket, stamp } from './fields.js'
 import table from '../generated/events.js'
 import type { CallbackFields } from '../generated/callback-fields.js'
 import { CallbackError } from '../core/errors.js'
@@ -20,7 +21,7 @@ export interface Contract {
   roles: CallbackRole[]
   reply: 'none' | 'message' | 'card'
   auth_corp?: boolean
-  fields?: Record<string, string>
+  fields?: v.Shape
 }
 const contracts = new Map<string, Contract>(table.map((row) => [row.id, row]))
 const groups = new Set(
@@ -28,85 +29,37 @@ const groups = new Set(
     .filter((id) => id.split('.').length === 3)
     .map((id) => id.slice(0, id.lastIndexOf('.'))),
 )
-const text = z.string().min(1)
-const ticket = text.refine((v) => Buffer.byteLength(v) <= 512)
-const int = z
-  .string()
-  .regex(/^-?\d+$/)
-  .transform(Number)
-  .pipe(z.int())
-const stamp = z.string().regex(/^\d+$/).transform(Number).pipe(z.int().nonnegative())
-const node = z.record(z.string(), z.unknown())
-const school = z.looseObject({ TimeStamp: stamp, ChangeType: text, Id: text })
-const types = {
-  Nonempty: text,
-  str: z.string(),
-  TicketValue: ticket,
-  Node: node,
-  int,
-  float: z
-    .string()
-    .regex(/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i)
-    .transform(Number)
-    .pipe(z.number()),
-  'Union[Nonempty, list[Nonempty]]': z.union([text, z.array(text)]),
-  'Union[str, list[str]]': z.union([z.string(), z.array(z.string())]),
-  'Union[str, Node]': z.union([z.string(), node]),
-  'Union[Node, list[Node]]': z.union([node, z.array(node)]),
-  'Union[SchoolChange, list[SchoolChange]]': z.union([school, z.array(school)]),
-  BatchJob: z.looseObject({
-    JobId: text,
-    JobType: z.string(),
-    ErrCode: int.optional(),
-    ErrMsg: z.string().optional(),
-  }),
-  OpenApproval: z.looseObject({ ThirdNo: text, OpenSpStatus: int }),
-  Approval: z.looseObject({ SpStatus: int, ApplyTime: int.optional() }),
-}
-// Derive the public types from the parsed values, including nested numeric conversions.
-export type CallbackValues = { [K in keyof typeof types]: z.output<(typeof types)[K]> }
-const fieldSchemas: Record<string, z.ZodType> = types
-const modelSchema = z.looseObject({
-  msg_type: z.literal('event'),
-  base_info: z.looseObject({
-    model_id: text,
-    createtime: z.int().nonnegative(),
-    service_corpid: text,
-    req_id: text,
-  }),
-  event: z.looseObject({ event_type: z.literal('model_ticket'), model_ticket: ticket }),
-})
-const schemas = new Map<string, z.ZodType<Fields>>()
-function schema(row: Contract) {
-  if (row.id === 'model.model_ticket') return modelSchema
-  let schema = schemas.get(row.id)
-  if (!schema) {
-    const message = row.id.startsWith('message.')
-    const shape: Record<string, z.ZodType> = row.id.startsWith('suite.')
-      ? {
-          SuiteId: text,
-          TimeStamp: stamp,
-          InfoType: text,
-          AuthCorpId: row.auth_corp ? text : text.optional(),
+function parseEvent(row: Contract, input: Fields) {
+  if (row.id === 'model.model_ticket') return modelTicket(input)
+  const text = fields.Nonempty
+  return v.object(
+    input,
+    (req, opt) => {
+      if (row.id.startsWith('suite.')) {
+        req('SuiteId', text)
+        req('TimeStamp', stamp)
+        req('InfoType', text)
+        if (row.auth_corp) req('AuthCorpId', text)
+        else opt('AuthCorpId', text)
+      } else {
+        req('ToUserName', text)
+        req('CreateTime', stamp)
+        req('MsgType', text)
+        if (row.id.startsWith('message.')) {
+          req('AgentID', fields.int)
+          req('FromUserName', text)
+          req('MsgId', text)
+        } else {
+          opt('AgentID', fields.int)
+          opt('FromUserName', v.string)
+          req('Event', text)
         }
-      : {
-          ToUserName: text,
-          CreateTime: stamp,
-          MsgType: text,
-          AgentID: message ? int : int.optional(),
-          FromUserName: message ? text : z.string().optional(),
-          ...(message ? { MsgId: text } : { Event: text }),
-        }
-    if (row.id.split('.').length === 3) shape.ChangeType = text
-    for (const [key, v] of Object.entries(row.fields ?? {})) {
-      const kind = fieldSchemas[v.replace(/\?$/, '')]
-      if (!kind) throw new CallbackError('config')
-      shape[key] = v.endsWith('?') ? kind.optional() : kind
-    }
-    schema = z.looseObject(shape)
-    schemas.set(row.id, schema)
-  }
-  return schema
+      }
+      if (row.id.split('.').length === 3) req('ChangeType', text)
+      row.fields?.(req, opt)
+    },
+    v.passthrough,
+  )
 }
 function tag(v: unknown) {
   if (typeof v !== 'string' || !v || v.includes('.')) throw new CallbackError('format')
@@ -140,7 +93,11 @@ export function decodeEvent(
   if (groups.has(id)) id += '.' + tag(p.ChangeType)
   const row = contracts.get(id)
   if (!row) {
-    if (!stamp.safeParse(endpoint === 'suite' ? p.TimeStamp : p.CreateTime).success) invalid()
+    try {
+      stamp(endpoint === 'suite' ? p.TimeStamp : p.CreateTime)
+    } catch {
+      invalid()
+    }
     return { type: 'unknown', originalType: id, data: p }
   }
   if (!row.roles.includes(role)) throw new CallbackError('identity')
@@ -154,9 +111,11 @@ export function decodeEvent(
     invalid()
   if (id.startsWith('suite.change_contact.') && id.endsWith('_user') && !p.UserID && !p.OpenUserID)
     invalid()
-  const result = schema(row).safeParse(p)
-  if (!result.success) return invalid()
-  return { type: id, data: result.data } as CallbackEvent
+  try {
+    return { type: id, data: parseEvent(row, p) } as CallbackEvent
+  } catch {
+    return invalid()
+  }
 }
 
 export function replyPermission(id: string) {

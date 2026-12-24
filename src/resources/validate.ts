@@ -1,83 +1,11 @@
-import { z } from 'zod'
+import * as v from '../core/validation.js'
 import { validateMessage } from './messages.js'
 import type { MessageSendParams, WebhookSendParams } from '../generated/api.js'
-import type { Field, Fields, Operation, Role } from '../core/operation.js'
+import type { Operation, Role } from '../core/operation.js'
 import { RequestValidationError, ResponseValidationError } from '../core/errors.js'
 import { rangeHeader, type ByteRange } from '../files/media.js'
 
-const json = z.json()
-const primitives = {
-  integer: z.int(),
-  number: z.number(),
-  string: z.string(),
-  null: z.null(),
-  boolean: z.boolean(),
-  object: z.record(z.string(), json),
-  json,
-}
-function field(spec: Field): z.ZodType {
-  if (typeof spec === 'string') return primitives[spec]
-  if ('enum' in spec) return z.literal(spec.enum)
-  if ('fields' in spec) return z.looseObject(shape(spec.fields)).catchall(json)
-  if ('union' in spec) return z.union(spec.union.map(field))
-  if ('items' in spec) {
-    let v = z.array(field(spec.items))
-    if (spec.minItems !== undefined) v = v.min(spec.minItems)
-    if (spec.maxItems !== undefined) v = v.max(spec.maxItems)
-    return v
-  }
-  if (spec.type === 'string') {
-    let v = z.string()
-    if (spec.minLength !== undefined) v = v.min(spec.minLength)
-    if (spec.maxLength !== undefined) v = v.max(spec.maxLength)
-    if (spec.pattern) v = v.regex(new RegExp(spec.pattern))
-    return v
-  }
-  let v: z.ZodNumber = spec.type === 'integer' ? z.int() : z.number()
-  if (spec.minimum !== undefined) v = v.min(spec.minimum)
-  if (spec.maximum !== undefined) v = v.max(spec.maximum)
-  if (spec.exclusiveMinimum !== undefined) v = v.gt(spec.exclusiveMinimum)
-  return v
-}
-function shape(fields: Fields) {
-  const schema: Record<string, z.ZodType> = {}
-  for (const [k, v] of Object.entries(fields)) {
-    const f = field(v)
-    if (k.endsWith('?')) schema[k.slice(0, -1)] = f.optional()
-    else schema[k] = f
-  }
-  return schema
-}
-type Values = Record<string, unknown>
-const statusFields = {
-  errcode: z.union([z.number(), z.string()]).optional(),
-  errmsg: z.string().optional(),
-}
-const status = z.looseObject(statusFields)
-const schemas = new WeakMap<Operation, { input: z.ZodType<Values>; output: z.ZodType<Values> }>()
-function compile(op: Operation) {
-  let schemasForOp = schemas.get(op)
-  if (!schemasForOp) {
-    const fields = shape({ ...op.query, ...op.body })
-    if (op.upload) fields.media = z.custom((v) => !!v && typeof v === 'object')
-    if (op.id === 'media.get')
-      fields.range = z.strictObject({ start: z.int(), end: z.int() }).optional()
-    if (op.id === 'user.get')
-      fields.userid = z
-        .string()
-        .min(1)
-        .refine((id) => Buffer.byteLength(id) <= 64)
-    if (fields.request_data) fields.request_data = json.refine((v) => v !== null)
-    const output = shape(op.result)
-    if (op.id === 'user.list_id') delete output.dept_user
-    schemasForOp = {
-      input: z.strictObject(fields),
-      output: z.looseObject({ ...output, ...statusFields }),
-    }
-    schemas.set(op, schemasForOp)
-  }
-  return schemasForOp
-}
+type Values = v.Values
 function present(value: unknown) {
   return (
     value !== undefined &&
@@ -95,19 +23,17 @@ function rules(op: Operation, p: Values, role: Role) {
   }
   if (op.any_of && !op.any_of.some((k) => present(p[k]))) bad(...op.any_of)
   if (op.one_of && op.one_of.filter((k) => present(p[k])).length !== 1) bad(...op.one_of)
-  if (op.content_key) {
-    const type = String(p[op.content_key])
+  if (op.content) {
+    const { key, variants } = op.content
+    const type = String(p[key])
     need(type)
-    const spec = op.body[op.content_key]
-    if (
-      spec &&
-      typeof spec === 'object' &&
-      'enum' in spec &&
-      spec.enum.some((k) => k !== type && p[k] !== undefined)
-    )
-      bad(op.content_key)
+    if (variants.some((k) => k !== type && p[k] !== undefined)) bad(key)
   }
+  if (p.request_data === null) bad('request_data')
   switch (op.id) {
+    case 'user.get':
+      if (Buffer.byteLength(p.userid as string) > 64) bad('userid')
+      break
     case 'media.upload_attachment':
       if (p.attachment_type === 2 && p.media_type !== 'image') bad('media_type', 'attachment_type')
       break
@@ -179,9 +105,13 @@ function rules(op: Operation, p: Values, role: Role) {
     case 'user.batch_delete':
       need('useridlist')
       break
-    case 'mini_app_pay.get_bill':
-      if (!z.iso.date().safeParse(p.bill_date).success) bad('bill_date')
+    case 'mini_app_pay.get_bill': {
+      // 格式由契约校验，往返比较排除 2 月 30 日等无效日期。
+      const date = new Date(String(p.bill_date))
+      if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== p.bill_date)
+        bad('bill_date')
       break
+    }
   }
   if (op.id === 'message.send' || op.id === 'webhook.send') {
     validateMessage(op.id, p as MessageSendParams | WebhookSendParams)
@@ -198,39 +128,51 @@ function rules(op: Operation, p: Values, role: Role) {
   }
   if (op.id === 'media.get' && p.range !== undefined) rangeHeader(p.range as ByteRange)
 }
+const range = v.struct({ start: v.integer, end: v.integer })
+const localMember = v.struct({ userid: v.string, department: v.integer }, true)
+const openMember = v.struct({ open_userid: v.string, department: v.integer }, true)
+
 export function validateInput(op: Operation, input: unknown, role: Role) {
   try {
-    const result = compile(op).input.safeParse(input)
-    if (!result.success) throw new RequestValidationError(op.id, paths(result.error))
-    const p = result.data
+    const p = v.object(input, (req, opt) => {
+      op.input?.(req, opt)
+      if (op.upload) req('media', (x) => (x && typeof x === 'object' ? x : v.fail()))
+      if (op.id === 'media.get') opt('range', range)
+    })
     for (const k in p) if (p[k] === undefined) delete p[k]
     rules(op, p, role)
     return p
   } catch (error) {
     if (error instanceof RequestValidationError) throw error
-    throw new RequestValidationError(op.id, ['params'])
+    throw new RequestValidationError(op.id, paths(error))
   }
 }
-function paths(err: z.ZodError) {
-  return err.issues
-    .slice(0, 10)
-    .map(
-      (i) =>
-        i.path
-          .filter((x) => typeof x === 'number' || /^[a-zA-Z_]{1,60}$/.test(String(x)))
-          .join('.') || 'params',
-    )
+function paths(error: unknown) {
+  return error instanceof v.Invalid ? error.paths.map((path) => path || 'params') : ['params']
 }
-const localMembers = z.array(z.looseObject({ userid: z.string(), department: z.int() }))
-const openMembers = z.array(z.looseObject({ open_userid: z.string(), department: z.int() }))
+
 export function validateResult(op: Operation, data: Values, thirdParty: boolean) {
-  const schema = op.id === 'request' ? status : compile(op).output
-  const result = schema.safeParse(data)
-  if (!result.success) throw new ResponseValidationError(op.id, paths(result.error))
-  if (
-    op.id === 'user.list_id' &&
-    !(thirdParty ? openMembers : localMembers).safeParse(data.dept_user).success
-  )
-    throw new ResponseValidationError(op.id, ['dept_user'])
-  return result.data
+  try {
+    return v.object(
+      data,
+      (req, opt) => {
+        op.result?.(req, opt)
+        opt('errcode', (x) => (typeof x === 'string' ? x : v.number(x)))
+        opt('errmsg', v.string)
+        if (op.id === 'user.list_id') {
+          const member: v.Reader = thirdParty ? openMember : localMember
+          req('dept_user', (value) => {
+            try {
+              return v.list(value, member)
+            } catch {
+              v.fail()
+            }
+          })
+        }
+      },
+      v.passthrough,
+    )
+  } catch (error) {
+    throw new ResponseValidationError(op.id, paths(error))
+  }
 }

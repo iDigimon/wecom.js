@@ -21,6 +21,8 @@ for (const [pkg, cb] of [
   [require('wecom.js'), require('wecom.js/callbacks')],
 ]) {
   assert.equal(pkg.CallbackError, cb.CallbackError)
+  assert.equal(new pkg.RequestValidationError('request', ['body']).name, 'RequestValidationError')
+  assert.equal(new cb.CallbackError('reply').name, 'CallbackError')
   assert.equal(typeof cb.Callback.forCorp, 'function')
   const [challenge, message] = JSON.parse(readFileSync('callback-vectors.json', 'utf8'))
   const endpoint = cb.Callback.forCorp({

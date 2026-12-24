@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { validators } from './validators.mjs'
 import { sections } from './type-docs.mjs'
 
 const labels = Object.assign({}, ...Object.values(sections))
@@ -25,8 +26,9 @@ function modulePath(key, groups) {
 }
 
 function source(file, declarations, routes) {
-  const root = '../'.repeat(file.split('/').length + 1)
-  let text = header
+  const generated = '../'.repeat(file.split('/').length)
+  const root = generated + '../'
+  let text = header + `import * as v from '${generated}validators.js'\n`
   for (const [path, names] of Object.entries(imports)) {
     const used = names.filter(
       (name) => name === 'Operation' || new RegExp('\\b' + name + '\\b').test(declarations),
@@ -38,7 +40,7 @@ function source(file, declarations, routes) {
     '\n' +
     declarations +
     '\nconst routes: readonly Operation[] = [\n' +
-    routes.map((op) => '  ' + JSON.stringify(op)).join(',\n') +
+    routes.join(',\n') +
     '\n]\nexport default routes\n'
   )
 }
@@ -81,6 +83,7 @@ function render(tree, top = false) {
 
 export function resourceFiles(groups, clients) {
   const out = {}
+  const { route, functions } = validators(groups)
   const roots = new Map(Object.keys(clients).map((role) => [role, node()]))
   // 直接引用原方法类型时，TypeScript 会在调用处显示原方法的注释，隐藏迁移目标。
   // 复用参数和返回类型，让兼容方法拥有独立的悬停提示。
@@ -122,7 +125,7 @@ type LegacyMethod<F extends (...args: never[]) => unknown> = (...args: Parameter
         )
       }
     }
-    out['src/generated/api/' + file + '.ts'] = source(file, declarations, group.routes)
+    out['src/generated/api/' + file + '.ts'] = source(file, declarations, group.routes.map(route))
     api += `import type { ${[...signatures.values()].join(', ')} } from '${path}'\n`
     api += `export type { ${group.exports.join(', ')} } from '${path}'\n`
     routes += `import ${subject} from '${path}'\n`
@@ -132,6 +135,7 @@ type LegacyMethod<F extends (...args: never[]) => unknown> = (...args: Parameter
   for (const [role, root] of roots) {
     api += `\nexport interface ${clients[role]}Resources ${render(root, true)}\n`
   }
+  out['src/generated/validators.ts'] = header + functions()
   out['src/generated/api.ts'] = api
   out['src/generated/routes.ts'] =
     routes + '\nexport default [\n' + resources.join(',\n') + '\n] as const\n'
