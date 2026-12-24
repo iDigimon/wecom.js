@@ -6,7 +6,9 @@
 
 ## 安装
 
-运行需要 **Node.js 22.0.0 或更高版本**，支持 ESM 和 CommonJS。`0.1.0` 候选版已通过[离线验证](#开发与验证)，尚未发布到 npm。已有 `.tgz` 安装包可直接跳到第 2 步。
+运行需要 **Node.js 22.0.0 或更高版本**，支持 ESM 和 CommonJS。稳定版发布后，可运行 `npm install wecom.js` 或 `pnpm add wecom.js`。安装预发布版可指定 `wecom.js@next`。
+
+如需从源码构建，请按以下步骤安装。已有 `.tgz` 安装包可直接跳到第 2 步。
 
 1. 在 SDK 仓库根目录打包。构建使用 Node.js 24 和 pnpm 12.3.4。
 
@@ -24,7 +26,7 @@
 
    使用 pnpm 的项目可执行 `pnpm add /path/to/wecom.js-0.1.0.tgz`。
 
-3. 在项目目录检查安装结果。预期输出为 `0.1.0`，无需企业微信凭据。
+3. 在项目目录检查安装结果。输出应与所安装的版本一致，无需企业微信凭据。
 
    ```sh
    node -e "console.log(require('wecom.js/package.json').version)"
@@ -308,6 +310,14 @@ pnpm test:pack
 修改 `spec/` 中的操作和独立测试样例后，运行 `pnpm api:generate`，同时提交生成的资源类型、运行时定义和索引。构建、验证和运行无需 Python 仓库。
 
 `test:pack` 使用 npm 在空目录安装归档和 Node 类型包，可能需要访问依赖仓库。设置 `WECOM_PACK_DIR=.` 可保留通过验证的安装包。`WECOM_TEST_NODES` 可指定额外的 Node 可执行文件路径，在 macOS 和 Linux 上用冒号分隔。
+
+## 发布到 npm
+
+[发布工作流](.github/workflows/release.yml) 仅在 [GitHub Release 发布时](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#release)运行。单独推送标签或保存草稿不会发布。
+
+1. 在 npm 为 `iDigimon/wecom.js` 的 `release.yml` 配置允许直接发布的[可信发布者](https://docs.npmjs.com/trusted-publishers/)。若首次发布还无法配置，可在 GitHub Actions 仓库密钥 `NPM_TOKEN` 中设置[具备自动发布权限的 npm 令牌](https://docs.npmjs.com/using-private-packages-in-a-ci-cd-workflow/)。
+2. 使用版本标签发布 Release。`v1.2.3` 和 `1.2.3` 对应 npm 版本 `1.2.3`。工作流只修改构建目录中的 `package.json`，不向仓库回写版本号。
+3. 检查、构建和安装测试通过后，工作流将同一个 `.tgz` 发布到 npm。稳定版使用 `latest`。若标签包含预发布标识（如 `v1.2.3-rc.1`）或 Release 勾选了预发布，则使用 `next`。
 
 ## 许可证
 
