@@ -24,6 +24,7 @@ jobs:
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: '24.x'
+          package-manager-cache: false
       - name: Set package version from the release tag
         id: version
         env:
@@ -78,8 +79,7 @@ jobs:
           node-version: '24.x'
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
-      - name: Publish the verified tarball
+      - name: Publish the verified tarball via npm Trusted Publishing (OIDC)
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           DIST_TAG: ${{ needs.package.outputs.dist_tag }}
         run: npm publish ./package-output/*.tgz --access public --tag "$DIST_TAG" --ignore-scripts

@@ -313,11 +313,25 @@ pnpm test:pack
 
 ## 发布到 npm
 
-[发布工作流](.github/workflows/release.yml) 仅在 [GitHub Release 发布时](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#release)运行。单独推送标签或保存草稿不会发布。
+[发布工作流](.github/workflows/release.yml) 使用 [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)。只有 `publish` 任务拥有 `id-token: write` 权限，通过 GitHub Actions 的 OIDC 身份获取短期发布凭据，无需在 GitHub Secrets 中保存 npm 令牌。
 
-1. 在 npm 为 `iDigimon/wecom.js` 的 `release.yml` 配置允许直接发布的[可信发布者](https://docs.npmjs.com/trusted-publishers/)。若首次发布还无法配置，可在 GitHub Actions 仓库密钥 `NPM_TOKEN` 中设置[具备自动发布权限的 npm 令牌](https://docs.npmjs.com/using-private-packages-in-a-ci-cd-workflow/)。
-2. 使用版本标签发布 Release。`v1.2.3` 和 `1.2.3` 对应 npm 版本 `1.2.3`。工作流只修改构建目录中的 `package.json`，不向仓库回写版本号。
-3. 检查、构建和安装测试通过后，工作流将同一个 `.tgz` 发布到 npm。稳定版使用 `latest`。若标签包含预发布标识（如 `v1.2.3-rc.1`）或 Release 勾选了预发布，则使用 `next`。
+### 首次配置
+
+配置前，`wecom.js` 必须已在 npm 上存在。若尚未创建，可由维护者按 [npm 暂存发布指南](https://docs.npmjs.com/staged-publishing/)初始化。注意，首次暂存新包会公开一个 `0.0.0-stage` 占位版本。
+
+在 npm 的包设置中添加 GitHub Actions 作为可信发布者，仓库填写 `iDigimon/wecom.js`，工作流文件名填写 `release.yml`，环境名留空，允许直接执行 `npm publish`。也可使用已登录、启用双重验证且有该包写权限的账户，通过 [npm CLI 11.15.0 或更高版本](https://docs.npmjs.com/cli/v11/commands/npm-trust/)配置。
+
+```sh
+npm trust github wecom.js --repo iDigimon/wecom.js --file release.yml --allow-publish
+```
+
+新建的信任配置需要在两天内完成首次成功发布，过期后需重新配置。
+
+### 发布版本
+
+[发布 GitHub Release](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#release) 时触发工作流。单独推送标签或保存草稿不会发布。`v1.2.3` 和 `1.2.3` 都对应 npm 版本 `1.2.3`。工作流只修改构建目录中的 `package.json`，不向仓库回写版本号。
+
+检查、构建和安装测试通过后，工作流将同一个 `.tgz` 发布到 npm。稳定版使用 `latest`。若标签包含预发布标识（如 `v1.2.3-rc.1`）或 Release 勾选了预发布，则使用 `next`。
 
 ## 许可证
 
