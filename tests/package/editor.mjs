@@ -16,6 +16,8 @@ export function verifyEditor(dir, extension) {
   let code = `${imports}
 const app = new SDK.WeCom()
 const call = app.users.get({ userid: 'x' }, { timeout: 500 })
+app.request<{ items: string[] }>({ method: 'POST', path: '/cgi-bin/example/list' })
+  .then(result => result.items)
 call.withResponse().then(({ data }) => data.department)
 call.then(member => member.extattr?.attrs?.[0]?.text?.value)
 app.docs.smartSheet.getRecords({ docid: 'd', sheet_id: 's' }).then(page => page.records?.[0]?.values)
@@ -75,7 +77,10 @@ callback.on('event.meeting_change.join_meeting', ({ data: meeting }) => { void m
       service.getSemanticDiagnostics(file).map((d) => d.messageText),
       [],
     )
-    completions('app.', ['users', 'messages', 'media'], ['forCorp'])
+    completions('app.', ['users', 'messages', 'media', 'request'], ['forCorp'])
+    completions("method: 'POST', ", ['path', 'query', 'body'])
+    completions('result => result.', ['items'])
+    hover('app.request', /自定义|JSON/)
     completions('app.users.', ['get', 'create'], ['listIds'])
     completions('users.get({ ', ['userid'], ['userId', 'access_token'])
     completions("userid: 'x' }, { ", ['timeout', 'maxRetries', 'signal'])

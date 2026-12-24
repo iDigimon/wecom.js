@@ -1,7 +1,8 @@
 import { type Identity, type WithTicket, validateIdentity } from '../auth/identity.js'
 import { Executor, operations, type ClientOptions } from '../core/execute.js'
 import { ConfigurationError } from '../core/errors.js'
-import type { Operation, RequestOptions, Role } from '../core/operation.js'
+import type { CustomRequest } from '../core/custom-request.js'
+import type { Operation, RequestOptions, Role, StatusResponse } from '../core/operation.js'
 import { chunks, type DownloadOptions } from '../files/media.js'
 import type { APIPromise } from '../core/api-promise.js'
 import type * as API from '../generated/api.js'
@@ -55,6 +56,15 @@ function bind(target: object, tree: Node, i: Identity, exec: Executor) {
   return target
 }
 
+/** 可复用当前身份调用自定义接口的客户端。 */
+export interface RequestClient {
+  /** 调用企业微信 JSON 接口。T 描述预期响应，未收录的接口只校验公共响应字段。 */
+  request<T extends object = StatusResponse>(
+    params: CustomRequest,
+    options?: RequestOptions,
+  ): APIPromise<T>
+}
+
 const state = new WeakMap<object, { i: Identity; exec: Executor }>()
 function attach<T extends object>(
   target: T,
@@ -64,6 +74,9 @@ function attach<T extends object>(
   const i = validateIdentity(identity)
   const exec = options instanceof Executor ? options : new Executor(options)
   state.set(target, { i, exec })
+  Object.defineProperty(target, 'request', {
+    value: (params: CustomRequest, opts?: RequestOptions) => exec.request(i, params, opts),
+  })
   bind(target, resources(i.role), i, exec)
   return target
 }
@@ -77,7 +90,7 @@ export interface DownstreamOptions {
   businessType?: 0 | 1
 }
 /** 通过上游客户端的 forDownstream 创建。 */
-export interface DownstreamClient extends API.DownstreamClientResources {}
+export interface DownstreamClient extends API.DownstreamClientResources, RequestClient {}
 class Upstream {
   /** 绑定下游企业及应用，原客户端仍可继续使用。 */
   forDownstream({ corpId, agentId, businessType = 0 }: DownstreamOptions): DownstreamClient {
@@ -112,8 +125,8 @@ export type WeComOptions = ClientOptions & (AppCredentials | { corpId?: never; c
 /** 通讯录同步配置，须显式指定企业 ID 和通讯录同步密钥。 */
 export type ContactSyncOptions = ClientOptions & AppCredentials
 /** 使用 WeCom.forContactSync 创建，可通过 users.listIds 分页读取成员 ID。 */
-export interface ContactSyncClient extends API.ContactSyncClientResources {}
-export interface WeCom extends API.WeComResources {}
+export interface ContactSyncClient extends API.ContactSyncClientResources, RequestClient {}
+export interface WeCom extends API.WeComResources, RequestClient {}
 /** 企业自建应用。未显式配置时，构造器读取 WECOM_CORP_ID 和 WECOM_CORP_SECRET。 */
 export class WeCom extends Upstream {
   constructor(options: WeComOptions = {}) {
@@ -144,7 +157,7 @@ export interface CustomizedOptions extends ClientOptions {
   /** 企业授予代开发应用的永久授权码。 */
   permanentCode: string
 }
-export interface CustomizedClient extends API.CustomizedClientResources {}
+export interface CustomizedClient extends API.CustomizedClientResources, RequestClient {}
 /** 代开发应用客户端，可通过 forDownstream 绑定下游企业。 */
 export class CustomizedClient extends Upstream {
   constructor(options: CustomizedOptions) {
@@ -164,8 +177,8 @@ export interface AuthorizedOptions {
   permanentCode: string
 }
 /** 使用 ThirdPartyClient.forCorp 创建的授权企业客户端。 */
-export interface AuthorizedClient extends API.AuthorizedClientResources {}
-export interface ThirdPartyClient extends API.ThirdPartyClientResources {}
+export interface AuthorizedClient extends API.AuthorizedClientResources, RequestClient {}
+export interface ThirdPartyClient extends API.ThirdPartyClientResources, RequestClient {}
 /** 第三方套件配置。suiteTicket 和 ticketStore 必须且只能提供一项。 */
 export type ThirdPartyOptions = ClientOptions & {
   /** 第三方应用的套件 ID。 */
@@ -209,7 +222,7 @@ export interface ProviderOptions extends ClientOptions {
   /** 调用需要签名的收款订单接口时必填。 */
   payKey?: string
 }
-export interface ProviderClient extends API.ProviderClientResources {}
+export interface ProviderClient extends API.ProviderClientResources, RequestClient {}
 /** 服务商客户端，按需为收款订单签名。 */
 export class ProviderClient {
   constructor(options: ProviderOptions) {
@@ -226,7 +239,7 @@ export interface BotOptions extends ClientOptions {
   botId: string
   botSecret: string
 }
-export interface BotClient extends API.BotClientResources {}
+export interface BotClient extends API.BotClientResources, RequestClient {}
 /** 智能机器人客户端。群机器人 Webhook 请使用 WebhookClient。 */
 export class BotClient {
   constructor(options: BotOptions) {
@@ -240,8 +253,8 @@ export interface DeviceOptions {
   deviceSecret: string
 }
 /** 通过 HardwareClient.forDevice 创建的单台设备客户端。 */
-export interface DeviceClient extends API.DeviceClientResources {}
-export interface HardwareClient extends API.HardwareClientResources {}
+export interface DeviceClient extends API.DeviceClientResources, RequestClient {}
+export interface HardwareClient extends API.HardwareClientResources, RequestClient {}
 /** 硬件型号配置。modelTicket 和 ticketStore 必须且只能提供一项。 */
 export type HardwareOptions = ClientOptions & {
   /** 硬件型号 ID。 */
@@ -277,7 +290,7 @@ export interface WebhookOptions extends ClientOptions {
   /** 群机器人 Webhook 地址中 key 参数的值，请勿传入完整地址。 */
   key: string
 }
-export interface WebhookClient extends API.WebhookClientResources {}
+export interface WebhookClient extends API.WebhookClientResources, RequestClient {}
 /** 群机器人，可发送消息和上传素材。 */
 export class WebhookClient {
   constructor(options: WebhookOptions) {
@@ -289,7 +302,7 @@ export interface SheetWebhookOptions extends ClientOptions {
   /** 智能表格 Webhook 地址中 key 参数的值。 */
   key: string
 }
-export interface SheetWebhookClient extends API.SheetWebhookClientResources {}
+export interface SheetWebhookClient extends API.SheetWebhookClientResources, RequestClient {}
 /** 智能表格 Webhook 客户端，使用 sendRecords 添加或更新记录。 */
 export class SheetWebhookClient {
   constructor(options: SheetWebhookOptions) {

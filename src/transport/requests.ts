@@ -22,6 +22,10 @@ export interface Transport {
   send(request: TransportRequest): Promise<Response>
 }
 
+export function validPath(path: string) {
+  return /^\/cgi-bin\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/.test(path)
+}
+
 export class RequestsTransport implements Transport {
   readonly #http
   // Only the internal adapter tests can select a loopback origin.
@@ -37,8 +41,7 @@ export class RequestsTransport implements Transport {
     })
   }
   send({ method, path, query, headers, signal, json, data }: TransportRequest): Promise<Response> {
-    if (!/^\/cgi-bin\/[A-Za-z0-9_/-]+$/.test(path) || path.includes('//'))
-      throw new ConfigurationError('transport', 'Invalid route')
+    if (!validPath(path)) throw new ConfigurationError('transport', 'Invalid route')
     return this.#http.request(method, path, {
       params: query,
       headers,

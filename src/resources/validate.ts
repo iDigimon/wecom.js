@@ -49,6 +49,11 @@ function shape(fields: Fields) {
   return schema
 }
 type Values = Record<string, unknown>
+const statusFields = {
+  errcode: z.union([z.number(), z.string()]).optional(),
+  errmsg: z.string().optional(),
+}
+const status = z.looseObject(statusFields)
 const schemas = new WeakMap<Operation, { input: z.ZodType<Values>; output: z.ZodType<Values> }>()
 function compile(op: Operation) {
   let schemasForOp = schemas.get(op)
@@ -67,11 +72,7 @@ function compile(op: Operation) {
     if (op.id === 'user.list_id') delete output.dept_user
     schemasForOp = {
       input: z.strictObject(fields),
-      output: z.looseObject({
-        ...output,
-        errcode: z.union([z.number(), z.string()]).optional(),
-        errmsg: z.string().optional(),
-      }),
+      output: z.looseObject({ ...output, ...statusFields }),
     }
     schemas.set(op, schemasForOp)
   }
@@ -223,7 +224,8 @@ function paths(err: z.ZodError) {
 const localMembers = z.array(z.looseObject({ userid: z.string(), department: z.int() }))
 const openMembers = z.array(z.looseObject({ open_userid: z.string(), department: z.int() }))
 export function validateResult(op: Operation, data: Values, thirdParty: boolean) {
-  const result = compile(op).output.safeParse(data)
+  const schema = op.id === 'request' ? status : compile(op).output
+  const result = schema.safeParse(data)
   if (!result.success) throw new ResponseValidationError(op.id, paths(result.error))
   if (
     op.id === 'user.list_id' &&

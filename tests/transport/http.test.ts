@@ -30,6 +30,51 @@ async function local(
   }
 }
 const auth = { corpId: 'test', corpSecret: 'hidden+&/?' }
+test('custom requests encode the query once, preserve JSON and refuse redirects', async () => {
+  const calls: { url: URL; body: string }[] = []
+  await local(
+    async (req, res) => {
+      const url = new URL(req.url!, 'http://127.0.0.1')
+      let body = ''
+      for await (const chunk of req.setEncoding('utf8')) body += chunk
+      calls.push({ url, body })
+      if (url.pathname === '/cgi-bin/gettoken')
+        return res.end('{"access_token":"a+b/&","expires_in":7200}')
+      if (url.pathname === '/cgi-bin/example/redirect') {
+        res.writeHead(302, { location: '/never' })
+        return res.end()
+      }
+      res.end('{"ok":true}')
+    },
+    async (transport) => {
+      const client = new WeCom({ ...auth, transport })
+      const result = await client.request<{ ok: boolean }>({
+        method: 'POST',
+        path: '/cgi-bin/example/send',
+        query: { cursor: '中文+&%20', enabled: false },
+        body: { cursor: [0, null, '中文'] },
+      })
+      assert.equal(result.ok, true)
+      await assert.rejects(
+        client.request({ method: 'GET', path: '/cgi-bin/example/redirect' }),
+        HTTPError,
+      )
+    },
+  )
+  assert.equal(calls.length, 3)
+  assert.equal(calls[1]!.url.pathname, '/cgi-bin/example/send')
+  assert.deepEqual(
+    [...calls[1]!.url.searchParams],
+    [
+      ['cursor', '中文+&%20'],
+      ['enabled', 'false'],
+      ['access_token', 'a+b/&'],
+    ],
+  )
+  assert.deepEqual(JSON.parse(calls[1]!.body), { cursor: [0, null, '中文'] })
+  assert.equal(calls[2]!.body, '')
+})
+
 test('real HTTP adapter handles token, member, message, file transfer and webhook in six requests', async () => {
   const calls: { url: URL; body: Buffer; type?: string | undefined }[] = []
   const bytes = Buffer.from([0, 255, 128, 10, 32, 45])

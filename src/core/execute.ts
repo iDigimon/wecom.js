@@ -6,6 +6,7 @@ import { validateInput } from '../resources/validate.js'
 import { RequestsTransport, type Transport, type TransportRequest } from '../transport/requests.js'
 import { decode, metadata, isRecord } from '../transport/decode.js'
 import { APIPromise, PagePromise, type WithResponse } from './api-promise.js'
+import { prepareRequest, type CustomRequest } from './custom-request.js'
 import { Deadline } from './deadline.js'
 import {
   AbortError,
@@ -26,7 +27,7 @@ const byId = new Map(operations.map((o) => [o.id, o]))
 type Values = Record<string, unknown>
 /** 每次 HTTP 尝试的结果，不包含查询参数和请求体。 */
 export interface RequestDetails {
-  /** SDK 操作标识，如 user.get。 */
+  /** SDK 操作标识，如 user.get。未收录的自定义接口统一为 request。 */
   operation: string
   /** 本次尝试的序号，从 1 开始。 */
   attempt: number
@@ -92,6 +93,7 @@ export class Executor {
     p: Values,
     d: Deadline,
     retries: number,
+    query: Record<string, string> = {},
   ): Promise<WithResponse<unknown>> {
     d.signal.throwIfAborted()
     const { range, media, ...rest } = p
@@ -103,7 +105,6 @@ export class Executor {
     if (op.id !== 'media.get' && p.range !== undefined) rest.range = p.range
     const payload: Values = await credentials(op, i, rest)
     d.signal.throwIfAborted()
-    const query: Record<string, string> = {}
     for (const key of Object.keys(payload)) {
       if (
         op.method === 'GET' ||
@@ -165,7 +166,15 @@ export class Executor {
       })
     }
   }
-  async #run(i: Identity, op: Operation, input: unknown, options: RequestOptions) {
+  async #run(
+    i: Identity,
+    operation: Operation | undefined,
+    input: unknown,
+    options: RequestOptions,
+  ) {
+    const { op, params, query } = operation
+      ? { op: operation, params: input, query: undefined }
+      : prepareRequest(i.role, input)
     if (!op.roles.includes(i.role)) throw new PermissionError(op.id, 'Unsupported identity')
     if (
       !isRecord(options) ||
@@ -177,7 +186,9 @@ export class Executor {
     const d = new Deadline(op.id, timeout, options.signal)
     try {
       d.signal.throwIfAborted()
-      const p = validateInput(op, input, i.role)
+      // 未收录的请求已经分别校验了查询和正文，保留两处同名字段。
+      if (query) return await d.wait(this.#send(i, op, params, d, 0, query))
+      const p = validateInput(op, params, i.role)
       if (op.token) {
         let source = i
         if (op.id === 'corp_group.corp.get_token') {
@@ -204,6 +215,9 @@ export class Executor {
     } finally {
       d.close()
     }
+  }
+  request<T>(i: Identity, params: CustomRequest, options: RequestOptions = {}): APIPromise<T> {
+    return new APIPromise(this.#run(i, undefined, params, options) as Promise<WithResponse<T>>)
   }
   call(i: Identity, op: Operation, params: unknown = {}, options: RequestOptions = {}) {
     const first = this.#run(i, op, params, options)

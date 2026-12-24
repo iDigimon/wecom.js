@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { notifyMember } from '../../examples/application.js'
 import { uploadAndRead } from '../../examples/media.js'
+import { createExampleResource } from '../../examples/request.js'
 import { notifyGroup } from '../../examples/webhook.js'
 import { handler } from '../../examples/callback.js'
 import WeCom, { WebhookClient, type Transport } from '../../src/index.js'
@@ -17,12 +18,17 @@ test('example modules run with a local transport', async () => {
       if (r.path.endsWith('user/get')) return Response.json({ userid: 'alice' })
       if (r.path.endsWith('media/upload')) return Response.json({ media_id: 'id' })
       if (r.path.endsWith('media/get')) return new Response(data)
+      if (r.path.endsWith('example/get')) return Response.json({ id: r.query.id })
       return Response.json({ errcode: 0 })
     },
   }
   const client = new WeCom({ corpId: 'c', corpSecret: 's', transport })
   assert.equal((await notifyMember('alice', 1, 'hello', client)).errcode, 0)
   assert.deepEqual((await uploadAndRead(client, 'example.txt', data)).data, data)
+  const example = createExampleResource(client)
+  const { data: item } = await example.get({ id: '1' }, { timeout: 1000 }).withResponse()
+  assert.equal(item.id, '1')
+  assert.equal((await example.update({ id: item.id, name: 'demo' })).errcode, 0)
   assert.equal(
     (await notifyGroup(new WebhookClient({ key: 'demo', transport }), 'done')).errcode,
     0,
@@ -33,6 +39,8 @@ test('example modules run with a local transport', async () => {
     '/cgi-bin/message/send',
     '/cgi-bin/media/upload',
     '/cgi-bin/media/get',
+    '/cgi-bin/example/get',
+    '/cgi-bin/example/update',
     '/cgi-bin/webhook/send',
   ])
 })

@@ -109,5 +109,9 @@ for (const [pkg, cb] of [
   assert.equal(calls.length, 7)
   await assert.rejects(client.users.get({ userid: 'slow' }, { timeout: 100 }), pkg.TimeoutError)
   assert.deepEqual(calls.slice(6), ['/cgi-bin/user/get', '/cgi-bin/gettoken', '/cgi-bin/user/get'])
+  const custom = client.request({ method: 'GET', path: '/cgi-bin/example/get' })
+  assert(custom instanceof pkg.APIPromise)
+  assert.equal((await custom.withResponse()).data.errcode, 0)
+  assert.deepEqual(calls.slice(9), ['/cgi-bin/example/get'])
 }
 console.log(process.version, 'ESM and CommonJS installed consumer OK')

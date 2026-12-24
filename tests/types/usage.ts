@@ -2,6 +2,10 @@ import WeCom, {
   BotClient,
   HardwareClient,
   ProviderClient,
+  type APIPromise,
+  type CustomRequest,
+  type RequestClient,
+  type StatusResponse,
   type WithResponse,
   ThirdPartyClient,
   WebhookClient,
@@ -10,6 +14,43 @@ import WeCom, {
 } from 'wecom.js'
 import { Callback, type EventFor, type ReplyFor } from 'wecom.js/callbacks'
 const app = new WeCom({ corpId: 'corp', corpSecret: 'secret' })
+interface ExampleResult {
+  items: { id: string }[]
+}
+const requestClient: RequestClient = app
+const custom = {
+  method: 'POST',
+  path: '/cgi-bin/example/list',
+  query: { cursor: 'start', limit: 10, detail: false },
+  body: { ids: [1, 2], filter: { active: true, value: null } },
+} satisfies CustomRequest
+const customCall: APIPromise<ExampleResult> = requestClient.request<ExampleResult>(custom, {
+  timeout: 1000,
+  signal: new AbortController().signal,
+})
+const customResult: WithResponse<ExampleResult> = await customCall.withResponse()
+const itemId: string | undefined = customResult.data.items[0]?.id
+const untyped = await app.request({ method: 'GET', path: '/cgi-bin/example/status' })
+const status: StatusResponse = untyped
+void [itemId, status]
+// @ts-expect-error 未指定响应类型的扩展字段为 unknown
+untyped.items.map(String)
+// @ts-expect-error 自定义请求只能使用企业微信相对路径
+app.request({ method: 'GET', path: 'https://example.org/cgi-bin/test' })
+// @ts-expect-error 仅支持 GET 和 POST
+app.request({ ...custom, method: 'PATCH' })
+// @ts-expect-error GET 不接受正文
+app.request({ ...custom, method: 'GET' })
+// @ts-expect-error 查询参数须为标量
+app.request({ ...custom, query: { ids: [1, 2] } })
+// @ts-expect-error 正文只能包含 JSON 值
+app.request({ ...custom, body: { value: { fn: () => 1 } } })
+// @ts-expect-error 访问令牌由客户端注入
+app.request({ ...custom, query: { access_token: 'override' } })
+// @ts-expect-error 不能在请求中指定 Webhook 凭据
+app.request({ ...custom, body: { key: 'override' } })
+// @ts-expect-error 禁止为自定义请求自行开启重试
+app.request({ ...custom, retry: true })
 const member: UserGetResponse = await app.users.get({ userid: 'id' })
 const id: string = member.userid
 const attribute: string | undefined = member.extattr?.attrs?.[0]?.text?.value

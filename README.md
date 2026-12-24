@@ -2,7 +2,7 @@
 
 在 Node.js 服务端调用企业微信 API，收发应用消息、推送群通知、查询通讯录、上传文件和处理回调。SDK 自带 TypeScript 类型，按客户端身份提供可用方法，并自动获取和缓存访问令牌。
 
-[安装](#安装) · [自建应用](#自建应用) · [群机器人](#群机器人) · [选择客户端](#选择客户端) · [常用操作](#常用操作) · [接收回调](#接收回调) · [排查问题](#排查问题) · [接口索引](API.md)
+[安装](#安装) · [自建应用](#自建应用) · [群机器人](#群机器人) · [选择客户端](#选择客户端) · [常用操作](#常用操作) · [自定义接口](#自定义接口) · [接收回调](#接收回调) · [排查问题](#排查问题) · [接口索引](API.md)
 
 ## 安装
 
@@ -209,6 +209,39 @@ export async function countMembers(corpId: string, contactSyncSecret: string) {
 ```
 
 [第三方授权企业](https://developer.work.weixin.qq.com/document/path/96021)通过 `.forCorp()` 调用同一接口时，使用 `open_userid`。另一个支持自动翻页的方法是 `users.listMemberAuth()`，其余列表按各自协议传入分页字段。
+
+### 自定义接口
+
+[接口索引](API.md) 还未收录的 JSON 接口，可以用 `client.request<T>(params, options?)` 调用。选择有权限的客户端，SDK 会自动注入凭据，复用令牌缓存、超时、取消、错误处理、`transport` 和 `onRequest`。
+
+下面用假设的接口演示封装方式。请按企业微信文档替换路径和业务字段。
+
+```ts
+import WeCom, { type RequestOptions, type StatusResponse } from 'wecom.js'
+
+interface ExampleResponse extends StatusResponse {
+  id: string
+  name?: string
+}
+
+const client = new WeCom()
+
+function getExample(params: { id: string }, options?: RequestOptions) {
+  return client.request<ExampleResponse>(
+    { method: 'POST', path: '/cgi-bin/example/get', body: params },
+    options,
+  )
+}
+
+const { data, response } = await getExample({ id: '123' }, { timeout: 5000 }).withResponse()
+```
+
+- `path` 只接受以 `/cgi-bin/` 开头的相对路径，不能带域名、查询串或片段。GET 和 POST 都可以传 `query`，值为未编码的字符串、数字或布尔值，例如 `query: { limit: 10 }`。只有 POST 可以传 `body`，值为 JSON 对象。
+- `query` 和 `body` 顶层不能传入 `access_token`、`suite_access_token`、`provider_access_token`、`model_access_token`、`device_access_token` 或 `key`。用套件身份调用企业接口时，先用 `.forCorp()` 绑定企业。设备接口使用 `.forDevice()` 返回的客户端。
+- 未收录的接口只校验 JSON 对象和公共响应字段，非零 `errcode` 会抛出 `APIError`。泛型 `T` 仅提供类型提示，省略时默认为 `StatusResponse`。这些请求的操作名为 `request`，即使设置了 `maxRetries` 也不会自动重试。
+- 使用已收录的路径时，SDK 仍会检查请求方法、客户端身份和接口契约。取令牌、上传和二进制下载请使用对应的资源方法。
+
+封装时直接返回 `client.request()`，即可保留 `.withResponse()`。参见[为客户端封装 GET 和 POST 方法](https://github.com/iDigimon/wecom.js/blob/main/examples/request.ts)。
 
 ## 接收回调
 
