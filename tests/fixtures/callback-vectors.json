@@ -1,0 +1,12 @@
+[
+  {
+    "plain": "hello 企业微信",
+    "encoded": "zZW3doQe+h5cXSYgpNNSLJyKx3aZgnUqrR4bEzhv9zkxJmkR4IMIPgX58b4csy/4/rXHB0cpiQ8/8aSdlddrcg==",
+    "msg_signature": "2a9708ffb9ba85a6ef4b5aeb6e11bed9725d9aff"
+  },
+  {
+    "plain": "<xml><ToUserName>corp</ToUserName><FromUserName>user</FromUserName><CreateTime>1700000000</CreateTime><MsgType>text</MsgType><MsgId>1234567890987654321</MsgId><AgentID>1</AgentID><Content>你好 🌍</Content></xml>",
+    "encoded": "DV+ZiX8eZOsl9OM0HqD2E+fEOG+h8k5cUEKNpsDTKWMSKArKVSpR/rHa6COhQKJE2vfLW/C9XlCNi29duKybf9fJFcdCYPuJBUDcRukZv5sSPVldzoRtpdBN+JhJSPLST7MqHKXcSNGLvGy4YTG1+S67x9ggXYxyvQJmwojJmppn0Dlvak9Yp8JpEWANgsrUb2ewSTNFBGrfBcSiXbuwR6i8sH5uH6k1qRir8FSHBbuOUGE7saAmGFGAojx+MMMyU8c+Dz+CLnptVInenGtWRv42mgldBQVlWtBAy9ydWCalUEtAkKAxw0U3pYmJ+U4YmYQy1eRcWG/eu9yy+t5n3Q==",
+    "msg_signature": "be365d35ea3b523e272bf8f1bb7ec5fd552851c3"
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2024", "DOM", "DOM.Iterable", "DOM.AsyncIterable"],
+    "types": ["node"],
+    "strict": true,
+    "skipLibCheck": true,
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedIndexedAccess": true,
+    "verbatimModuleSyntax": true,
+    "noImplicitOverride": true,
+    "resolveJsonModule": true,
+    "paths": { "wecom.js": ["./src/index.ts"], "wecom.js/callbacks": ["./src/callbacks/index.ts"] }
+  },
+  "include": ["src", "examples", "tests/*/*.test.ts"]
+}
