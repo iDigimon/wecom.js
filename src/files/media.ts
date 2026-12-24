@@ -4,15 +4,32 @@ import { RequestValidationError, ResponseValidationError } from '../core/errors.
 import type { RequestOptions } from '../core/operation.js'
 import type { APIPromise } from '../core/api-promise.js'
 
-export type Upload = { filename: string; contentType?: string } & (
-  { data: Uint8Array | Blob } | { data: ReadableStream<Uint8Array> | Readable; size: number }
+/** 上传素材。Buffer、Uint8Array 和 Blob 可自动计算长度，流必须同时提供 size。 */
+export type Upload = {
+  /** 文件名（含扩展名），不含目录路径。 */
+  filename: string
+  /** MIME 类型，默认使用 Blob 的类型或 application/octet-stream。 */
+  contentType?: string
+} & (
+  | { data: Uint8Array | Blob }
+  | {
+      data: ReadableStream<Uint8Array> | Readable
+      /** 流的准确字节数，不含 multipart 边界和请求头。 */
+      size: number
+    }
 )
+/** 下载的字节区间，含首尾两个字节，最大 20 MiB。 */
 export interface ByteRange {
+  /** 起始偏移，从 0 开始。 */
   start: number
+  /** 结束偏移，须大于或等于 start。 */
   end: number
 }
+/** 分块下载临时素材。 */
 export interface DownloadOptions {
+  /** 临时素材 ID。 */
   media_id: string
+  /** 每块字节数，默认和上限均为 20 MiB。 */
   chunkSize?: number
 }
 

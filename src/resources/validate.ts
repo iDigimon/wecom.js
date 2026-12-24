@@ -162,6 +162,13 @@ function rules(op: Operation, p: Values, role: Role) {
     case 'pay_tool.get_invoice_list':
       if ((p.start_time === undefined) !== (p.end_time === undefined)) bad('start_time', 'end_time')
       break
+    case 'pay_tool.open_order': {
+      const product = ['third_app', 'customized_app', 'promotion_case'][Number(p.business_type) - 1]
+      if (!product || !present((p.product_list as Values)[product])) bad('product_list')
+      if (p.business_type === 2) need('custom_corpid')
+      if (p.pay_type === 1) need('bank_receipt_media_id')
+      break
+    }
     case 'we_doc.get_form_statistic':
       if (p.req_type === 2) need('start_time', 'end_time')
       break

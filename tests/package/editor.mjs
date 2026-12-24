@@ -1,0 +1,107 @@
+import assert from 'node:assert/strict'
+import { join } from 'node:path'
+import ts from 'typescript'
+
+// Query the actual installed declarations, with the cursor in a valid consumer program.
+export function verifyEditor(dir, extension) {
+  const file = join(dir, 'editor.' + extension)
+  const imports =
+    extension === 'mts'
+      ? "import * as SDK from 'wecom.js'\nimport * as C from 'wecom.js/callbacks'"
+      : "import SDK = require('wecom.js')\nimport C = require('wecom.js/callbacks')"
+  let code = `${imports}
+const app = new SDK.WeCom()
+const call = app.users.get({ userid: 'x' }, { timeout: 500 })
+call.withResponse().then(({ data }) => data.department)
+call.then(member => member.extattr?.attrs?.[0]?.text?.value)
+app.docs.smartSheet.getRecords({ docid: 'd', sheet_id: 's' }).then(page => page.records?.[0]?.values)
+app.messages.send({ agentid: 1, touser: 'x', msgtype: 'text', text: { content: 'test' } })
+const callback = C.Callback.forCorp({ corpId: 'c', token: 't', encodingAESKey: 'k' })
+callback.on('message.text', ({ data }) => ({ MsgType: 'text', Content: data.Content }))
+callback.on('event.sys_approval_change', ({ data }) => { void data.ApprovalInfo.SpStatus })
+callback.on('event.meeting_change.join_meeting', ({ data: meeting }) => { void meeting.FromUserTmpOpenId })
+`
+  const options = {
+    target: ts.ScriptTarget.ES2022,
+    module: ts.ModuleKind.NodeNext,
+    types: ['node'],
+    strict: true,
+    skipLibCheck: true,
+  }
+  const service = ts.createLanguageService({
+    ...ts.sys,
+    getCompilationSettings: () => options,
+    getCurrentDirectory: () => dir,
+    getDefaultLibFileName: ts.getDefaultLibFilePath,
+    getScriptFileNames: () => [file],
+    getScriptVersion: (path) => (path === file ? String(code.length) : '1'),
+    getScriptSnapshot(path) {
+      const source = path === file ? code : ts.sys.readFile(path)
+      if (source !== undefined) return ts.ScriptSnapshot.fromString(source)
+    },
+  })
+  function position(prefix) {
+    const index = code.indexOf(prefix)
+    assert.notEqual(index, -1, prefix)
+    return index + prefix.length
+  }
+  function completions(prefix, expected, excluded = []) {
+    const list = service.getCompletionsAtPosition(file, position(prefix), {})?.entries ?? []
+    const names = new Set(list.map((item) => item.name))
+    for (const item of expected) assert(names.has(item), prefix + ' missing ' + item)
+    for (const item of excluded) assert(!names.has(item), prefix + ' unexpected ' + item)
+  }
+  function hover(prefix, pattern) {
+    const info = service.getQuickInfoAtPosition(file, position(prefix))
+    assert.match(ts.displayPartsToString(info?.documentation), pattern, prefix)
+  }
+  try {
+    assert.deepEqual(
+      service.getSemanticDiagnostics(file).map((d) => d.messageText),
+      [],
+    )
+    completions('app.', ['users', 'messages', 'media'], ['forCorp'])
+    completions('app.users.', ['get', 'create'], ['listIds'])
+    completions('users.get({ ', ['userid'], ['userId', 'access_token'])
+    completions("userid: 'x' }, { ", ['timeout', 'maxRetries', 'signal'])
+    completions('call.', ['withResponse', 'then'])
+    completions('=> data.', ['department', 'userid'])
+    completions('member.extattr?.attrs?.[0]?.', ['name', 'type', 'text', 'web'])
+    completions('page.records?.[0]?.', ['record_id', 'creator_name', 'values'])
+    hover('member.', /扩展属性/)
+    hover('page.records?.[0]?.', /字段标题/)
+    hover('void meeting.', /临时 ID/)
+    completions('text: { ', ['content'])
+    completions(
+      "callback.on('",
+      ['message.text', 'event.sys_approval_change', '*'],
+      ['event.change_app_admin', 'suite.cancel_auth', 'model.model_ticket'],
+    )
+    completions('Content: data.', ['Content', 'MsgId'], ['MediaId'])
+    completions('data.ApprovalInfo.', ['SpStatus', 'ApplyTime'])
+    hover('app.', /通讯录/)
+    hover('app.users.', /读取成员/)
+    hover('users.get({ ', /成员账号/)
+    hover("userid: 'x' }, { ", /毫秒/)
+    hover('text: { ', /2048/)
+    hover('call.', /复用/)
+    const signature = service.getSignatureHelpItems(file, position('app.users.get('), {})
+    const params = signature?.items[signature.selectedItemIndex]?.parameters
+    assert.deepEqual(
+      params?.map((p) => [p.name, p.isOptional]),
+      [
+        ['params', false],
+        ['options', true],
+      ],
+    )
+    // A partial edit must suggest only the replies accepted for this event.
+    code = code.replace("MsgType: 'text'", "MsgType: ''")
+    completions(
+      "MsgType: '",
+      ['text', 'image', 'voice', 'video', 'news'],
+      ['update_button', 'update_template_card'],
+    )
+  } finally {
+    service.dispose()
+  }
+}

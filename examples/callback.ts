@@ -1,9 +1,14 @@
-import { Callback, CallbackError } from 'wecom.js/callbacks'
+import { Callback, CallbackError, type EventFor, type ReplyFor } from 'wecom.js/callbacks'
 
-/** Create one handler at startup. The HTTP framework must enforce its own request size limit. */
+/** 单独定义处理函数时，使用同一事件标识约束输入与回复。 */
+function replyText({ data }: EventFor<'message.text'>): ReplyFor<'message.text'> {
+  return { MsgType: 'text', Content: '收到 ' + data.MsgId }
+}
+
+/** 服务启动时创建一次处理器。请在 HTTP 框架中限制请求体大小。 */
 export function handler(corpId: string, token: string, encodingAESKey: string) {
   const cb = Callback.forCorp({ corpId, token, encodingAESKey })
-  cb.on('message.text', ({ data }) => ({ MsgType: 'text', Content: '收到 ' + data.MsgId }))
+  cb.on('message.text', replyText)
   return async (request: Request) => {
     const params = new URL(request.url).searchParams
     function field(name: string) {

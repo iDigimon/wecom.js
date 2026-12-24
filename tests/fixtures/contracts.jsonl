@@ -42,10 +42,10 @@
 {"id":"ai_bot.upload_media_chunk","method":"POST","host":"qyapi.weixin.qq.com","path":"/cgi-bin/aibot/upload_media_chunk","credential":"bot","token_param":"access_token","unsupported":[],"retry":false}
 {"id":"ai_bot.upload_media_finish","method":"POST","host":"qyapi.weixin.qq.com","path":"/cgi-bin/aibot/upload_media_finish","credential":"bot","token_param":"access_token","unsupported":[],"retry":false}
 {"id":"ai_bot.upload_media_init","method":"POST","host":"qyapi.weixin.qq.com","path":"/cgi-bin/aibot/upload_media_init","credential":"bot","token_param":"access_token","unsupported":[],"retry":false}
-{"id":"app_chat.create","method":"POST","host":"qyapi.weixin.qq.com","path":"/cgi-bin/appchat/create","credential":"corp","token_param":"access_token","unsupported":[],"retry":false}
-{"id":"app_chat.get","method":"GET","host":"qyapi.weixin.qq.com","path":"/cgi-bin/appchat/get","credential":"corp","token_param":"access_token","unsupported":[],"retry":true}
-{"id":"app_chat.send","method":"POST","host":"qyapi.weixin.qq.com","path":"/cgi-bin/appchat/send","credential":"corp","token_param":"access_token","unsupported":[],"retry":false}
-{"id":"app_chat.update","method":"POST","host":"qyapi.weixin.qq.com","path":"/cgi-bin/appchat/update","credential":"corp","token_param":"access_token","unsupported":[],"retry":false}
+{"id":"app_chat.create","method":"POST","host":"qyapi.weixin.qq.com","path":"/cgi-bin/appchat/create","credential":"corp","token_param":"access_token","unsupported":["third-party"],"retry":false}
+{"id":"app_chat.get","method":"GET","host":"qyapi.weixin.qq.com","path":"/cgi-bin/appchat/get","credential":"corp","token_param":"access_token","unsupported":["third-party"],"retry":true}
+{"id":"app_chat.send","method":"POST","host":"qyapi.weixin.qq.com","path":"/cgi-bin/appchat/send","credential":"corp","token_param":"access_token","unsupported":["third-party"],"retry":false}
+{"id":"app_chat.update","method":"POST","host":"qyapi.weixin.qq.com","path":"/cgi-bin/appchat/update","credential":"corp","token_param":"access_token","unsupported":["third-party"],"retry":false}
 {"id":"auth.get_tfa_info","method":"POST","host":"qyapi.weixin.qq.com","path":"/cgi-bin/auth/get_tfa_info","credential":"corp","token_param":"access_token","unsupported":["customized","third-party"],"retry":false}
 {"id":"auth.get_user_detail","method":"POST","host":"qyapi.weixin.qq.com","path":"/cgi-bin/auth/getuserdetail","credential":"corp","token_param":"access_token","unsupported":[],"retry":false}
 {"id":"auth.get_user_info","method":"GET","host":"qyapi.weixin.qq.com","path":"/cgi-bin/auth/getuserinfo","credential":"corp","token_param":"access_token","unsupported":[],"retry":false}
@@ -483,9 +483,9 @@
 {"id":"meeting.webinar.update","method":"POST","host":"qyapi.weixin.qq.com","path":"/cgi-bin/meeting/webinar/update","credential":"corp","token_param":"access_token","unsupported":["customized","third-party"],"retry":false}
 {"id":"meeting.webinar.update_guest_list","method":"POST","host":"qyapi.weixin.qq.com","path":"/cgi-bin/meeting/webinar/update_guest_list","credential":"corp","token_param":"access_token","unsupported":["customized","third-party"],"retry":false}
 {"id":"meeting.webinar.update_warm_up","method":"POST","host":"qyapi.weixin.qq.com","path":"/cgi-bin/meeting/webinar/update_warm_up","credential":"corp","token_param":"access_token","unsupported":["customized","third-party"],"retry":false}
-{"id":"menu.create","method":"POST","host":"qyapi.weixin.qq.com","path":"/cgi-bin/menu/create","credential":"corp","token_param":"access_token","unsupported":[],"retry":false}
-{"id":"menu.delete","method":"GET","host":"qyapi.weixin.qq.com","path":"/cgi-bin/menu/delete","credential":"corp","token_param":"access_token","unsupported":[],"retry":false}
-{"id":"menu.get","method":"GET","host":"qyapi.weixin.qq.com","path":"/cgi-bin/menu/get","credential":"corp","token_param":"access_token","unsupported":[],"retry":true}
+{"id":"menu.create","method":"POST","host":"qyapi.weixin.qq.com","path":"/cgi-bin/menu/create","credential":"corp","token_param":"access_token","unsupported":["third-party"],"retry":false}
+{"id":"menu.delete","method":"GET","host":"qyapi.weixin.qq.com","path":"/cgi-bin/menu/delete","credential":"corp","token_param":"access_token","unsupported":["third-party"],"retry":false}
+{"id":"menu.get","method":"GET","host":"qyapi.weixin.qq.com","path":"/cgi-bin/menu/get","credential":"corp","token_param":"access_token","unsupported":["third-party"],"retry":true}
 {"id":"message.recall","method":"POST","host":"qyapi.weixin.qq.com","path":"/cgi-bin/message/recall","credential":"corp","token_param":"access_token","unsupported":[],"retry":false}
 {"id":"message.send","method":"POST","host":"qyapi.weixin.qq.com","path":"/cgi-bin/message/send","credential":"corp","token_param":"access_token","unsupported":[],"retry":false}
 {"id":"message.update_template_card","method":"POST","host":"qyapi.weixin.qq.com","path":"/cgi-bin/message/update_template_card","credential":"corp","token_param":"access_token","unsupported":[],"retry":false}

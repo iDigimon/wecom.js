@@ -132,7 +132,24 @@ const schema = z.discriminatedUnion('MsgType', [
   }),
   z.strictObject({ MsgType: z.literal('update_template_card'), TemplateCard: card }),
 ])
-export type Reply = z.input<typeof schema>
+// z.input captures the field shapes. Mirror the cross-field checks in .refine() as well.
+type Payload = z.input<typeof schema>
+type TemplateReply = Extract<Payload, { MsgType: 'update_template_card' }>
+type ActionFields = { Type?: 0 } | { Type: 1; Url: string } | { Type: 2; AppId: string }
+type CardFields =
+  | ({ CardType: 'text_notice'; CardAction: ActionFields } & (
+      { MainTitle: { Title: string } } | { SubTitleText: string }
+    ))
+  | ({ CardType: 'news_notice'; CardAction: ActionFields } & (
+      { CardImage: object } | { ImageTextArea: object }
+    ))
+  | ({ CardType: 'button_interaction'; CardAction?: ActionFields } & (
+      { ButtonList: object[] } | { ReplaceText: string }
+    ))
+  | { CardType: 'vote_interaction' | 'multiple_interaction' }
+
+/** 被动回复正文，按 MsgType 选择内容。收发方和时间由 SDK 填写。 */
+export type Reply = Exclude<Payload, TemplateReply> | (TemplateReply & { TemplateCard: CardFields })
 export function renderReply(event: CallbackEvent, input: Reply) {
   const parsed = schema.safeParse(input)
   if (!parsed.success) throw new CallbackError('reply')

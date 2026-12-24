@@ -83,6 +83,132 @@ test('invalid input, missing credentials and abort cause zero I/O', async () => 
   await assert.rejects(provider.payTool.getOrderDetail({ order_id: '1' }), ConfigurationError)
   assert.equal(requests, 0)
 })
+test('login, approval, product and order constraints are checked before token acquisition', async () => {
+  let calls = 0
+  const send = async () => {
+    calls++
+    return token()
+  }
+  const c = app(send)
+  await assert.rejects(
+    c.miniPrograms.jsCodeToSession({ js_code: 'x' } as never),
+    RequestValidationError,
+  )
+  await assert.rejects(
+    c.externalContacts.updateProductAlbum({ product_id: 'p', price: 100 } as never),
+    RequestValidationError,
+  )
+  const approval = {
+    creator_userid: 'u',
+    template_id: 't',
+    apply_data: { contents: [] },
+    summary_list: [],
+  }
+  await assert.rejects(c.oa.applyEvent(approval as never), RequestValidationError)
+  await assert.rejects(
+    c.oa.applyEvent({ ...approval, use_template_approver: 0 } as never),
+    RequestValidationError,
+  )
+  const provider = new ProviderClient({
+    corpId: 'p',
+    providerSecret: 's',
+    payKey: 'k',
+    transport: { send },
+  })
+  const product_list = {
+    customized_app: {
+      order_type: 0,
+      buy_info_list: [{ suiteid: 's', total_price: 100, user_count: 1, duration_days: 30 }],
+    },
+  }
+  for (const input of [
+    { business_type: 1, pay_type: 0, product_list },
+    { business_type: 2, pay_type: 0, product_list },
+    { business_type: 2, pay_type: 1, custom_corpid: 'c', product_list },
+    {
+      business_type: 1,
+      pay_type: 0,
+      product_list: {
+        third_app: { order_type: 2, buy_info_list: [{ suiteid: 's', edition_id: 'basic' }] },
+      },
+    },
+    { business_type: 3, pay_type: 0, product_list: {} },
+    {
+      business_type: 1,
+      pay_type: 0,
+      product_list: { third_app: { order_type: 0, buy_info_list: [] } },
+    },
+  ])
+    await assert.rejects(provider.payTool.openOrder(input as never), RequestValidationError)
+  assert.equal(calls, 0)
+})
+
+test('typed result fields reject malformed data and preserve permission gaps and extensions', async () => {
+  let calls = 0
+  const replies = [
+    { userid: 'u' },
+    { userid: 'u', extattr: { attrs: [{ text: { value: 'label', extra: 42 } }] } },
+    { userid: 'u', extattr: { attrs: [{ text: { value: 42 } }] } },
+    { created_department_list: [9] },
+    { invaliduser: 'u' },
+  ]
+  const c = app(async (r) => {
+    calls++
+    return r.path.endsWith('gettoken') ? token() : Response.json(replies.shift())
+  })
+  assert.equal((await c.users.get(member)).extattr, undefined)
+  const result = await c.users.get(member)
+  assert.equal(result.extattr?.attrs?.[0]?.text?.extra, 42)
+  await assert.rejects(c.users.get(member), ResponseValidationError)
+  await assert.rejects(
+    c.users.create({ userid: 'u', name: 'U', email: 'u@example.org' }),
+    ResponseValidationError,
+  )
+  await assert.rejects(
+    c.messages.updateTemplateCard({
+      agentid: 1,
+      response_code: 'code',
+      button: { replace_name: 'OK' },
+    }),
+    ResponseValidationError,
+  )
+  assert.equal(calls, 6)
+})
+
+test('drive file sizes retain all digits beyond the safe integer range', async () => {
+  let calls = 0
+  const c = app(async (r) => {
+    calls++
+    return r.path.endsWith('gettoken')
+      ? token()
+      : new Response('{"file_list":{"item":[{"file_size":9007199254740993}]}}')
+  })
+  const files = await c.drive.fileList({
+    spaceid: 's',
+    fatherid: 'f',
+    sort_type: 1,
+    start: 0,
+    limit: 1,
+  })
+  assert(!Array.isArray(files.file_list))
+  assert.equal(files.file_list?.item?.[0]?.file_size, '9007199254740993')
+  assert.equal(calls, 2)
+})
+test('meeting settings accept either documented mute representation', async () => {
+  let calls = 0
+  const variants = [true, 0, 1, 2, 'false']
+  const c = app(async (r) => {
+    calls++
+    return r.path.endsWith('gettoken')
+      ? token()
+      : Response.json({ settings: { enable_enter_mute: variants.shift() } })
+  })
+  const query = () => c.meetings.getInfo({ meetingid: 'meeting' })
+  for (const expected of [true, 0, 1, 2])
+    assert.equal((await query()).settings?.enable_enter_mute, expected)
+  await assert.rejects(query(), ResponseValidationError)
+  assert.equal(calls, 6)
+})
 test('100 requests coalesce token issuance, cancelling a waiter is independent', async () => {
   let calls = 0,
     reads = 0

@@ -89,6 +89,8 @@ for (const row of rows) {
       )
       const event = c.unwrap(input)
       assert.equal(event.type, row.id)
+      if (samples.get(row.id)!.FromUserTmpOpenId !== undefined)
+        assert.equal(event.data.FromUserTmpOpenId, 'meeting-member')
     }
   })
 }

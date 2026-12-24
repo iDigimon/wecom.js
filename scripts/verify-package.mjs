@@ -13,6 +13,8 @@ import {
 import { tmpdir } from 'node:os'
 import { basename, delimiter, join, resolve } from 'node:path'
 import { strict as assert } from 'node:assert'
+import { verifyEditor } from '../tests/package/editor.mjs'
+import { contractConsumer } from '../tests/package/contracts.mjs'
 
 const dir = mkdtempSync(join(tmpdir(), 'wecom-pack-'))
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'))
@@ -65,6 +67,7 @@ void C.Callback
 void p
 `,
   )
+  writeFileSync(join(dir, 'contracts.mts'), contractConsumer())
   run(process.execPath, [
     resolve('node_modules/typescript/bin/tsc'),
     '--strict',
@@ -77,8 +80,11 @@ void p
     '--lib',
     'ES2022',
     'consumer.mts',
+    'contracts.mts',
     'consumer.cts',
   ])
+  verifyEditor(dir, 'mts')
+  verifyEditor(dir, 'cts')
   for (const node of new Set([
     process.execPath,
     ...(process.env.WECOM_TEST_NODES ?? '').split(delimiter).filter(Boolean),

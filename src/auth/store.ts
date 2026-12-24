@@ -3,19 +3,27 @@ import { ConfigurationError, WeComError } from '../core/errors.js'
 import type { TokenKind } from '../core/operation.js'
 import { Deadline } from '../core/deadline.js'
 export type Awaitable<T> = T | Promise<T>
+/** 缓存的访问令牌，两个时间戳都使用 Unix 毫秒。 */
 export interface TokenRecord {
+  /** 访问令牌，请勿记录。 */
   readonly token: string
+  /** 每次刷新生成的版本，用于防止误删新令牌。 */
   readonly version: string
-  /** Unix time in milliseconds. */
+  /** 达到此时间后，下次取令牌会刷新。 */
   readonly refreshAt: number
+  /** 令牌过期时间。 */
   readonly expiresAt: number
 }
+/** 可在多个客户端间共享的令牌存储。键已按身份隔离。 */
 export interface TokenStore {
+  /** 未命中时返回 undefined。 */
   get(key: string): Awaitable<TokenRecord | undefined>
+  /** 保存令牌和版本，可按 expiresAt 设置过期时间。 */
   set(key: string, value: TokenRecord): Awaitable<void>
-  /** External implementations must compare and delete atomically. */
+  /** 仅在版本一致时删除。版本比较和删除必须原子执行。 */
   deleteIfVersion(key: string, version: string): Awaitable<void>
 }
+/** 进程内令牌存储，默认由客户端创建。 */
 export class MemoryTokenStore implements TokenStore {
   #records = new Map<string, TokenRecord>()
   get(key: string) {
@@ -107,15 +115,21 @@ export class TokenManager {
   }
 }
 
+/** 第三方套件票据或硬件型号票据。 */
 export type TicketKind = 'suite' | 'model'
+/** 从可信回调中读取的票据。 */
 export interface TicketRecord {
   readonly ticket: string
+  /** 签发时间，单位为 Unix 秒。 */
   readonly issuedAt: number
 }
+/** saved 已保存，duplicate 重复推送，stale 比已存票据更早。 */
 export type TicketUpdate = 'saved' | 'duplicate' | 'stale'
+/** 回调接收端与套件或硬件客户端共用的票据存储。 */
 export interface TicketStore {
+  /** 按套件 ID 或型号 ID 读取票据。 */
   get(kind: TicketKind, receiver: string): Awaitable<TicketRecord | undefined>
-  /** Compare issuedAt in Unix seconds in the same transaction as the write. */
+  /** 比较 issuedAt（Unix 秒）并保存新票据，比较和写入必须原子执行。 */
   put(kind: TicketKind, receiver: string, value: TicketRecord): Awaitable<TicketUpdate>
 }
 export function validTicket(v: TicketRecord | undefined): v is TicketRecord {
@@ -128,6 +142,7 @@ export function validTicket(v: TicketRecord | undefined): v is TicketRecord {
     v.issuedAt + 1800 > Date.now() / 1000
   )
 }
+/** 进程内票据存储。请将同一实例传给回调和对应的客户端。 */
 export class MemoryTicketStore implements TicketStore {
   #entries = new Map<string, TicketRecord>()
   get(kind: TicketKind, id: string) {

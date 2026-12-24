@@ -56,17 +56,23 @@ export interface Operation {
   downloads?: string[]
   page?: string
 }
+/** 单次调用的选项。未提供的选项沿用客户端配置。 */
 export interface RequestOptions {
-  /** Total time budget per call, including credential lookup and reading the body. Default 10000 ms. */
+  /** 每次调用的总超时，单位为毫秒。默认 10000，含取令牌、重试和读取响应的时间。 */
   timeout?: number
+  /** 取消请求或停止后续翻页。 */
   signal?: AbortSignal
-  /** Additional attempts for explicitly replayable reads only. Default 0. */
+  /** 瞬时故障时的额外尝试次数，默认 0。仅对明确支持重试的只读 GET 生效。 */
   maxRetries?: number
 }
+/** 可在请求体和响应中传递的 JSON 值。 */
 export type JSONValue =
   string | number | boolean | null | JSONValue[] | { [key: string]: JSONValue }
+/** 企业微信响应的公共字段。未声明的扩展字段保留为 unknown。 */
 export interface StatusResponse {
+  /** 服务端可能省略或以字符串返回。非零值会抛出 APIError。 */
   errcode?: number | string
+  /** 服务端返回的状态说明。 */
   errmsg?: string
   [key: string]: unknown
 }

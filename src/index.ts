@@ -8,7 +8,8 @@ export {
   type WithResponse,
 } from './core/api-promise.js'
 export type { RequestOptions, StatusResponse, JSONValue } from './core/operation.js'
-export type { ClientOptions } from './core/execute.js'
+export type { ClientOptions, RequestDetails } from './core/execute.js'
+export type { TicketSource } from './auth/identity.js'
 export type { Transport, TransportRequest } from './transport/requests.js'
 export type { Upload, ByteRange, DownloadOptions } from './files/media.js'
 export {

@@ -6,31 +6,11 @@
 
 ## 安装
 
-运行需要 **Node.js 22.0.0 或更高版本**，支持 ESM 和 CommonJS。稳定版发布后，可运行 `npm install wecom.js` 或 `pnpm add wecom.js`。安装预发布版可指定 `wecom.js@next`。
+需要 **Node.js 22.0.0 或更高版本**，支持 ESM 和 CommonJS。在你的项目目录中运行以下命令。
 
-如需从源码构建，请按以下步骤安装。已有 `.tgz` 安装包可直接跳到第 2 步。
-
-1. 在 SDK 仓库根目录打包。构建使用 Node.js 24 和 pnpm 12.3.4。
-
-   ```sh
-   pnpm install --frozen-lockfile
-   pnpm build
-   pnpm pack
-   ```
-
-2. 在**你的项目目录**安装，将路径替换为上一步生成的文件路径。
-
-   ```sh
-   npm install /path/to/wecom.js-0.1.0.tgz
-   ```
-
-   使用 pnpm 的项目可执行 `pnpm add /path/to/wecom.js-0.1.0.tgz`。
-
-3. 在项目目录检查安装结果。输出应与所安装的版本一致，无需企业微信凭据。
-
-   ```sh
-   node -e "console.log(require('wecom.js/package.json').version)"
-   ```
+```sh
+npm install wecom.js
+```
 
 ## 快速开始
 
@@ -156,6 +136,27 @@ node --env-file=.env webhook.mjs
 - 只有 `new WeCom()` 在省略凭据时自动读取 `WECOM_CORP_ID` 和 `WECOM_CORP_SECRET`。显式配置时两项须一起传入。其他环境变量由示例代码读取。
 - 业务参数沿用企业微信字段名，如 `userid`、`agentid`、`media_id`。SDK 配置使用驼峰命名，如 `corpId`、`maxRetries`。TypeScript 可从包根导入 `MessageSendParams`、`UserGetResponse` 等类型。
 
+### TypeScript 类型提示
+
+直接调用方法时，编辑器会按客户端身份提示可用方法、参数和返回字段。将参数提取为变量时，用 `satisfies` 检查必填字段，保留 `msgtype` 的字面量类型。先填写 `msgtype`，再填写同名的正文对象。
+
+```ts
+import type WeCom from 'wecom.js'
+import type { MessageSendParams } from 'wecom.js'
+
+export function notify(client: WeCom, agentid: number, touser: string) {
+  const message = {
+    agentid,
+    touser,
+    msgtype: 'text',
+    text: { content: '部署完成' },
+  } satisfies MessageSendParams
+  return client.messages.send(message)
+}
+```
+
+部分响应字段受权限影响，读取时请先判空，例如 `member.department?.length`。SDK 会保留未知的扩展字段，使用前请检查其类型。扩展字段中超出 JavaScript 安全整数范围的十进制整数会保留为字符串。
+
 ## 常用操作
 
 ### 选择消息类型
@@ -228,7 +229,9 @@ callback.on('message.text', ({ data }) => ({
 }))
 ```
 
-还需将回调地址接到 HTTP 服务。可直接参考[完整的 Request / Response 处理示例](examples/callback.ts)和[事件与回复索引](API.md#接收回调与被动回复)。
+还需将回调地址接到 HTTP 服务。可直接参考[完整的 Request / Response 处理示例](https://github.com/iDigimon/wecom.js/blob/main/examples/callback.ts)和[事件与回复索引](API.md#接收回调与被动回复)。
+
+使用 `on('*', handler)` 处理其他事件时，请先判断 `event.type`。套件和型号票据由 `dispatch()` 自动保存，不会传给处理器。
 
 | 请求          | 处理方式                                                                                                                                                                             |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -279,59 +282,15 @@ const member = await client.users.get(
 - 按应用身份复用客户端。同一客户端会合并相同身份的并发令牌请求。`client.auth.getAccessToken()` 返回 `Promise<string>`，与业务调用共用缓存。多进程可通过 `tokenStore` 注入共享的 `TokenStore`，实现 `get`、`set` 和原子操作 `deleteIfVersion`，并自行协调跨进程刷新。
 - 日志可用 `onRequest` 记录操作名、尝试次数、HTTP 状态和耗时。自定义 `transport` 能接触凭据，只能使用可信实现。避免记录完整 URL、请求体、授权码或回调明文。
 
-## 接口覆盖与示例
+## 接口索引与示例
 
-[接口索引](API.md) 收录 828 个出站操作、226 个回调分支和 11 种被动回复。覆盖范围来自离线测试，尚未使用真实企业或设备联调。上线前请核对所用接口的权限、限流和实际响应，尤其是索引中标为“参考契约”的操作。已知限制见[版本说明](CHANGELOG.md)。
-
-SDK 保留响应中的未知扩展字段。超出 JavaScript 安全整数范围的十进制整数在扩展字段中保留为原始字符串，要求安全整数的字段会触发响应校验。
-
-**按业务查找接口**
+按业务查找接口，点击操作名可查看企业微信文档中的权限要求和调用限制。
 
 [通讯录与消息](API.md#b1) · [授权与机器人](API.md#b2) · [组织与应用](API.md#b3) · [客户与客服](API.md#b4) · [办公与行业](API.md#b5) · [文档与文件](API.md#b6) · [会议与通话](API.md#b7) · [服务与收款](API.md#b8) · [设备与安全](API.md#b9)
 
-**仓库中的 TypeScript 示例**
+**TypeScript 示例**
 
-[应用通知](examples/application.ts) · [群推送](examples/webhook.ts) · [素材上传下载](examples/media.ts) · [回调处理](examples/callback.ts)
-
-## 开发与验证
-
-在仓库根目录安装开发依赖后运行以下命令。普通测试使用模拟传输和本机回环服务，无需企业微信凭据。
-
-```sh
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm test:types
-pnpm api:check
-pnpm build
-pnpm test:pack
-```
-
-修改 `spec/` 中的操作和独立测试样例后，运行 `pnpm api:generate`，同时提交生成的资源类型、运行时定义和索引。构建、验证和运行无需 Python 仓库。
-
-`test:pack` 使用 npm 在空目录安装归档和 Node 类型包，可能需要访问依赖仓库。设置 `WECOM_PACK_DIR=.` 可保留通过验证的安装包。`WECOM_TEST_NODES` 可指定额外的 Node 可执行文件路径，在 macOS 和 Linux 上用冒号分隔。
-
-## 发布到 npm
-
-[发布工作流](.github/workflows/release.yml) 使用 [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)。只有 `publish` 任务拥有 `id-token: write` 权限，通过 GitHub Actions 的 OIDC 身份获取短期发布凭据，无需在 GitHub Secrets 中保存 npm 令牌。
-
-### 首次配置
-
-配置前，`wecom.js` 必须已在 npm 上存在。若尚未创建，可由维护者按 [npm 暂存发布指南](https://docs.npmjs.com/staged-publishing/)初始化。注意，首次暂存新包会公开一个 `0.0.0-stage` 占位版本。
-
-在 npm 的包设置中添加 GitHub Actions 作为可信发布者，仓库填写 `iDigimon/wecom.js`，工作流文件名填写 `release.yml`，环境名留空，允许直接执行 `npm publish`。也可使用已登录、启用双重验证且有该包写权限的账户，通过 [npm CLI 11.15.0 或更高版本](https://docs.npmjs.com/cli/v11/commands/npm-trust/)配置。
-
-```sh
-npm trust github wecom.js --repo iDigimon/wecom.js --file release.yml --allow-publish
-```
-
-新建的信任配置需要在两天内完成首次成功发布，过期后需重新配置。
-
-### 发布版本
-
-[发布 GitHub Release](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#release) 时触发工作流。单独推送标签或保存草稿不会发布。`v1.2.3` 和 `1.2.3` 都对应 npm 版本 `1.2.3`。工作流只修改构建目录中的 `package.json`，不向仓库回写版本号。
-
-检查、构建和安装测试通过后，工作流将同一个 `.tgz` 发布到 npm。稳定版使用 `latest`。若标签包含预发布标识（如 `v1.2.3-rc.1`）或 Release 勾选了预发布，则使用 `next`。
+[应用通知](https://github.com/iDigimon/wecom.js/blob/main/examples/application.ts) · [群推送](https://github.com/iDigimon/wecom.js/blob/main/examples/webhook.ts) · [素材上传下载](https://github.com/iDigimon/wecom.js/blob/main/examples/media.ts) · [回调处理](https://github.com/iDigimon/wecom.js/blob/main/examples/callback.ts)
 
 ## 许可证
 

@@ -24,16 +24,25 @@ import operations from '../generated/routes.js'
 export { operations }
 const byId = new Map(operations.map((o) => [o.id, o]))
 type Values = Record<string, unknown>
+/** 每次 HTTP 尝试的结果，不包含查询参数和请求体。 */
+export interface RequestDetails {
+  /** SDK 操作标识，如 user.get。 */
+  operation: string
+  /** 本次尝试的序号，从 1 开始。 */
+  attempt: number
+  /** HTTP 状态码，未收到响应时省略。 */
+  status?: number
+  /** 本次尝试的耗时，单位为毫秒。 */
+  durationMs: number
+}
+/** 所有客户端共享的网络设置、令牌缓存与请求观测选项。 */
 export interface ClientOptions extends Omit<RequestOptions, 'signal'> {
+  /** 按身份隔离的令牌缓存。默认使用进程内存。 */
   tokenStore?: TokenStore
-  /** Custom transports have full access to credentials. Only inject trusted implementations. */
+  /** 自定义 HTTP 传输层能读取完整凭据，只能注入可信实现。 */
   transport?: Transport
-  onRequest?: (details: {
-    operation: string
-    attempt: number
-    status?: number
-    durationMs: number
-  }) => void
+  /** 每次 HTTP 尝试结束时调用，包括取令牌和重试。 */
+  onRequest?: (details: RequestDetails) => void
 }
 function limits(o: RequestOptions, defaults: { timeout: number; maxRetries: number }) {
   const { timeout = defaults.timeout, maxRetries = defaults.maxRetries } = o

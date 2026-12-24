@@ -1,13 +1,52 @@
 import WeCom, {
+  BotClient,
+  HardwareClient,
+  ProviderClient,
+  type WithResponse,
   ThirdPartyClient,
   WebhookClient,
   type UserGetResponse,
   type MessageSendParams,
 } from 'wecom.js'
-import { Callback } from 'wecom.js/callbacks'
+import { Callback, type EventFor, type ReplyFor } from 'wecom.js/callbacks'
 const app = new WeCom({ corpId: 'corp', corpSecret: 'secret' })
 const member: UserGetResponse = await app.users.get({ userid: 'id' })
 const id: string = member.userid
+const attribute: string | undefined = member.extattr?.attrs?.[0]?.text?.value
+const created = await app.users.create({ userid: 'u', name: 'U', email: 'u@example.org' })
+const newDepartment: number | undefined = created.created_department_list?.department_info?.[0]?.id
+// @ts-expect-error 新建的部门通过 department_info 返回
+created.created_department_list?.map(Number)
+const cardUpdate = await app.messages.updateTemplateCard({
+  agentid: 1,
+  response_code: 'code',
+  button: { replace_name: '已处理' },
+})
+const failed: string[] | undefined = cardUpdate.invaliduser
+// @ts-expect-error 更新卡片返回账号数组
+cardUpdate.invaliduser?.split('|')
+const sheet = await app.docs.smartSheet.getRecords({ docid: 'd', sheet_id: 's' })
+const recordId: string | undefined = sheet.records?.[0]?.record_id
+const approval = await app.oa.getApprovalInfo({ starttime: 1, endtime: 2 })
+const next: string | undefined = approval.new_next_cursor
+const menus = await app.menus.get({ agentid: 1 })
+const menuKey: string | undefined = menus.button?.[0]?.sub_button?.[0]?.key
+const info = await app.meetings.getInfo({ meetingid: 'meeting' })
+const muted: boolean | 0 | 1 | 2 | undefined = info.settings?.enable_enter_mute
+const recordings = await app.meetings.record.list({ start_time: 1, end_time: 2 })
+const fileId: string | undefined =
+  recordings.record_list?.[0]?.record_file_list?.[0]?.record_file_id
+void [attribute, newDepartment, failed, recordId, next, menuKey, muted, fileId]
+app.miniPrograms.jsCodeToSession({ js_code: 'code', grant_type: 'authorization_code' })
+// @ts-expect-error 小程序登录必须传入固定授权类型
+app.miniPrograms.jsCodeToSession({ js_code: 'code' })
+// @ts-expect-error 商品描述和价格均必填
+app.externalContacts.updateProductAlbum({ product_id: 'p', price: 100 })
+app.externalContacts.momentStrategy.create({
+  strategy_name: 'team',
+  admin_list: ['u'],
+  privilege: { send_moment: false },
+})
 const text: MessageSendParams = {
   agentid: 1,
   touser: id,
@@ -45,6 +84,10 @@ const suite = new ThirdPartyClient({
   suiteTicket: async () => 'ticket',
 })
 const tenant = suite.forCorp({ authCorpId: 'corp', permanentCode: 'code' })
+// @ts-expect-error 第三方应用不能获取自建应用群聊
+tenant.appChats.get({ chatid: 'c' })
+// @ts-expect-error 第三方应用不能调用自定义菜单接口
+tenant.menus.get({ agentid: 1 })
 for await (const row of tenant.users.listIds()) {
   const open: string = row.open_userid
   void open
@@ -74,15 +117,49 @@ app.media.uploadAttachment({
 app.oa.applyEvent({
   creator_userid: 'usr',
   template_id: 'id',
+  use_template_approver: 0,
   apply_data: { contents: [] },
   summary_list: [],
 })
+const provider = new ProviderClient({ corpId: 'p', providerSecret: 's', payKey: 'k' })
+const product = {
+  customized_app: {
+    order_type: 0 as const,
+    buy_info_list: [{ suiteid: 's', total_price: 1, user_count: 1, duration_days: 30 }],
+  },
+}
+provider.payTool.openOrder({
+  business_type: 2,
+  pay_type: 0,
+  custom_corpid: 'c',
+  product_list: product,
+})
+// @ts-expect-error 代开发应用订单需要指定客户企业
+provider.payTool.openOrder({ business_type: 2, pay_type: 0, product_list: product })
+// @ts-expect-error 普通第三方应用订单需要 third_app
+provider.payTool.openOrder({ business_type: 1, pay_type: 0, product_list: product })
+// @ts-expect-error 服务商代付必须提供付款凭证
+provider.payTool.openOrder({
+  business_type: 2,
+  pay_type: 1,
+  custom_corpid: 'c',
+  product_list: product,
+})
+const renewal = {
+  third_app: { order_type: 2 as const, buy_info_list: [{ suiteid: 's', edition_id: 'basic' }] },
+}
+// @ts-expect-error 续期需要购买时长
+provider.payTool.openOrder({ business_type: 1, pay_type: 0, product_list: renewal })
 // @ts-expect-error Credentials are required to check a specific member
 app.users.checkMemberAuth()
 hook.send({ msgtype: 'markdown_v2', markdown_v2: { content: 'hi' } })
 // @ts-expect-error Webhooks do not accept an agent
 hook.send({ msgtype: 'text', agentid: 1, text: { content: 'x' } })
 const cb = Callback.forCorp({ corpId: 'x', token: 'x', encodingAESKey: 'x' })
+cb.on('event.meeting_change.join_meeting', ({ data }) => {
+  const operator: string | undefined = data.FromUserTmpOpenId
+  void operator
+})
 cb.on('message.text', (evt) => {
   const value: string = evt.data.Content
   // @ts-expect-error Callback text is not numeric
@@ -92,3 +169,175 @@ cb.on('message.text', (evt) => {
 })
 // @ts-expect-error Unknown handler IDs use the catch-all
 cb.on('message.something', () => {})
+
+// 静态条件与请求前校验一致。可选的筛选条件不能让必填参数也变为可省略。
+app.agents.replaceGroup({ reset: true })
+app.agents.replaceGroup({ grouplist: [{ name: 'team' }] })
+// @ts-expect-error 未重置分组时必须传入列表
+app.agents.replaceGroup()
+// @ts-expect-error reset 为 false 时不能省略列表
+app.agents.replaceGroup({ reset: false })
+const workbench = { agentid: 1, userid_list: ['u'] }
+app.agents.batchSetWorkbenchData({ ...workbench, data: { type: 'image', image: { url: 'u' } } })
+// @ts-expect-error data.type 和正文键必须对应
+app.agents.batchSetWorkbenchData({ ...workbench, data: { type: 'image', list: { items: [] } } })
+app.hr.getStaffInfo({ userid: 'u', get_all: true })
+app.hr.getStaffInfo({ userid: 'u', fieldids: [{ fieldid: 1 }] })
+// @ts-expect-error 未指定 get_all 时不能省略 fieldids
+app.hr.getStaffInfo({ userid: 'u' })
+app.exmail.app.composeSend({ subject: 's', content: 'c', to: { userids: ['u'] } })
+// @ts-expect-error 邮件需要收件人
+app.exmail.app.composeSend({ subject: 's', content: 'c', to: {} })
+const meeting = { title: 'meeting', admin_userid: 'u' }
+app.meetings.create(meeting)
+tenant.meetings.create({ ...meeting, cal_id: 'c' })
+// @ts-expect-error 授权企业必须指定日历
+tenant.meetings.create(meeting)
+const bot = new BotClient({ botId: 'b', botSecret: 's' })
+bot.bot.topic.search({ keyword_list: ['k'], permission: 0, public_range: {} })
+// @ts-expect-error permission 为 1 不能同时传 public_range
+bot.bot.topic.search({ keyword_list: ['k'], permission: 1, public_range: {} })
+const device = new HardwareClient({ modelId: 'm', modelSecret: 's', modelTicket: 't' }).forDevice({
+  deviceSn: 'd',
+  deviceSecret: 's',
+})
+const printer = device.hardware.device
+printer.reportPrinterJobStatus({ jobid: 'j', status: 1, errcode: 1, errmsg: 'error' })
+printer.reportPrinterJobStatus({ jobid: 'j', status: 2 })
+// @ts-expect-error 打印失败需要错误码和说明
+printer.reportPrinterJobStatus({ jobid: 'j', status: 1 })
+const job = { jobid: 'j', setting_version: 1, page_size: 5 }
+printer.setPrinterJobTransResult({ ...job, type: 1, page: 1 })
+// @ts-expect-error 按页返回时必须指定页码
+printer.setPrinterJobTransResult({ ...job, type: 1 })
+
+app.messages.send({ ...text, text: { content: 'ok', extra: { value: [0, true, null] } } })
+// @ts-expect-error 扩展字段必须能表示为 JSON
+app.messages.send({ ...text, text: { content: 'ok', extra: () => 1 } })
+const to = { agentid: 1, touser: 'u' }
+const article = { title: 'title', appid: 'a' }
+app.messages.send({ ...to, msgtype: 'news', news: { articles: [{ ...article, pagepath: '/' }] } })
+// @ts-expect-error 小程序图文缺少 pagepath
+app.messages.send({ ...to, msgtype: 'news', news: { articles: [article] } })
+const notice = { card_type: 'text_notice', sub_title_text: 'ok' } as const
+const linked = { ...notice, card_action: { type: 1, url: 'https://example.org' } } as const
+hook.send({ msgtype: 'template_card', template_card: linked })
+// @ts-expect-error 通知卡片需要点击动作
+hook.send({ msgtype: 'template_card', template_card: notice })
+const broken = { ...notice, card_action: { type: 2 } } as const
+// @ts-expect-error 小程序跳转需要 appid
+app.messages.send({ ...to, msgtype: 'template_card', template_card: broken })
+const task = { card_type: 'button_interaction', task_id: 't', main_title: { title: 't' } } as const
+// @ts-expect-error 按钮交互卡片需要 button_list
+app.messages.send({ ...to, msgtype: 'template_card', template_card: task })
+const badButton = { ...task, button_list: [{ text: 'ok' }] }
+// @ts-expect-error 非跳转按钮需要 key
+app.messages.send({ ...to, msgtype: 'template_card', template_card: badButton })
+
+const call = app.users.get({ userid: 'id' })
+const response: WithResponse<UserGetResponse> = await call.withResponse()
+const extra: unknown = response.data.extension
+void extra
+// @ts-expect-error 成员姓名可能因权限缺失
+const name: string = response.data.name
+void name
+// @ts-expect-error 令牌方法可能使用缓存，不返回 HTTP 元数据
+app.auth.getAccessToken().withResponse()
+const stream = new ReadableStream<Uint8Array>()
+app.media.upload({ type: 'file', media: { filename: 'doc', data: stream, size: 10 } })
+// @ts-expect-error 流上传需要准确字节数
+app.media.upload({ type: 'file', media: { filename: 'doc', data: stream } })
+const chunk = await app.media.downloadChunks({ media_id: 'm' }).next()
+if (!chunk.done) {
+  const bytes: Buffer = chunk.value
+  void bytes
+}
+
+// 仅补全当前端点可接收的事件，按事件类别限制回复。
+const base = { token: 'x', encodingAESKey: 'x' }
+const suiteCb = Callback.forSuite({ ...base, suiteId: 's' })
+const authorizedCb = Callback.forCorp({ ...base, corpId: 'c', role: 'third-party' })
+authorizedCb.on('event.change_app_admin', () => {})
+// @ts-expect-error 只有第三方企业回调可以收到该事件
+cb.on('event.change_app_admin', () => {})
+const modelCb = Callback.forModel({ ...base, modelId: 'm' })
+const customCb = Callback.forSuite({ ...base, suiteId: 's', role: 'customized' })
+// @ts-expect-error 企业回调不接收套件指令
+cb.on('suite.batch_job_result', () => {})
+// @ts-expect-error 套件指令端点不接收成员消息
+suiteCb.on('message.text', () => {})
+// @ts-expect-error 此指令仅限第三方套件
+customCb.on('suite.batch_job_result', () => {})
+// @ts-expect-error 票据在分发前由 SDK 自动写入
+suiteCb.on('suite.suite_ticket', () => {})
+// @ts-expect-error 型号端点不接收企业事件
+modelCb.on('event.active_restored', () => {})
+const wrapped = modelCb.unwrap({
+  body: '',
+  query: { nonce: 'n', timestamp: '1', msg_signature: 's' },
+})
+if (wrapped.type === 'model.model_ticket') {
+  const ticket: string = wrapped.data.event.model_ticket
+  void ticket
+}
+// @ts-expect-error 自建应用不支持个人主体模式
+Callback.forCorp({ ...base, corpId: 'c', personal: true })
+Callback.forCorp({ ...base, corpId: 'c', role: 'third-party', personal: true })
+// @ts-expect-error 个人主体模式不能同时指定 verifyId
+Callback.forSuite({ ...base, suiteId: 's', personal: true, verifyId: 'x' })
+cb.on('event.sys_approval_change', ({ data }) => {
+  const status: number = data.ApprovalInfo.SpStatus
+  const time: number | undefined = data.ApprovalInfo.ApplyTime
+  void [status, time]
+})
+suiteCb.on('suite.batch_job_result', async ({ data }) => {
+  const job: string = data.BatchJob.JobId
+  const code: number | undefined = data.BatchJob.ErrCode
+  void [job, code]
+})
+suiteCb.on('suite.change_school_contact_batch', ({ data }) => {
+  const list = Array.isArray(data.ChangeList) ? data.ChangeList : [data.ChangeList]
+  const changes: number[] = list.map((change) => change.TimeStamp)
+  void changes
+})
+cb.on('event.template_card_event', () => ({
+  MsgType: 'update_button',
+  Button: { ReplaceName: 'ok' },
+}))
+// @ts-expect-error 不允许给普通消息回复卡片更新
+cb.on('message.text', () => ({ MsgType: 'update_button', Button: { ReplaceName: 'ok' } }))
+// @ts-expect-error 事件不支持被动回复
+cb.on('event.active_restored', () => ({ MsgType: 'text', Content: 'hello' }))
+// @ts-expect-error 异步处理器同样受回复限制
+cb.on('event.template_card_event', async () => ({ MsgType: 'text', Content: 'hi' }))
+const reply: ReplyFor<'message.text'> = { MsgType: 'text', Content: 'hello' }
+cb.on('message.text', async () => reply)
+const cardReply = {
+  CardType: 'text_notice',
+  CardAction: { Type: 1, Url: 'https://example.org' },
+} as const
+const cardEvent = 'event.template_card_event'
+cb.on(cardEvent, () => ({
+  MsgType: 'update_template_card',
+  TemplateCard: { ...cardReply, SubTitleText: 'ok' },
+}))
+// @ts-expect-error 文字通知卡片需要主标题或副标题
+cb.on(cardEvent, () => ({ MsgType: 'update_template_card', TemplateCard: cardReply }))
+declare const event: EventFor<'message.text' | 'message.image'>
+if (event.type === 'message.image') {
+  const media: string = event.data.MediaId
+  void media
+  // @ts-expect-error 图像事件中未声明的扩展字段是 unknown
+  const content: string = event.data.Content
+  void content
+}
+
+// 未指定具体身份时仍可编写适用于多个接收端的通用处理器。
+const receiver: Callback = cb
+receiver.on('*', (event) => {
+  if (event.type === 'message.text') return { MsgType: 'text', Content: event.data.Content }
+  if (event.type === 'unknown') {
+    const name: string = event.originalType
+    void name
+  }
+})

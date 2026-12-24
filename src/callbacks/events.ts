@@ -4,20 +4,25 @@ import type { CallbackFields } from '../generated/callback-fields.js'
 import { CallbackError } from '../core/errors.js'
 import type { Fields } from './codec.js'
 
+/** SDK 已识别的回调标识，如 `message.text`。 */
 export type CallbackId = keyof CallbackFields
-export type EventFor<T extends CallbackId> = { type: T; data: CallbackFields[T] }
+type KnownEvents = { [K in CallbackId]: { type: K; data: CallbackFields[K] } }
+/** 按标识取得事件。传入多个标识时，可用 `event.type` 缩小 `event.data` 的类型。 */
+export type EventFor<T extends CallbackId> = KnownEvents[T]
+/** 已通过接收方校验、但尚未收录的事件。请自行检查业务字段的类型。 */
 export type UnknownEvent = { type: 'unknown'; originalType: string; data: Fields }
-export type CallbackEvent = { [K in CallbackId]: EventFor<K> }[CallbackId] | UnknownEvent
+/** 解包后的事件，包含未知事件分支。 */
+export type CallbackEvent<K extends CallbackId = CallbackId> = EventFor<K> | UnknownEvent
 export type CallbackRole = 'self-built' | 'customized' | 'third-party' | 'hardware'
 export type Endpoint = 'corp' | 'suite' | 'model'
 export interface Contract {
-  id: string
+  id: CallbackId
   roles: CallbackRole[]
   reply: 'none' | 'message' | 'card'
   auth_corp?: boolean
   fields?: Record<string, string>
 }
-const contracts = new Map(table.map((row) => [row.id, row]))
+const contracts = new Map<string, Contract>(table.map((row) => [row.id, row]))
 const groups = new Set(
   [...contracts.keys()]
     .filter((id) => id.split('.').length === 3)
@@ -33,7 +38,7 @@ const int = z
 const stamp = z.string().regex(/^\d+$/).transform(Number).pipe(z.int().nonnegative())
 const node = z.record(z.string(), z.unknown())
 const school = z.looseObject({ TimeStamp: stamp, ChangeType: text, Id: text })
-const types: Record<string, z.ZodType> = {
+const types = {
   Nonempty: text,
   str: z.string(),
   TicketValue: ticket,
@@ -58,6 +63,9 @@ const types: Record<string, z.ZodType> = {
   OpenApproval: z.looseObject({ ThirdNo: text, OpenSpStatus: int }),
   Approval: z.looseObject({ SpStatus: int, ApplyTime: int.optional() }),
 }
+// Derive the public types from the parsed values, including nested numeric conversions.
+export type CallbackValues = { [K in keyof typeof types]: z.output<(typeof types)[K]> }
+const fieldSchemas: Record<string, z.ZodType> = types
 const modelSchema = z.looseObject({
   msg_type: z.literal('event'),
   base_info: z.looseObject({
@@ -91,7 +99,7 @@ function schema(row: Contract) {
         }
     if (row.id.split('.').length === 3) shape.ChangeType = text
     for (const [key, v] of Object.entries(row.fields ?? {})) {
-      const kind = types[v.replace(/\?$/, '')]
+      const kind = fieldSchemas[v.replace(/\?$/, '')]
       if (!kind) throw new CallbackError('config')
       shape[key] = v.endsWith('?') ? kind.optional() : kind
     }

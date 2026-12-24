@@ -157,6 +157,9 @@ for (const op of operations) {
       const { nonce, time } = request.json!
       const signature = createHash('sha256').update(`secretbot${time}${nonce}`).digest('hex')
       assert.deepEqual(request.json, { time, nonce, bot_id: 'bot', signature })
+    } else if (op.id === 'pay_tool.open_order') {
+      // This fixture supplies a fixed timestamp and nonce, including a nested product list.
+      assert.deepEqual(request.json, f.body)
     } else if (op.signed) {
       const { sig, ts, nonce_str, ...values } = request.json!
       const { sig: _s, ts: _t, nonce_str: _n, ...body } = f.body!

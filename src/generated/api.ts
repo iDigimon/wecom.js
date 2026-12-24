@@ -2,6 +2,7 @@
 import type { JSONValue, RequestOptions, StatusResponse } from '../core/operation.js'
 import type { APIPromise, PagePromise } from '../core/api-promise.js'
 import type { Upload, ByteRange, DownloadOptions } from '../files/media.js'
+import type { ApplicationCard, CardAction, CardRow, NewsLink, WebhookCard } from '../resources/message-types.js'
 
 type AtLeastOne<T, K extends keyof T> = T & { [P in K]: Required<Pick<T,P>> }[K]
 type ExactlyOne<T, K extends keyof T> = T & { [P in K]: Required<Pick<T,P>> & { [Q in Exclude<K,P>]?:never } }[K]
@@ -10,2388 +11,5033 @@ type MessageVariants<T,K extends keyof T,V extends keyof T> = Omit<T,K|V> & {
 }[V]
 
 /** 创建部门 */
-export type DepartmentCreateParams = { "name_en"?: string; "order"?: number; "id"?: number; "name": string; "parentid": number }
+export type DepartmentCreateParams = { "name_en"?: string; "order"?: number; "id"?: number;
+/** 最短 1 个字符。 */
+"name": string; "parentid": number }
+/** 创建部门的返回值。 */
 export type DepartmentCreateResponse = StatusResponse & { "id": number }
 /** 删除部门 */
 export type DepartmentDeleteParams = { "id": number }
+/** 删除部门的返回值。 */
 export type DepartmentDeleteResponse = StatusResponse & {  }
 /** 获取单个部门详情 */
 export type DepartmentGetParams = { "id": number }
+/** 获取单个部门详情的返回值。 */
 export type DepartmentGetResponse = StatusResponse & { "department": { "id": number; "name"?: string; "name_en"?: string; "parentid"?: number; "order"?: number; "department_leader"?: Array<string> } & Record<string,unknown> }
 /** 获取部门列表 */
 export type DepartmentListParams = { "id"?: number }
+/** 获取部门列表的返回值。 */
 export type DepartmentListResponse = StatusResponse & { "department": Array<{ "id": number; "name"?: string; "name_en"?: string; "parentid"?: number; "order"?: number; "department_leader"?: Array<string> } & Record<string,unknown>> }
 /** 获取子部门ID列表 */
 export type DepartmentSimpleListParams = { "id"?: number }
+/** 获取子部门ID列表的返回值。 */
 export type DepartmentSimpleListResponse = StatusResponse & { "department_id": Array<{ "id": number; "parentid"?: number; "order"?: number } & Record<string,unknown>> }
 /** 更新部门 */
 export type DepartmentUpdateParams = { "name"?: string; "name_en"?: string; "parentid"?: number; "order"?: number; "id": number }
+/** 更新部门的返回值。 */
 export type DepartmentUpdateResponse = StatusResponse & {  }
+/** 获取企业微信接口IP段的返回值。 */
 export type CgiBinGetApiDomainIpResponse = StatusResponse & { "ip_list": Array<string> }
+/** 获取企业的 JS-SDK 签名票据的返回值。 */
 export type CgiBinGetJsApiTicketResponse = StatusResponse & { "ticket": string; "expires_in": number }
 /** 打开个人聊天窗口schema */
-export type CgiBinGetLaunchCodeParams = { "operator_userid": string; "single_chat": { "userid": string } & Record<string,unknown> }
+export type CgiBinGetLaunchCodeParams = {
+/** 最短 1 个字符。 */
+"operator_userid": string; "single_chat": {
+/** 成员账号（UserID）。 */
+"userid": string } & Record<string,JSONValue> }
+/** 打开个人聊天窗口schema的返回值。 */
 export type CgiBinGetLaunchCodeResponse = StatusResponse & { "launch_code": string }
+/** 获取企业微信回调服务器的 IP 段的返回值。 */
 export type CgiBinGetCallbackIpResponse = StatusResponse & { "ip_list": Array<string> }
+/** 获取当前企业应用的接口调用凭据的返回值。 */
 export type CgiBinGetTokenResponse = string
 /** 下载指定的临时素材 */
-export type MediaGetParams = { "media_id": string } & { range?: ByteRange }
+export type MediaGetParams = {
+/** 素材 ID。最短 1 个字符。 */
+"media_id": string } & { range?: ByteRange }
+/** 下载指定的临时素材的返回值。 */
 export type MediaGetResponse = Buffer
 /** 获取高清语音素材 */
-export type MediaGetJsSdkParams = { "media_id": string }
+export type MediaGetJsSdkParams = {
+/** 素材 ID。最短 1 个字符。 */
+"media_id": string }
+/** 获取高清语音素材的返回值。 */
 export type MediaGetJsSdkResponse = Buffer
 /** 查询异步任务结果 */
-export type MediaGetUploadByUrlResultParams = { "jobid": string }
-export type MediaGetUploadByUrlResultResponse = StatusResponse & { "detail"?: { "errcode"?: number; "errmsg"?: string; "created_at"?: number | string; "media_id"?: string } & Record<string,unknown> | null; "status": 1 | 2 | 3 | "1" | "2" | "3" }
+export type MediaGetUploadByUrlResultParams = {
+/** 最短 1 个字符。 */
+"jobid": string }
+/** 查询异步任务结果的返回值。 */
+export type MediaGetUploadByUrlResultResponse = StatusResponse & { "detail"?: { "errcode"?: number; "errmsg"?: string; "created_at"?: number | string;
+/** 素材 ID。 */
+"media_id"?: string } & Record<string,unknown> | null; "status": 1 | 2 | 3 | "1" | "2" | "3" }
 /** 上传临时素材 */
 export type MediaUploadParams = { "type": "image" | "voice" | "video" | "file" } & {media:Upload}
-export type MediaUploadResponse = StatusResponse & { "media_id": string; "type"?: string | null; "created_at"?: number | string | null }
+/** 上传临时素材的返回值。 */
+export type MediaUploadResponse = StatusResponse & {
+/** 素材 ID。最短 1 个字符。 */
+"media_id": string; "type"?: string | null; "created_at"?: number | string | null }
 /** 上传附件资源 */
-export type MediaUploadAttachmentParams = { "media_type": "image" | "video"; "attachment_type": number } & ({ attachment_type: 1; media_type: "image" | "video" } | { attachment_type: 2; media_type: "image" }) & {media:Upload}
-export type MediaUploadAttachmentResponse = StatusResponse & { "media_id": string; "type"?: string | null; "created_at"?: number | string | null }
+export type MediaUploadAttachmentParams = { "media_type": "image" | "video";
+/** 最小值 1，最大值 2。 */
+"attachment_type": number } & ({ attachment_type: 1; media_type: "image" | "video" } | { attachment_type: 2; media_type: "image" }) & {media:Upload}
+/** 上传附件资源的返回值。 */
+export type MediaUploadAttachmentResponse = StatusResponse & {
+/** 素材 ID。最短 1 个字符。 */
+"media_id": string; "type"?: string | null; "created_at"?: number | string | null }
 /** 生成异步上传任务 */
-export type MediaUploadByUrlParams = { "scene": 1; "type": "video" | "file"; "filename": string; "url": string; "md5": string }
+export type MediaUploadByUrlParams = { "scene": 1; "type": "video" | "file";
+/** 最短 1 个字符。 */
+"filename": string;
+/** 最短 1 个字符。 */
+"url": string;
+/** 最短 1 个字符。 */
+"md5": string }
+/** 生成异步上传任务的返回值。 */
 export type MediaUploadByUrlResponse = StatusResponse & { "jobid": string }
 /** 上传图片 */
 export type MediaUploadImgParams = {  } & {media:Upload}
+/** 上传图片的返回值。 */
 export type MediaUploadImgResponse = StatusResponse & { "url": string }
 /** 撤回应用消息 */
-export type MessageRecallParams = { "msgid": string }
+export type MessageRecallParams = {
+/** 消息 ID。最短 1 个字符。 */
+"msgid": string }
+/** 撤回应用消息的返回值。 */
 export type MessageRecallResponse = StatusResponse & {  }
 /** 向指定成员、部门或标签发送应用消息。须提供 agentid、msgtype、对应内容，以及 touser、toparty、totag 中的至少一项。 */
-export type MessageSendParams = AtLeastOne<MessageVariants<{ "debug"?: 0 | 1; "agentid": number; "msgtype": "text" | "image" | "voice" | "video" | "file" | "textcard" | "news" | "mpnews" | "markdown" | "miniprogram_notice" | "interactive_taskcard" | "template_card"; "touser"?: string; "toparty"?: string; "totag"?: string; "text"?: { "content": string } & Record<string,unknown>; "image"?: { "media_id": string } & Record<string,unknown>; "voice"?: { "media_id": string } & Record<string,unknown>; "video"?: { "media_id": string; "title"?: string; "description"?: string } & Record<string,unknown>; "file"?: { "media_id": string } & Record<string,unknown>; "textcard"?: { "title": string; "description": string; "url": string; "btntxt"?: string } & Record<string,unknown>; "news"?: { "articles": Array<{ "title": string; "description"?: string; "url"?: string; "picurl"?: string; "appid"?: string; "pagepath"?: string } & Record<string,unknown>> } & Record<string,unknown>; "mpnews"?: { "articles": Array<{ "title": string; "thumb_media_id": string; "content": string; "author"?: string; "content_source_url"?: string; "digest"?: string } & Record<string,unknown>> } & Record<string,unknown>; "markdown"?: { "content": string } & Record<string,unknown>; "miniprogram_notice"?: { "appid": string; "title": string; "description"?: string; "page"?: string; "emphasis_first_item"?: boolean; "content_item"?: Array<{ "key"?: string; "value"?: string } & Record<string,unknown>> } & Record<string,unknown>; "interactive_taskcard"?: { "title": string; "description": string; "url"?: string; "task_id": string; "btn": Array<{ "key": string; "name": string; "color"?: string; "is_bold"?: boolean } & Record<string,unknown>> } & Record<string,unknown>; "template_card"?: { "source"?: { "icon_url"?: string; "desc"?: string; "desc_color"?: 0 | 1 | 2 | 3 } & Record<string,unknown>; "main_title"?: { "title"?: string; "desc"?: string } & Record<string,unknown>; "emphasis_content"?: { "title"?: string; "desc"?: string } & Record<string,unknown>; "quote_area"?: { "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,unknown>; "sub_title_text"?: string; "horizontal_content_list"?: Array<{ "type"?: 0 | 1 | 2 | 3; "keyname": string; "value"?: string; "url"?: string; "media_id"?: string; "userid"?: string } & Record<string,unknown>>; "jump_list"?: Array<{ "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,unknown>>; "card_action"?: { "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,unknown>; "card_image"?: { "url": string; "aspect_ratio"?: number } & Record<string,unknown>; "image_text_area"?: { "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,unknown>; "vertical_content_list"?: Array<{ "title"?: string; "desc"?: string } & Record<string,unknown>>; "card_type": "text_notice" | "news_notice" | "button_interaction" | "vote_interaction" | "multiple_interaction"; "task_id"?: string; "action_menu"?: { "desc"?: string; "action_list": Array<{ "text": string; "key"?: string; "type"?: 0 | 1; "style"?: 1 | 2 | 3 | 4; "url"?: string } & Record<string,unknown>> } & Record<string,unknown>; "button_selection"?: { "question_key": string; "option_list": Array<{ "id": string; "text": string; "is_checked"?: boolean } & Record<string,unknown>>; "title"?: string; "selected_id"?: string; "mode"?: 0 | 1; "disable"?: boolean } & Record<string,unknown>; "button_list"?: Array<{ "text": string; "key"?: string; "type"?: 0 | 1; "style"?: 1 | 2 | 3 | 4; "url"?: string } & Record<string,unknown>>; "checkbox"?: { "question_key": string; "option_list": Array<{ "id": string; "text": string; "is_checked"?: boolean } & Record<string,unknown>>; "title"?: string; "selected_id"?: string; "mode"?: 0 | 1; "disable"?: boolean } & Record<string,unknown>; "select_list"?: Array<{ "question_key": string; "option_list": Array<{ "id": string; "text": string; "is_checked"?: boolean } & Record<string,unknown>>; "title"?: string; "selected_id"?: string; "mode"?: 0 | 1; "disable"?: boolean } & Record<string,unknown>>; "submit_button"?: { "text": string; "key"?: string; "type"?: 0 | 1; "style"?: 1 | 2 | 3 | 4; "url"?: string } & Record<string,unknown>; "replace_text"?: string } & Record<string,unknown>; "safe"?: 0 | 1; "enable_id_trans"?: 0 | 1; "enable_duplicate_check"?: 0 | 1; "duplicate_check_interval"?: number }, "msgtype", "text" | "image" | "voice" | "video" | "file" | "textcard" | "news" | "mpnews" | "markdown" | "miniprogram_notice" | "interactive_taskcard" | "template_card">, "touser" | "toparty" | "totag">
-export type MessageSendResponse = StatusResponse & { "invaliduser"?: string; "invalidparty"?: string; "invalidtag"?: string; "unlicenseduser"?: string; "msgid"?: string; "response_code"?: string }
+export type MessageSendParams = AtLeastOne<MessageVariants<{ "debug"?: 0 | 1;
+/** 发送消息的应用 ID，须为正整数。 */
+"agentid": number;
+/** 消息类型。 */
+"msgtype": "text" | "image" | "voice" | "video" | "file" | "textcard" | "news" | "mpnews" | "markdown" | "miniprogram_notice" | "interactive_taskcard" | "template_card";
+/** 成员账号，用 | 分隔，最多 1000 人。`@all` 表示全部成员。 */
+"touser"?: string;
+/** 部门 ID，用 | 分隔，最多 100 个部门。 */
+"toparty"?: string;
+/** 标签 ID，用 | 分隔，最多 100 个标签。 */
+"totag"?: string; "text"?: {
+/** 文本正文，按 UTF-8 编码最多 2048 字节。 */
+"content": string } & Record<string,JSONValue>; "image"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue>; "voice"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue>; "video"?: {
+/** 素材 ID。 */
+"media_id": string; "title"?: string; "description"?: string } & Record<string,JSONValue>; "file"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue>; "textcard"?: { "title": string; "description": string; "url": string; "btntxt"?: string } & Record<string,JSONValue>; "news"?: {
+/** 至少 1 项，至多 8 项。 */
+"articles": Array<{ "title": string; "description"?: string; "url"?: string; "picurl"?: string; "appid"?: string; "pagepath"?: string } & Record<string,JSONValue> & NewsLink> } & Record<string,JSONValue>; "mpnews"?: {
+/** 至少 1 项，至多 8 项。 */
+"articles": Array<{ "title": string; "thumb_media_id": string; "content": string; "author"?: string; "content_source_url"?: string; "digest"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue>; "markdown"?: {
+/** Markdown 正文，按 UTF-8 编码最多 4096 字节。 */
+"content": string } & Record<string,JSONValue>; "miniprogram_notice"?: { "appid": string; "title": string; "description"?: string; "page"?: string; "emphasis_first_item"?: boolean; "content_item"?: Array<{ "key"?: string; "value"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue>; "interactive_taskcard"?: { "title": string; "description": string; "url"?: string; "task_id": string; "btn": Array<{ "key": string; "name": string; "color"?: string; "is_bold"?: boolean } & Record<string,JSONValue>> } & Record<string,JSONValue>; "template_card"?: { "source"?: { "icon_url"?: string; "desc"?: string; "desc_color"?: 0 | 1 | 2 | 3 } & Record<string,JSONValue>; "main_title"?: { "title"?: string; "desc"?: string } & Record<string,JSONValue>; "emphasis_content"?: { "title"?: string; "desc"?: string } & Record<string,JSONValue>; "quote_area"?: { "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,JSONValue> & CardAction; "sub_title_text"?: string;
+/** 至多 6 项。 */
+"horizontal_content_list"?: Array<{ "type"?: 0 | 1 | 2 | 3; "keyname": string; "value"?: string; "url"?: string;
+/** 素材 ID。 */
+"media_id"?: string;
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,JSONValue> & CardRow>;
+/** 至多 3 项。 */
+"jump_list"?: Array<{ "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,JSONValue> & CardAction>; "card_action"?: { "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,JSONValue> & CardAction; "card_image"?: { "url": string; "aspect_ratio"?: number } & Record<string,JSONValue>; "image_text_area"?: { "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,JSONValue> & CardAction; "vertical_content_list"?: Array<{ "title"?: string; "desc"?: string } & Record<string,JSONValue>>; "card_type": "text_notice" | "news_notice" | "button_interaction" | "vote_interaction" | "multiple_interaction"; "task_id"?: string; "action_menu"?: { "desc"?: string;
+/** 至少 1 项，至多 3 项。 */
+"action_list": Array<{ "text": string; "key"?: string; "type"?: 0 | 1; "style"?: 1 | 2 | 3 | 4; "url"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue>; "button_selection"?: { "question_key": string;
+/** 至少 1 项，至多 10 项。 */
+"option_list": Array<{ "id": string; "text": string; "is_checked"?: boolean } & Record<string,JSONValue>>; "title"?: string; "selected_id"?: string; "mode"?: 0 | 1; "disable"?: boolean } & Record<string,JSONValue>;
+/** 至少 1 项，至多 6 项。 */
+"button_list"?: Array<{ "text": string; "key"?: string; "type"?: 0 | 1; "style"?: 1 | 2 | 3 | 4; "url"?: string } & Record<string,JSONValue>>; "checkbox"?: { "question_key": string;
+/** 至少 1 项，至多 20 项。 */
+"option_list": Array<{ "id": string; "text": string; "is_checked"?: boolean } & Record<string,JSONValue>>; "title"?: string; "selected_id"?: string; "mode"?: 0 | 1; "disable"?: boolean } & Record<string,JSONValue>;
+/** 至少 1 项，至多 3 项。 */
+"select_list"?: Array<{ "question_key": string;
+/** 至少 1 项，至多 10 项。 */
+"option_list": Array<{ "id": string; "text": string; "is_checked"?: boolean } & Record<string,JSONValue>>; "title"?: string; "selected_id"?: string; "mode"?: 0 | 1; "disable"?: boolean } & Record<string,JSONValue>>; "submit_button"?: { "text": string; "key"?: string; "type"?: 0 | 1; "style"?: 1 | 2 | 3 | 4; "url"?: string } & Record<string,JSONValue>; "replace_text"?: string } & Record<string,JSONValue> & ApplicationCard; "safe"?: 0 | 1; "enable_id_trans"?: 0 | 1; "enable_duplicate_check"?: 0 | 1;
+/** 重复消息检查的时间间隔，单位为秒。最小值 1，最大值 14400。 */
+"duplicate_check_interval"?: number }, "msgtype", "text" | "image" | "voice" | "video" | "file" | "textcard" | "news" | "mpnews" | "markdown" | "miniprogram_notice" | "interactive_taskcard" | "template_card">, "touser" | "toparty" | "totag">
+/** 向指定成员、部门或标签发送应用消息的返回值。 */
+export type MessageSendResponse = StatusResponse & {
+/** 无效的成员账号，请在发送成功后检查。 */
+"invaliduser"?: string;
+/** 无效的部门 ID。 */
+"invalidparty"?: string;
+/** 无效的标签 ID。 */
+"invalidtag"?: string;
+/** 未获许可的成员账号。 */
+"unlicenseduser"?: string;
+/** 消息 ID，撤回消息时传给 messages.recall。 */
+"msgid"?: string; "response_code"?: string }
 /** 更新模版卡片消息。button 和 template_card 至少提供一项。 */
-export type MessageUpdateTemplateCardParams = AtLeastOne<{ "userids"?: Array<string>; "partyids"?: Array<number>; "tagids"?: Array<number>; "atall"?: number; "agentid": number; "response_code": string; "button"?: { "replace_name": string } & Record<string,unknown>; "template_card"?: { "source"?: { "icon_url"?: string; "desc"?: string; "desc_color"?: 0 | 1 | 2 | 3 } & Record<string,unknown>; "main_title"?: { "title"?: string; "desc"?: string } & Record<string,unknown>; "emphasis_content"?: { "title"?: string; "desc"?: string } & Record<string,unknown>; "quote_area"?: { "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,unknown>; "sub_title_text"?: string; "horizontal_content_list"?: Array<{ "type"?: 0 | 1 | 2 | 3; "keyname": string; "value"?: string; "url"?: string; "media_id"?: string; "userid"?: string } & Record<string,unknown>>; "jump_list"?: Array<{ "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,unknown>>; "card_action"?: { "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,unknown>; "card_image"?: { "url": string; "aspect_ratio"?: number } & Record<string,unknown>; "image_text_area"?: { "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,unknown>; "vertical_content_list"?: Array<{ "title"?: string; "desc"?: string } & Record<string,unknown>>; "card_type": "text_notice" | "news_notice" | "button_interaction" | "vote_interaction" | "multiple_interaction"; "task_id"?: string; "action_menu"?: { "desc"?: string; "action_list": Array<{ "text": string; "key"?: string; "type"?: 0 | 1; "style"?: 1 | 2 | 3 | 4; "url"?: string } & Record<string,unknown>> } & Record<string,unknown>; "button_selection"?: { "question_key": string; "option_list": Array<{ "id": string; "text": string; "is_checked"?: boolean } & Record<string,unknown>>; "title"?: string; "selected_id"?: string; "mode"?: 0 | 1; "disable"?: boolean } & Record<string,unknown>; "button_list"?: Array<{ "text": string; "key"?: string; "type"?: 0 | 1; "style"?: 1 | 2 | 3 | 4; "url"?: string } & Record<string,unknown>>; "checkbox"?: { "question_key": string; "option_list": Array<{ "id": string; "text": string; "is_checked"?: boolean } & Record<string,unknown>>; "title"?: string; "selected_id"?: string; "mode"?: 0 | 1; "disable"?: boolean } & Record<string,unknown>; "select_list"?: Array<{ "question_key": string; "option_list": Array<{ "id": string; "text": string; "is_checked"?: boolean } & Record<string,unknown>>; "title"?: string; "selected_id"?: string; "mode"?: 0 | 1; "disable"?: boolean } & Record<string,unknown>>; "submit_button"?: { "text": string; "key"?: string; "type"?: 0 | 1; "style"?: 1 | 2 | 3 | 4; "url"?: string } & Record<string,unknown>; "replace_text"?: string } & Record<string,unknown>; "enable_id_trans"?: 0 | 1 }, "button" | "template_card">
-export type MessageUpdateTemplateCardResponse = StatusResponse & { "invaliduser"?: string }
+export type MessageUpdateTemplateCardParams = AtLeastOne<{ "userids"?: Array<string>; "partyids"?: Array<number>; "tagids"?: Array<number>; "atall"?: number;
+/** 应用 ID（AgentId）。 */
+"agentid": number;
+/** 最短 1 个字符。 */
+"response_code": string; "button"?: { "replace_name": string } & Record<string,JSONValue>; "template_card"?: { "source"?: { "icon_url"?: string; "desc"?: string; "desc_color"?: 0 | 1 | 2 | 3 } & Record<string,JSONValue>; "main_title"?: { "title"?: string; "desc"?: string } & Record<string,JSONValue>; "emphasis_content"?: { "title"?: string; "desc"?: string } & Record<string,JSONValue>; "quote_area"?: { "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,JSONValue>; "sub_title_text"?: string; "horizontal_content_list"?: Array<{ "type"?: 0 | 1 | 2 | 3; "keyname": string; "value"?: string; "url"?: string;
+/** 素材 ID。 */
+"media_id"?: string;
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,JSONValue>>; "jump_list"?: Array<{ "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,JSONValue>>; "card_action"?: { "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,JSONValue>; "card_image"?: { "url": string; "aspect_ratio"?: number } & Record<string,JSONValue>; "image_text_area"?: { "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,JSONValue>; "vertical_content_list"?: Array<{ "title"?: string; "desc"?: string } & Record<string,JSONValue>>; "card_type": "text_notice" | "news_notice" | "button_interaction" | "vote_interaction" | "multiple_interaction"; "task_id"?: string; "action_menu"?: { "desc"?: string; "action_list": Array<{ "text": string; "key"?: string; "type"?: 0 | 1; "style"?: 1 | 2 | 3 | 4; "url"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue>; "button_selection"?: { "question_key": string; "option_list": Array<{ "id": string; "text": string; "is_checked"?: boolean } & Record<string,JSONValue>>; "title"?: string; "selected_id"?: string; "mode"?: 0 | 1; "disable"?: boolean } & Record<string,JSONValue>; "button_list"?: Array<{ "text": string; "key"?: string; "type"?: 0 | 1; "style"?: 1 | 2 | 3 | 4; "url"?: string } & Record<string,JSONValue>>; "checkbox"?: { "question_key": string; "option_list": Array<{ "id": string; "text": string; "is_checked"?: boolean } & Record<string,JSONValue>>; "title"?: string; "selected_id"?: string; "mode"?: 0 | 1; "disable"?: boolean } & Record<string,JSONValue>; "select_list"?: Array<{ "question_key": string; "option_list": Array<{ "id": string; "text": string; "is_checked"?: boolean } & Record<string,JSONValue>>; "title"?: string; "selected_id"?: string; "mode"?: 0 | 1; "disable"?: boolean } & Record<string,JSONValue>>; "submit_button"?: { "text": string; "key"?: string; "type"?: 0 | 1; "style"?: 1 | 2 | 3 | 4; "url"?: string } & Record<string,JSONValue>; "replace_text"?: string } & Record<string,JSONValue>; "enable_id_trans"?: 0 | 1 }, "button" | "template_card">
+/** 更新模版卡片消息的返回值。 */
+export type MessageUpdateTemplateCardResponse = StatusResponse & {
+/** 更新失败的成员账号列表，逐项处理。 */
+"invaliduser"?: Array<string> }
 /** 登录二次验证 */
-export type UserAuthSuccParams = { "userid": string }
+export type UserAuthSuccParams = {
+/** 成员账号（UserID）。最短 1 个字符。 */
+"userid": string }
+/** 登录二次验证的返回值。 */
 export type UserAuthSuccResponse = StatusResponse & {  }
 /** 批量删除成员 */
-export type UserBatchDeleteParams = { "useridlist": Array<string> }
+export type UserBatchDeleteParams = {
+/** 至少 1 项，至多 200 项。 */
+"useridlist": Array<string> }
+/** 批量删除成员的返回值。 */
 export type UserBatchDeleteResponse = StatusResponse & {  }
 /** 查询成员用户是否已授权 */
-export type UserCheckMemberAuthParams = { "open_userid": string }
+export type UserCheckMemberAuthParams = {
+/** 第三方应用可见的成员标识。最短 1 个字符。 */
+"open_userid": string }
+/** 查询成员用户是否已授权的返回值。 */
 export type UserCheckMemberAuthResponse = StatusResponse & { "is_member_auth": boolean | number }
 /** userid转openid */
-export type UserConvertToOpenIdParams = { "userid": string }
+export type UserConvertToOpenIdParams = {
+/** 成员账号（UserID）。最短 1 个字符。 */
+"userid": string }
+/** userid转openid的返回值。 */
 export type UserConvertToOpenIdResponse = StatusResponse & { "openid": string }
 /** openid转userid */
-export type UserConvertToUserIdParams = { "openid": string }
-export type UserConvertToUserIdResponse = StatusResponse & { "userid": string }
+export type UserConvertToUserIdParams = {
+/** 最短 1 个字符。 */
+"openid": string }
+/** openid转userid的返回值。 */
+export type UserConvertToUserIdResponse = StatusResponse & {
+/** 成员账号（UserID）。 */
+"userid": string }
 /** 创建成员。mobile 和 email 至少提供一项。 */
-export type UserCreateParams = AtLeastOne<{ "alias"?: string; "mobile"?: string; "department"?: Array<number>; "order"?: Array<number>; "position"?: string; "gender"?: "1" | "2"; "email"?: string; "biz_mail"?: string; "is_leader_in_dept"?: Array<number>; "direct_leader"?: Array<string>; "enable"?: 0 | 1; "avatar_mediaid"?: string; "telephone"?: string; "address"?: string; "main_department"?: number; "extattr"?: { "attrs": Array<{ "type"?: 0 | 1 | 2; "name"?: string; "text"?: { "value": string } & Record<string,unknown>; "web"?: { "url": string; "title"?: string } & Record<string,unknown>; "miniprogram"?: { "appid": string; "pagepath"?: string; "title"?: string } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown>; "to_invite"?: boolean; "external_position"?: string; "external_profile"?: { "external_corp_name"?: string; "wechat_channels"?: { "nickname"?: string } & Record<string,unknown>; "external_attr"?: Array<{ "type"?: 0 | 1 | 2; "name"?: string; "text"?: { "value": string } & Record<string,unknown>; "web"?: { "url": string; "title"?: string } & Record<string,unknown>; "miniprogram"?: { "appid": string; "pagepath"?: string; "title"?: string } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown>; "userid": string; "name": string }, "mobile" | "email">
-export type UserCreateResponse = StatusResponse & { "created_department_list"?: Array<number> }
+export type UserCreateParams = AtLeastOne<{ "alias"?: string; "mobile"?: string; "department"?: Array<number>; "order"?: Array<number>; "position"?: string; "gender"?: "1" | "2"; "email"?: string; "biz_mail"?: string; "is_leader_in_dept"?: Array<number>; "direct_leader"?: Array<string>; "enable"?: 0 | 1; "avatar_mediaid"?: string; "telephone"?: string; "address"?: string; "main_department"?: number; "extattr"?: { "attrs": Array<{ "type"?: 0 | 1 | 2; "name"?: string; "text"?: { "value": string } & Record<string,JSONValue>; "web"?: { "url": string; "title"?: string } & Record<string,JSONValue>; "miniprogram"?: { "appid": string; "pagepath"?: string; "title"?: string } & Record<string,JSONValue> } & Record<string,JSONValue>> } & Record<string,JSONValue>; "to_invite"?: boolean; "external_position"?: string; "external_profile"?: { "external_corp_name"?: string; "wechat_channels"?: { "nickname"?: string } & Record<string,JSONValue>; "external_attr"?: Array<{ "type"?: 0 | 1 | 2; "name"?: string; "text"?: { "value": string } & Record<string,JSONValue>; "web"?: { "url": string; "title"?: string } & Record<string,JSONValue>; "miniprogram"?: { "appid": string; "pagepath"?: string; "title"?: string } & Record<string,JSONValue> } & Record<string,JSONValue>> } & Record<string,JSONValue>;
+/** 成员账号（UserID）。最短 1 个字符。 */
+"userid": string;
+/** 最短 1 个字符。 */
+"name": string }, "mobile" | "email">
+/** 创建成员的返回值。 */
+export type UserCreateResponse = StatusResponse & {
+/** 创建成员时新建的部门，使用 department_info 读取明细。 */
+"created_department_list"?: {
+/** 新建部门的名称和 ID 列表。 */
+"department_info"?: Array<{ "name"?: string; "id"?: number } & Record<string,unknown>> } & Record<string,unknown> }
 /** 删除成员 */
-export type UserDeleteParams = { "userid": string }
+export type UserDeleteParams = {
+/** 成员账号（UserID）。最短 1 个字符。 */
+"userid": string }
+/** 删除成员的返回值。 */
 export type UserDeleteResponse = StatusResponse & {  }
 /** 读取成员 */
-export type UserGetParams = { "userid": string }
-export type UserGetResponse = StatusResponse & { "name"?: string; "department"?: Array<number>; "order"?: Array<number>; "position"?: string; "mobile"?: string; "gender"?: string; "email"?: string; "biz_mail"?: string; "is_leader_in_dept"?: Array<number>; "direct_leader"?: Array<string>; "avatar"?: string; "thumb_avatar"?: string; "telephone"?: string; "alias"?: string; "address"?: string; "open_userid"?: string; "main_department"?: number; "extattr"?: Record<string,JSONValue>; "status"?: number; "qr_code"?: string; "external_position"?: string; "external_profile"?: Record<string,JSONValue>; "userid": string }
+export type UserGetParams = {
+/** 成员账号（UserID），非空且不超过 64 字节。 */
+"userid": string }
+/** 读取成员的返回值。 */
+export type UserGetResponse = StatusResponse & {
+/** 成员姓名，受可见范围和权限影响，可能不返回。 */
+"name"?: string;
+/** 成员所属部门的 ID 列表，可能不返回。 */
+"department"?: Array<number>; "order"?: Array<number>; "position"?: string; "mobile"?: string; "gender"?: string; "email"?: string; "biz_mail"?: string; "is_leader_in_dept"?: Array<number>; "direct_leader"?: Array<string>; "avatar"?: string; "thumb_avatar"?: string; "telephone"?: string; "alias"?: string; "address"?: string;
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string; "main_department"?: number;
+/** 成员扩展属性，按属性类型读取文本或网页。 */
+"extattr"?: { "attrs"?: Array<{ "type"?: number; "name"?: string; "text"?: { "value"?: string } & Record<string,unknown>; "web"?: { "url"?: string; "title"?: string } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown>; "status"?: number; "qr_code"?: string; "external_position"?: string;
+/** 对外展示的成员资料。 */
+"external_profile"?: { "external_corp_name"?: string; "wechat_channels"?: { "nickname"?: string; "status"?: number } & Record<string,unknown>; "external_attr"?: Array<{ "type"?: number; "name"?: string; "text"?: { "value"?: string } & Record<string,unknown>; "web"?: { "url"?: string; "title"?: string } & Record<string,unknown>; "miniprogram"?: { "appid"?: string; "title"?: string; "pagepath"?: string } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown>;
+/** 成员账号（UserID）。 */
+"userid": string }
 /** 邮箱获取userid */
-export type UserGetUserIdByEmailParams = { "email": string; "email_type"?: 1 | 2 }
-export type UserGetUserIdByEmailResponse = StatusResponse & { "userid": string }
+export type UserGetUserIdByEmailParams = {
+/** 最短 1 个字符。 */
+"email": string; "email_type"?: 1 | 2 }
+/** 邮箱获取userid的返回值。 */
+export type UserGetUserIdByEmailResponse = StatusResponse & {
+/** 成员账号（UserID）。 */
+"userid": string }
 /** 手机号获取userid */
-export type UserGetUserIdParams = { "mobile": string }
-export type UserGetUserIdResponse = StatusResponse & { "userid": string }
+export type UserGetUserIdParams = {
+/** 最短 1 个字符。 */
+"mobile": string }
+/** 手机号获取userid的返回值。 */
+export type UserGetUserIdResponse = StatusResponse & {
+/** 成员账号（UserID）。 */
+"userid": string }
 /** 通过授权码获取企业成员身份 */
-export type UserGetUserInfoParams = { "code": string }
+export type UserGetUserInfoParams = {
+/** 最短 1 个字符。 */
+"code": string }
+/** 通过授权码获取企业成员身份的返回值。 */
 export type UserGetUserInfoResponse = StatusResponse & { "UserId": string }
 /** 获取部门成员详情 */
 export type UserListParams = { "department_id": number }
-export type UserListResponse = StatusResponse & { "userlist": Array<{ "userid": string; "name"?: string; "department"?: Array<number>; "position"?: string; "mobile"?: string; "status"?: number; "email"?: string; "avatar"?: string; "gender"?: string; "open_userid"?: string; "alias"?: string; "telephone"?: string; "biz_mail"?: string; "address"?: string; "qr_code"?: string; "thumb_avatar"?: string } & Record<string,unknown>> }
+/** 获取部门成员详情的返回值。 */
+export type UserListResponse = StatusResponse & { "userlist": Array<{
+/** 成员账号（UserID）。 */
+"userid": string; "name"?: string; "department"?: Array<number>; "position"?: string; "mobile"?: string; "status"?: number; "email"?: string; "avatar"?: string; "gender"?: string;
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string; "alias"?: string; "telephone"?: string; "biz_mail"?: string; "address"?: string; "qr_code"?: string; "thumb_avatar"?: string; "order"?: Array<number>; "is_leader_in_dept"?: Array<number>; "direct_leader"?: Array<string>; "main_department"?: number; "extattr"?: { "attrs"?: Array<{ "type"?: number; "name"?: string; "text"?: { "value"?: string } & Record<string,unknown>; "web"?: { "url"?: string; "title"?: string } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown>; "external_position"?: string; "external_profile"?: { "external_corp_name"?: string; "wechat_channels"?: { "nickname"?: string; "status"?: number } & Record<string,unknown>; "external_attr"?: Array<{ "type"?: number; "name"?: string; "text"?: { "value"?: string } & Record<string,unknown>; "web"?: { "url"?: string; "title"?: string } & Record<string,unknown>; "miniprogram"?: { "appid"?: string; "title"?: string; "pagepath"?: string } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown>; "english_name"?: string } & Record<string,unknown>> }
 /** 获取成员ID列表 */
-export type UserListIdParams = { "cursor"?: string; "limit"?: number }
-export type UserListIdResponse = StatusResponse & { "next_cursor"?: string; "dept_user": Array<{ "userid": string; "department": number } & Record<string,unknown>> }
+export type UserListIdParams = {
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。最小值 1，最大值 10000。 */
+"limit"?: number }
+/** 获取成员ID列表的返回值。 */
+export type UserListIdResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string;
+/** 成员和部门的对应关系，同一成员可能出现多次。 */
+"dept_user": Array<{
+/** 成员账号（UserID）。 */
+"userid": string; "department": number } & Record<string,unknown>> }
+/** 第三方授权企业的成员与部门关系，成员使用 open_userid。 */
 export type AuthorizedUserListIdResponse = StatusResponse & {dept_user:Array<{open_userid:string;department:number}>; next_cursor?:string}
 /** 获取成员授权列表 */
-export type UserListMemberAuthParams = { "cursor"?: string; "limit"?: number }
-export type UserListMemberAuthResponse = StatusResponse & { "next_cursor"?: string; "member_auth_list": Array<{ "userid"?: string; "open_userid"?: string } & Record<string,unknown>> }
+export type UserListMemberAuthParams = {
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。最小值 1，最大值 1000。 */
+"limit"?: number }
+/** 获取成员授权列表的返回值。 */
+export type UserListMemberAuthResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string; "member_auth_list": Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string;
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string } & Record<string,unknown>> }
 /** 获取选人ticket对应的用户 */
-export type UserListSelectedTicketUserParams = { "selected_ticket": string }
+export type UserListSelectedTicketUserParams = {
+/** 最短 1 个字符。 */
+"selected_ticket": string }
+/** 获取选人ticket对应的用户的返回值。 */
 export type UserListSelectedTicketUserResponse = StatusResponse & { "operator_open_userid"?: string; "open_userid_list"?: Array<string>; "unauth_open_userid_list"?: Array<string>; "total"?: number }
 /** 获取部门成员 */
 export type UserSimpleListParams = { "department_id": number }
-export type UserSimpleListResponse = StatusResponse & { "userlist": Array<{ "userid": string; "name"?: string; "department"?: Array<number>; "open_userid"?: string } & Record<string,unknown>> }
+/** 获取部门成员的返回值。 */
+export type UserSimpleListResponse = StatusResponse & { "userlist": Array<{
+/** 成员账号（UserID）。 */
+"userid": string; "name"?: string; "department"?: Array<number>;
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string } & Record<string,unknown>> }
 /** 使用二次验证 */
-export type UserTfaSuccParams = { "userid": string; "tfa_code": string }
+export type UserTfaSuccParams = {
+/** 成员账号（UserID）。最短 1 个字符。 */
+"userid": string;
+/** 最短 1 个字符。 */
+"tfa_code": string }
+/** 使用二次验证的返回值。 */
 export type UserTfaSuccResponse = StatusResponse & {  }
 /** 更新成员 */
-export type UserUpdateParams = { "name"?: string; "department"?: Array<number>; "order"?: Array<number>; "position"?: string; "mobile"?: string; "gender"?: "1" | "2"; "email"?: string; "biz_mail"?: string; "biz_mail_alias"?: { "item"?: Array<string> } & Record<string,unknown>; "is_leader_in_dept"?: Array<number>; "direct_leader"?: Array<string>; "enable"?: 0 | 1; "avatar_mediaid"?: string; "telephone"?: string; "alias"?: string; "address"?: string; "main_department"?: number; "extattr"?: { "attrs": Array<{ "type"?: 0 | 1 | 2; "name"?: string; "text"?: { "value": string } & Record<string,unknown>; "web"?: { "url": string; "title"?: string } & Record<string,unknown>; "miniprogram"?: { "appid": string; "pagepath"?: string; "title"?: string } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown>; "external_position"?: string; "external_profile"?: { "external_corp_name"?: string; "wechat_channels"?: { "nickname"?: string } & Record<string,unknown>; "external_attr"?: Array<{ "type"?: 0 | 1 | 2; "name"?: string; "text"?: { "value": string } & Record<string,unknown>; "web"?: { "url": string; "title"?: string } & Record<string,unknown>; "miniprogram"?: { "appid": string; "pagepath"?: string; "title"?: string } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown>; "userid": string }
+export type UserUpdateParams = { "name"?: string; "department"?: Array<number>; "order"?: Array<number>; "position"?: string; "mobile"?: string; "gender"?: "1" | "2"; "email"?: string; "biz_mail"?: string; "biz_mail_alias"?: { "item"?: Array<string> } & Record<string,JSONValue>; "is_leader_in_dept"?: Array<number>; "direct_leader"?: Array<string>; "enable"?: 0 | 1; "avatar_mediaid"?: string; "telephone"?: string; "alias"?: string; "address"?: string; "main_department"?: number; "extattr"?: { "attrs": Array<{ "type"?: 0 | 1 | 2; "name"?: string; "text"?: { "value": string } & Record<string,JSONValue>; "web"?: { "url": string; "title"?: string } & Record<string,JSONValue>; "miniprogram"?: { "appid": string; "pagepath"?: string; "title"?: string } & Record<string,JSONValue> } & Record<string,JSONValue>> } & Record<string,JSONValue>; "external_position"?: string; "external_profile"?: { "external_corp_name"?: string; "wechat_channels"?: { "nickname"?: string } & Record<string,JSONValue>; "external_attr"?: Array<{ "type"?: 0 | 1 | 2; "name"?: string; "text"?: { "value": string } & Record<string,JSONValue>; "web"?: { "url": string; "title"?: string } & Record<string,JSONValue>; "miniprogram"?: { "appid": string; "pagepath"?: string; "title"?: string } & Record<string,JSONValue> } & Record<string,JSONValue>> } & Record<string,JSONValue>;
+/** 成员账号（UserID）。最短 1 个字符。 */
+"userid": string }
+/** 更新成员的返回值。 */
 export type UserUpdateResponse = StatusResponse & {  }
 /** 通过群机器人 Webhook 发送消息。消息类型和对应内容对象必须同时提供。 */
-export type WebhookSendParams = MessageVariants<{ "msgtype": "text" | "markdown" | "markdown_v2" | "image" | "news" | "file" | "voice" | "template_card"; "text"?: { "content": string; "mentioned_list"?: Array<string>; "mentioned_mobile_list"?: Array<string> } & Record<string,unknown>; "markdown"?: { "content": string } & Record<string,unknown>; "markdown_v2"?: { "content": string } & Record<string,unknown>; "image"?: { "base64": string; "md5": string } & Record<string,unknown>; "news"?: { "articles": Array<{ "title": string; "url": string; "description"?: string; "picurl"?: string } & Record<string,unknown>> } & Record<string,unknown>; "file"?: { "media_id": string } & Record<string,unknown>; "voice"?: { "media_id": string } & Record<string,unknown>; "template_card"?: { "source"?: { "icon_url"?: string; "desc"?: string; "desc_color"?: 0 | 1 | 2 | 3 } & Record<string,unknown>; "main_title"?: { "title"?: string; "desc"?: string } & Record<string,unknown>; "emphasis_content"?: { "title"?: string; "desc"?: string } & Record<string,unknown>; "quote_area"?: { "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,unknown>; "sub_title_text"?: string; "horizontal_content_list"?: Array<{ "type"?: 0 | 1 | 2 | 3; "keyname": string; "value"?: string; "url"?: string; "media_id"?: string; "userid"?: string } & Record<string,unknown>>; "jump_list"?: Array<{ "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,unknown>>; "card_action"?: { "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,unknown>; "card_image"?: { "url": string; "aspect_ratio"?: number } & Record<string,unknown>; "image_text_area"?: { "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,unknown>; "vertical_content_list"?: Array<{ "title"?: string; "desc"?: string } & Record<string,unknown>>; "card_type": "text_notice" | "news_notice" } & Record<string,unknown> }, "msgtype", "text" | "markdown" | "markdown_v2" | "image" | "news" | "file" | "voice" | "template_card">
+export type WebhookSendParams = MessageVariants<{
+/** 消息类型。 */
+"msgtype": "text" | "markdown" | "markdown_v2" | "image" | "news" | "file" | "voice" | "template_card"; "text"?: {
+/** 文本正文，按 UTF-8 编码最多 2048 字节。 */
+"content": string; "mentioned_list"?: Array<string>; "mentioned_mobile_list"?: Array<string> } & Record<string,JSONValue>; "markdown"?: {
+/** Markdown 正文，按 UTF-8 编码最多 4096 字节。 */
+"content": string } & Record<string,JSONValue>; "markdown_v2"?: {
+/** Markdown 正文，按 UTF-8 编码最多 4096 字节。 */
+"content": string } & Record<string,JSONValue>; "image"?: { "base64": string; "md5": string } & Record<string,JSONValue>; "news"?: {
+/** 至少 1 项，至多 8 项。 */
+"articles": Array<{ "title": string; "url": string; "description"?: string; "picurl"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue>; "file"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue>; "voice"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue>; "template_card"?: { "source"?: { "icon_url"?: string; "desc"?: string; "desc_color"?: 0 | 1 | 2 | 3 } & Record<string,JSONValue>; "main_title"?: { "title"?: string; "desc"?: string } & Record<string,JSONValue>; "emphasis_content"?: { "title"?: string; "desc"?: string } & Record<string,JSONValue>; "quote_area"?: { "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,JSONValue> & CardAction; "sub_title_text"?: string;
+/** 至多 6 项。 */
+"horizontal_content_list"?: Array<{ "type"?: 0 | 1 | 2 | 3; "keyname": string; "value"?: string; "url"?: string;
+/** 素材 ID。 */
+"media_id"?: string;
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,JSONValue> & CardRow>;
+/** 至多 3 项。 */
+"jump_list"?: Array<{ "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,JSONValue> & CardAction>; "card_action"?: { "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,JSONValue> & CardAction; "card_image"?: { "url": string; "aspect_ratio"?: number } & Record<string,JSONValue>; "image_text_area"?: { "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,JSONValue> & CardAction; "vertical_content_list"?: Array<{ "title"?: string; "desc"?: string } & Record<string,JSONValue>>; "card_type": "text_notice" | "news_notice" } & Record<string,JSONValue> & WebhookCard }, "msgtype", "text" | "markdown" | "markdown_v2" | "image" | "news" | "file" | "voice" | "template_card">
+/** 通过群机器人 Webhook 发送消息的返回值。 */
 export type WebhookSendResponse = StatusResponse & {  }
 /** 为群机器人上传临时文件或语音素材 */
 export type WebhookUploadMediaParams = { "type": "voice" | "file" } & {media:Upload}
-export type WebhookUploadMediaResponse = StatusResponse & { "media_id": string; "type"?: string | null; "created_at"?: number | string | null }
+/** 为群机器人上传临时文件或语音素材的返回值。 */
+export type WebhookUploadMediaResponse = StatusResponse & {
+/** 素材 ID。最短 1 个字符。 */
+"media_id": string; "type"?: string | null; "created_at"?: number | string | null }
+/** 查询群聊同步开关的返回值。 */
 export type AiBotGetCompatSyncResponse = StatusResponse & { "stop_compat_from_channel"?: boolean | null }
+/** 获取调用凭证的返回值。 */
 export type AiBotGetTokenResponse = string
 /** 使用响应码主动回复机器人消息。须提供消息类型和对应内容。 */
-export type AiBotResponseParams = MessageVariants<{ "response_code": string; "msgtype": "markdown" | "template_card"; "markdown"?: { "content": string; "feedback"?: { "id"?: string } & Record<string,unknown> } & Record<string,unknown>; "template_card"?: { "source"?: { "icon_url"?: string; "desc"?: string; "desc_color"?: 0 | 1 | 2 | 3 } & Record<string,unknown>; "main_title"?: { "title"?: string; "desc"?: string } & Record<string,unknown>; "emphasis_content"?: { "title"?: string; "desc"?: string } & Record<string,unknown>; "quote_area"?: { "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,unknown>; "sub_title_text"?: string; "horizontal_content_list"?: Array<{ "type"?: 0 | 1 | 2 | 3; "keyname": string; "value"?: string; "url"?: string; "media_id"?: string; "userid"?: string } & Record<string,unknown>>; "jump_list"?: Array<{ "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,unknown>>; "card_action"?: { "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,unknown>; "card_image"?: { "url": string; "aspect_ratio"?: number } & Record<string,unknown>; "image_text_area"?: { "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,unknown>; "vertical_content_list"?: Array<{ "title"?: string; "desc"?: string } & Record<string,unknown>>; "card_type": "text_notice" | "news_notice" | "button_interaction" | "vote_interaction" | "multiple_interaction"; "task_id"?: string; "action_menu"?: { "desc"?: string; "action_list": Array<{ "text": string; "key"?: string; "type"?: 0 | 1; "style"?: 1 | 2 | 3 | 4; "url"?: string } & Record<string,unknown>> } & Record<string,unknown>; "button_selection"?: { "question_key": string; "option_list": Array<{ "id": string; "text": string; "is_checked"?: boolean } & Record<string,unknown>>; "title"?: string; "selected_id"?: string; "mode"?: 0 | 1; "disable"?: boolean } & Record<string,unknown>; "button_list"?: Array<{ "text": string; "key"?: string; "type"?: 0 | 1; "style"?: 1 | 2 | 3 | 4; "url"?: string } & Record<string,unknown>>; "checkbox"?: { "question_key": string; "option_list": Array<{ "id": string; "text": string; "is_checked"?: boolean } & Record<string,unknown>>; "title"?: string; "selected_id"?: string; "mode"?: 0 | 1; "disable"?: boolean } & Record<string,unknown>; "select_list"?: Array<{ "question_key": string; "option_list": Array<{ "id": string; "text": string; "is_checked"?: boolean } & Record<string,unknown>>; "title"?: string; "selected_id"?: string; "mode"?: 0 | 1; "disable"?: boolean } & Record<string,unknown>>; "submit_button"?: { "text": string; "key"?: string; "type"?: 0 | 1; "style"?: 1 | 2 | 3 | 4; "url"?: string } & Record<string,unknown>; "replace_text"?: string; "feedback"?: { "id"?: string } & Record<string,unknown> } & Record<string,unknown>; "to_ai_assistant"?: Record<string,JSONValue> }, "msgtype", "markdown" | "template_card">
+export type AiBotResponseParams = MessageVariants<{
+/** 最短 1 个字符。 */
+"response_code": string;
+/** 消息类型。 */
+"msgtype": "markdown" | "template_card"; "markdown"?: { "content": string; "feedback"?: { "id"?: string } & Record<string,JSONValue> } & Record<string,JSONValue>; "template_card"?: { "source"?: { "icon_url"?: string; "desc"?: string; "desc_color"?: 0 | 1 | 2 | 3 } & Record<string,JSONValue>; "main_title"?: { "title"?: string; "desc"?: string } & Record<string,JSONValue>; "emphasis_content"?: { "title"?: string; "desc"?: string } & Record<string,JSONValue>; "quote_area"?: { "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,JSONValue>; "sub_title_text"?: string; "horizontal_content_list"?: Array<{ "type"?: 0 | 1 | 2 | 3; "keyname": string; "value"?: string; "url"?: string;
+/** 素材 ID。 */
+"media_id"?: string;
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,JSONValue>>; "jump_list"?: Array<{ "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,JSONValue>>; "card_action"?: { "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,JSONValue>; "card_image"?: { "url": string; "aspect_ratio"?: number } & Record<string,JSONValue>; "image_text_area"?: { "type"?: 0 | 1 | 2; "url"?: string; "appid"?: string; "pagepath"?: string; "title"?: string; "desc"?: string; "image_url"?: string; "quote_text"?: string } & Record<string,JSONValue>; "vertical_content_list"?: Array<{ "title"?: string; "desc"?: string } & Record<string,JSONValue>>; "card_type": "text_notice" | "news_notice" | "button_interaction" | "vote_interaction" | "multiple_interaction"; "task_id"?: string; "action_menu"?: { "desc"?: string; "action_list": Array<{ "text": string; "key"?: string; "type"?: 0 | 1; "style"?: 1 | 2 | 3 | 4; "url"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue>; "button_selection"?: { "question_key": string; "option_list": Array<{ "id": string; "text": string; "is_checked"?: boolean } & Record<string,JSONValue>>; "title"?: string; "selected_id"?: string; "mode"?: 0 | 1; "disable"?: boolean } & Record<string,JSONValue>; "button_list"?: Array<{ "text": string; "key"?: string; "type"?: 0 | 1; "style"?: 1 | 2 | 3 | 4; "url"?: string } & Record<string,JSONValue>>; "checkbox"?: { "question_key": string; "option_list": Array<{ "id": string; "text": string; "is_checked"?: boolean } & Record<string,JSONValue>>; "title"?: string; "selected_id"?: string; "mode"?: 0 | 1; "disable"?: boolean } & Record<string,JSONValue>; "select_list"?: Array<{ "question_key": string; "option_list": Array<{ "id": string; "text": string; "is_checked"?: boolean } & Record<string,JSONValue>>; "title"?: string; "selected_id"?: string; "mode"?: 0 | 1; "disable"?: boolean } & Record<string,JSONValue>>; "submit_button"?: { "text": string; "key"?: string; "type"?: 0 | 1; "style"?: 1 | 2 | 3 | 4; "url"?: string } & Record<string,JSONValue>; "replace_text"?: string; "feedback"?: { "id"?: string } & Record<string,JSONValue> } & Record<string,JSONValue>; "to_ai_assistant"?: Record<string,JSONValue> }, "msgtype", "markdown" | "template_card">
+/** 使用响应码主动回复机器人消息的返回值。 */
 export type AiBotResponseResponse = StatusResponse & {  }
 /** 修改群聊同步开关 */
 export type AiBotSetCompatSyncParams = { "stop_compat_from_channel": boolean }
+/** 修改群聊同步开关的返回值。 */
 export type AiBotSetCompatSyncResponse = StatusResponse & {  }
 /** 编辑帖子/评论 */
-export type AiBotTopicEditParams = { "topic_id": string; "post_id": string; "reply_id"?: string; "content": string; "inline_file_list"?: Array<{ "placeholder"?: string; "media_id"?: string } & Record<string,unknown>>; "inline_mention_list"?: Array<{ "placeholder"?: string; "member"?: { "type"?: number; "userid"?: string; "aibotid"?: string } & Record<string,unknown> } & Record<string,unknown>>; "image_list"?: Array<{ "media_id"?: string } & Record<string,unknown>> }
+export type AiBotTopicEditParams = { "topic_id": string; "post_id": string; "reply_id"?: string; "content": string; "inline_file_list"?: Array<{ "placeholder"?: string;
+/** 素材 ID。 */
+"media_id"?: string } & Record<string,JSONValue>>; "inline_mention_list"?: Array<{ "placeholder"?: string; "member"?: { "type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "aibotid"?: string } & Record<string,JSONValue> } & Record<string,JSONValue>>; "image_list"?: Array<{
+/** 素材 ID。 */
+"media_id"?: string } & Record<string,JSONValue>> }
+/** 编辑帖子/评论的返回值。 */
 export type AiBotTopicEditResponse = StatusResponse & {  }
 /** 获取聊天记录内容 */
 export type AiBotTopicGetChatRecordParams = { "chat_record_id": string; "topic_id": string; "post_id": string }
-export type AiBotTopicGetChatRecordResponse = StatusResponse & { "status"?: number | null; "msgtype"?: string | null; "merged_msg"?: Record<string,JSONValue> | null }
+/** 获取聊天记录内容的返回值。 */
+export type AiBotTopicGetChatRecordResponse = StatusResponse & { "status"?: number | null;
+/** 消息类型。 */
+"msgtype"?: string | null; "merged_msg"?: { "msg_item"?: Array<{ "from"?: { "type"?: number; "id"?: string } & Record<string,unknown>; "send_time"?: number;
+/** 消息类型。 */
+"msgtype"?: string; "text"?: { "content"?: string } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 获取指定的帖子列表和内容 */
-export type AiBotTopicGetPostListParams = { "topic_id": string; "post_id_list"?: Array<string>; "begin_time"?: number; "cursor"?: string; "end_time"?: number; "limit"?: number; "sort_type"?: number; "type"?: number }
-export type AiBotTopicGetPostListResponse = StatusResponse & { "post_list"?: JSONValue; "has_more"?: boolean | null; "next_cursor"?: string | null }
+export type AiBotTopicGetPostListParams = { "topic_id": string; "post_id_list"?: Array<string>; "begin_time"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string; "end_time"?: number;
+/** 每页条数。最大值 50。 */
+"limit"?: number; "sort_type"?: number; "type"?: number }
+/** 获取指定的帖子列表和内容的返回值。 */
+export type AiBotTopicGetPostListResponse = StatusResponse & { "post_list"?: Array<{ "post_id"?: string; "creator_info"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string; "type"?: number; "aibotid"?: string; "botid"?: string } & Record<string,unknown>; "creator"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string; "type"?: number; "aibotid"?: string; "botid"?: string } & Record<string,unknown>; "create_time"?: number; "is_recalled"?: boolean; "is_modified"?: boolean; "modify_time"?: number; "content"?: string; "inline_file_list"?: Array<{ "placeholder"?: string; "file_name"?: string; "download_url"?: string; "cookie_name"?: string; "cookie_value"?: string } & Record<string,unknown>>; "inline_mention_list"?: Array<{ "placeholder"?: string; "member"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string; "type"?: number; "aibotid"?: string; "botid"?: string } & Record<string,unknown> } & Record<string,unknown>>; "image_list"?: Array<{ "download_url"?: string; "cookie_name"?: string; "cookie_value"?: string } & Record<string,unknown>>; "emoji_list"?: Array<{ "emoji_type"?: number; "user_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "type"?: number; "aibotid"?: string; "botid"?: string } & Record<string,unknown>> } & Record<string,unknown>>; "inline_chat_record_list"?: Array<{ "placeholder"?: string; "chat_record_id"?: string } & Record<string,unknown>> } & Record<string,unknown>> | null; "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 获取指定的评论列表和内容 */
-export type AiBotTopicGetReplyListParams = { "topic_id": string; "post_id": string; "reply_id_list"?: Array<string>; "begin_time"?: number; "cursor"?: string; "end_time"?: number; "limit"?: number; "sort_type"?: number; "type"?: number }
-export type AiBotTopicGetReplyListResponse = StatusResponse & { "reply_list"?: JSONValue; "has_more"?: boolean | null; "next_cursor"?: string | null }
+export type AiBotTopicGetReplyListParams = { "topic_id": string; "post_id": string; "reply_id_list"?: Array<string>; "begin_time"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string; "end_time"?: number;
+/** 每页条数。最大值 50。 */
+"limit"?: number; "sort_type"?: number; "type"?: number }
+/** 获取指定的评论列表和内容的返回值。 */
+export type AiBotTopicGetReplyListResponse = StatusResponse & { "reply_list"?: Array<{ "reply_id"?: string; "parent_reply_id"?: string; "creator_info"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string; "type"?: number; "aibotid"?: string; "botid"?: string } & Record<string,unknown>; "creator"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string; "type"?: number; "aibotid"?: string; "botid"?: string } & Record<string,unknown>; "create_time"?: number; "is_recalled"?: boolean; "is_modified"?: boolean; "modify_time"?: number; "content"?: string; "inline_file_list"?: Array<{ "placeholder"?: string; "file_name"?: string; "download_url"?: string; "cookie_name"?: string; "cookie_value"?: string } & Record<string,unknown>>; "inline_mention_list"?: Array<{ "placeholder"?: string; "member"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string; "type"?: number; "aibotid"?: string; "botid"?: string } & Record<string,unknown> } & Record<string,unknown>>; "image_list"?: Array<{ "download_url"?: string; "cookie_name"?: string; "cookie_value"?: string } & Record<string,unknown>>; "emoji_list"?: Array<{ "emoji_type"?: number; "user_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "type"?: number; "aibotid"?: string; "botid"?: string } & Record<string,unknown>> } & Record<string,unknown>> } & Record<string,unknown>> | null; "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 获取搜索结果详情 */
-export type AiBotTopicGetSearchResultParams = { "jobid": string; "topic_id": string; "cursor"?: string; "limit"?: number }
-export type AiBotTopicGetSearchResultResponse = StatusResponse & { "result_list"?: Array<Record<string,JSONValue>> | null; "has_more"?: boolean | null; "next_cursor"?: string | null }
+export type AiBotTopicGetSearchResultParams = { "jobid": string; "topic_id": string;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取搜索结果详情的返回值。 */
+export type AiBotTopicGetSearchResultResponse = StatusResponse & { "result_list"?: Array<{ "post_id"?: string; "brief_content"?: string; "reply_list"?: Array<{ "reply_id"?: string; "brief_content"?: string } & Record<string,unknown>> } & Record<string,unknown>> | null; "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 获取频道列表 */
-export type AiBotTopicGetTopicListParams = { "type"?: 0 | 1; "topic_id_list"?: Array<string>; "member_list"?: Array<{ "type"?: number; "userid"?: string; "aibotid"?: string } & Record<string,unknown>>; "cursor"?: string; "limit"?: number }
-export type AiBotTopicGetTopicListResponse = StatusResponse & { "topic_list"?: JSONValue; "has_more"?: boolean | null; "next_cursor"?: string | null }
+export type AiBotTopicGetTopicListParams = { "type"?: 0 | 1; "topic_id_list"?: Array<string>; "member_list"?: Array<{ "type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "aibotid"?: string } & Record<string,JSONValue>>;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取频道列表的返回值。 */
+export type AiBotTopicGetTopicListResponse = StatusResponse & { "topic_list"?: Array<{ "topic_id"?: string; "topic_name"?: string; "topic_desc"?: string; "permission"?: number; "public_range"?: { "range_type"?: number; "department_list"?: Array<number>; "userid_list"?: Array<string> } & Record<string,unknown>; "creator"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string; "type"?: number; "aibotid"?: string; "botid"?: string } & Record<string,unknown>; "create_time"?: number } & Record<string,unknown>> | null; "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 获取频道成员列表 */
-export type AiBotTopicGetTopicMemberListParams = { "topic_id": string; "cursor"?: string; "limit"?: number }
-export type AiBotTopicGetTopicMemberListResponse = StatusResponse & { "member_list"?: JSONValue; "has_more"?: boolean | null; "next_cursor"?: string | null }
+export type AiBotTopicGetTopicMemberListParams = { "topic_id": string;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取频道成员列表的返回值。 */
+export type AiBotTopicGetTopicMemberListResponse = StatusResponse & { "member_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "type"?: number; "aibotid"?: string; "botid"?: string } & Record<string,unknown>> | null; "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 贴表情/取消贴表情 */
 export type AiBotTopicPostEmojiParams = { "topic_id": string; "post_id": string; "reply_id"?: string; "emoji_type": number; "action": 0 | 1 }
+/** 贴表情/取消贴表情的返回值。 */
 export type AiBotTopicPostEmojiResponse = StatusResponse & {  }
 /** 撤回帖子/评论 */
 export type AiBotTopicRecallParams = { "topic_id": string; "post_id": string; "reply_id"?: string }
+/** 撤回帖子/评论的返回值。 */
 export type AiBotTopicRecallResponse = StatusResponse & {  }
 /** 搜索频道列表。permission 为 1 时不能指定 public_range。 */
-export type AiBotTopicSearchParams = { "keyword_list": Array<string>; "topic_id_list"?: Array<string>; "topic_keyword_list"?: Array<string>; "creator_list"?: Array<{ "type"?: number; "userid"?: string; "aibotid"?: string } & Record<string,unknown>>; "member_list"?: Array<{ "type"?: number; "userid"?: string; "aibotid"?: string } & Record<string,unknown>>; "begin_time"?: number; "end_time"?: number; "permission"?: 0 | 1; "public_range"?: Record<string,JSONValue>; "cursor"?: string; "limit"?: number }
-export type AiBotTopicSearchResponse = StatusResponse & { "jobid"?: string | null; "topic_list"?: Array<Record<string,JSONValue>> | null; "has_more"?: boolean | null; "next_cursor"?: string | null }
+export type AiBotTopicSearchParams = { "keyword_list": Array<string>; "topic_id_list"?: Array<string>; "topic_keyword_list"?: Array<string>; "creator_list"?: Array<{ "type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "aibotid"?: string } & Record<string,JSONValue>>; "member_list"?: Array<{ "type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "aibotid"?: string } & Record<string,JSONValue>>; "begin_time"?: number; "end_time"?: number; "permission"?: 0 | 1; "public_range"?: Record<string,JSONValue>;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number } & ({ permission?:0 } | { permission:1; public_range?:never })
+/** 搜索频道列表的返回值。 */
+export type AiBotTopicSearchResponse = StatusResponse & { "jobid"?: string | null; "topic_list"?: Array<{ "topic_id"?: string } & Record<string,unknown>> | null; "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 发送帖子 */
-export type AiBotTopicSendPostParams = { "topic_id": string; "content": string; "inline_file_list"?: Array<{ "placeholder"?: string; "media_id"?: string } & Record<string,unknown>>; "inline_mention_list"?: Array<{ "placeholder"?: string; "member"?: { "type"?: number; "userid"?: string; "aibotid"?: string } & Record<string,unknown> } & Record<string,unknown>>; "image_list"?: Array<{ "media_id"?: string } & Record<string,unknown>>; "feedback"?: { "id"?: string } & Record<string,unknown> }
+export type AiBotTopicSendPostParams = { "topic_id": string; "content": string; "inline_file_list"?: Array<{ "placeholder"?: string;
+/** 素材 ID。 */
+"media_id"?: string } & Record<string,JSONValue>>; "inline_mention_list"?: Array<{ "placeholder"?: string; "member"?: { "type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "aibotid"?: string } & Record<string,JSONValue> } & Record<string,JSONValue>>; "image_list"?: Array<{
+/** 素材 ID。 */
+"media_id"?: string } & Record<string,JSONValue>>; "feedback"?: { "id"?: string } & Record<string,JSONValue> }
+/** 发送帖子的返回值。 */
 export type AiBotTopicSendPostResponse = StatusResponse & { "post_id"?: string | null }
 /** 发送评论 */
-export type AiBotTopicSendReplyParams = { "topic_id": string; "post_id": string; "parent_reply_id"?: string; "content": string; "inline_file_list"?: Array<{ "placeholder"?: string; "media_id"?: string } & Record<string,unknown>>; "inline_mention_list"?: Array<{ "placeholder"?: string; "member"?: { "type"?: number; "userid"?: string; "aibotid"?: string } & Record<string,unknown> } & Record<string,unknown>>; "image_list"?: Array<{ "media_id"?: string } & Record<string,unknown>>; "feedback"?: { "id"?: string } & Record<string,unknown> }
+export type AiBotTopicSendReplyParams = { "topic_id": string; "post_id": string; "parent_reply_id"?: string; "content": string; "inline_file_list"?: Array<{ "placeholder"?: string;
+/** 素材 ID。 */
+"media_id"?: string } & Record<string,JSONValue>>; "inline_mention_list"?: Array<{ "placeholder"?: string; "member"?: { "type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "aibotid"?: string } & Record<string,JSONValue> } & Record<string,JSONValue>>; "image_list"?: Array<{
+/** 素材 ID。 */
+"media_id"?: string } & Record<string,JSONValue>>; "feedback"?: { "id"?: string } & Record<string,JSONValue> }
+/** 发送评论的返回值。 */
 export type AiBotTopicSendReplyResponse = StatusResponse & { "reply_id"?: string | null }
 /** 上传分片 */
 export type AiBotUploadMediaChunkParams = { "upload_id": string; "chunk_index": number; "base64_data": string }
+/** 上传分片的返回值。 */
 export type AiBotUploadMediaChunkResponse = StatusResponse & {  }
 /** 完成上传 */
 export type AiBotUploadMediaFinishParams = { "upload_id": string }
-export type AiBotUploadMediaFinishResponse = StatusResponse & { "type"?: string | null; "media_id"?: string | null; "created_at"?: number | null }
+/** 完成上传的返回值。 */
+export type AiBotUploadMediaFinishResponse = StatusResponse & { "type"?: string | null;
+/** 素材 ID。 */
+"media_id"?: string | null; "created_at"?: number | null }
 /** 上传初始化 */
 export type AiBotUploadMediaInitParams = { "type": "file" | "image" | "voice" | "video"; "filename": string; "total_size": number; "total_chunks": number; "md5"?: string }
+/** 上传初始化的返回值。 */
 export type AiBotUploadMediaInitResponse = StatusResponse & { "upload_id"?: string | null }
 /** external_userid查询pending_id */
 export type CorpGroupBatchExternalUserIdToPendingIdParams = { "chat_id"?: string; "external_userid": Array<string> }
-export type CorpGroupBatchExternalUserIdToPendingIdResponse = StatusResponse & { "result"?: JSONValue }
+/** external_userid查询pending_id的返回值。 */
+export type CorpGroupBatchExternalUserIdToPendingIdResponse = StatusResponse & { "result"?: Array<{ "external_userid"?: string; "pending_id"?: string } & Record<string,unknown>> | null }
 /** 获取企业上下游通讯录下的企业信息 */
 export type CorpGroupCorpGetChainCorpInfoParams = { "chain_id": string; "corpid"?: string; "pending_corpid"?: string }
-export type CorpGroupCorpGetChainCorpInfoResponse = StatusResponse & { "corp_name"?: JSONValue; "qualification_status"?: JSONValue; "custom_id"?: JSONValue; "groupid"?: JSONValue; "is_joined"?: JSONValue }
+/** 获取企业上下游通讯录下的企业信息的返回值。 */
+export type CorpGroupCorpGetChainCorpInfoResponse = StatusResponse & { "corp_name"?: string | null; "qualification_status"?: number | null; "custom_id"?: string | null; "groupid"?: number | string | null; "is_joined"?: boolean | null }
 /** 获取企业上下游通讯录分组下的企业详情列表 */
-export type CorpGroupCorpGetChainCorpInfoListParams = { "chain_id": string; "groupid"?: number; "need_pending"?: boolean; "cursor"?: string; "limit"?: number }
-export type CorpGroupCorpGetChainCorpInfoListResponse = StatusResponse & { "has_more"?: JSONValue; "next_cursor"?: JSONValue; "group_corps"?: JSONValue }
+export type CorpGroupCorpGetChainCorpInfoListParams = { "chain_id": string; "groupid"?: number; "need_pending"?: boolean;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取企业上下游通讯录分组下的企业详情列表的返回值。 */
+export type CorpGroupCorpGetChainCorpInfoListResponse = StatusResponse & { "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "group_corps"?: Array<{ "groupid"?: number | string; "corpid"?: string; "corp_name"?: string; "custom_id"?: string; "invite_userid"?: string; "pending_corpid"?: string; "is_joined"?: number } & Record<string,unknown>> | null }
 /** 获取上下游通讯录分组 */
 export type CorpGroupCorpGetChainGroupParams = { "chain_id": string; "groupid"?: number }
-export type CorpGroupCorpGetChainGroupResponse = StatusResponse & { "groups"?: JSONValue }
-export type CorpGroupCorpGetChainListResponse = StatusResponse & { "chains"?: JSONValue }
+/** 获取上下游通讯录分组的返回值。 */
+export type CorpGroupCorpGetChainGroupResponse = StatusResponse & { "groups"?: Array<{ "groupid"?: number | string; "group_name"?: string; "parentid"?: number | string; "order"?: number } & Record<string,unknown>> | null }
+/** 获取上下游列表的返回值。 */
+export type CorpGroupCorpGetChainListResponse = StatusResponse & { "chains"?: Array<{ "chain_id"?: string; "chain_name"?: string } & Record<string,unknown>> | null }
 /** 查询成员自定义id */
-export type CorpGroupCorpGetChainUserCustomIdParams = { "chain_id": string; "corpid": string; "userid": string }
-export type CorpGroupCorpGetChainUserCustomIdResponse = StatusResponse & { "user_custom_id"?: JSONValue }
+export type CorpGroupCorpGetChainUserCustomIdParams = { "chain_id": string; "corpid": string;
+/** 成员账号（UserID）。 */
+"userid": string }
+/** 查询成员自定义id的返回值。 */
+export type CorpGroupCorpGetChainUserCustomIdResponse = StatusResponse & { "user_custom_id"?: string | null }
 /** 获取下级/下游企业的access_token */
-export type CorpGroupCorpGetTokenParams = { "corpid": string; "agentid": number; "business_type"?: 0 | 1 }
+export type CorpGroupCorpGetTokenParams = {
+/** 最短 1 个字符。 */
+"corpid": string;
+/** 应用 ID（AgentId）。 */
+"agentid": number; "business_type"?: 0 | 1 }
+/** 获取下级/下游企业的access_token的返回值。 */
 export type CorpGroupCorpGetTokenResponse = string
 /** 获取应用共享信息 */
-export type CorpGroupCorpListAppShareInfoParams = { "agentid": number; "business_type"?: 0 | 1; "corpid"?: string; "limit"?: number; "cursor"?: string }
-export type CorpGroupCorpListAppShareInfoResponse = StatusResponse & { "ending"?: JSONValue; "corp_list"?: JSONValue; "next_cursor"?: JSONValue }
+export type CorpGroupCorpListAppShareInfoParams = {
+/** 应用 ID（AgentId）。 */
+"agentid": number; "business_type"?: 0 | 1; "corpid"?: string;
+/** 每页条数。 */
+"limit"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string }
+/** 获取应用共享信息的返回值。 */
+export type CorpGroupCorpListAppShareInfoResponse = StatusResponse & { "ending"?: number | null; "corp_list"?: Array<{ "corpid"?: string; "corp_name"?: string;
+/** 应用 ID（AgentId）。 */
+"agentid"?: number | string } & Record<string,unknown>> | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 移除企业 */
 export type CorpGroupCorpRemoveCorpParams = { "chain_id": string; "corpid"?: string; "pending_corpid"?: string }
+/** 移除企业的返回值。 */
 export type CorpGroupCorpRemoveCorpResponse = StatusResponse & {  }
 /** 获取下级企业加入的上下游 */
 export type CorpGroupGetCorpSharedChainListParams = { "corpid"?: string }
-export type CorpGroupGetCorpSharedChainListResponse = StatusResponse & { "chains"?: JSONValue }
+/** 获取下级企业加入的上下游的返回值。 */
+export type CorpGroupGetCorpSharedChainListResponse = StatusResponse & { "chains"?: Array<{ "chain_id"?: string; "chain_name"?: string } & Record<string,unknown>> | null }
 /** 获取异步任务结果 */
-export type CorpGroupGetResultParams = { "jobid": string }
-export type CorpGroupGetResultResponse = StatusResponse & { "status"?: JSONValue; "result"?: JSONValue }
+export type CorpGroupGetResultParams = {
+/** 最短 1 个字符。 */
+"jobid": string }
+/** 获取异步任务结果的返回值。 */
+export type CorpGroupGetResultResponse = StatusResponse & { "status"?: number | null; "result"?: { "chain_id"?: string; "import_status"?: number; "fail_list"?: Array<{ "corp_name"?: string; "custom_id"?: string; "errcode"?: number; "errmsg"?: string; "contact_info_list"?: Array<{ "errcode"?: number; "errmsg"?: string; "mobile"?: string } & Record<string,unknown>> } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 批量导入上下游联系人 */
-export type CorpGroupImportChainContactParams = { "chain_id": string; "contact_list": Array<{ "corp_name"?: string; "group_path"?: string; "custom_id"?: string; "contact_info_list"?: Array<{ "name"?: string; "identity_type"?: number; "mobile"?: string; "user_custom_id"?: string } & Record<string,unknown>> } & Record<string,unknown>> }
-export type CorpGroupImportChainContactResponse = StatusResponse & { "jobid"?: JSONValue }
+export type CorpGroupImportChainContactParams = { "chain_id": string; "contact_list": Array<{ "corp_name"?: string; "group_path"?: string; "custom_id"?: string; "contact_info_list"?: Array<{ "name"?: string; "identity_type"?: number; "mobile"?: string; "user_custom_id"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue>> }
+/** 批量导入上下游联系人的返回值。 */
+export type CorpGroupImportChainContactResponse = StatusResponse & { "jobid"?: string | null }
 /** 新增对接规则 */
-export type CorpGroupRuleAddRuleParams = { "chain_id": string; "rule_info": { "owner_corp_range"?: { "departmentids"?: Array<string>; "userids"?: Array<string> } & Record<string,unknown>; "member_corp_range"?: { "groupids"?: Array<string>; "corpids"?: Array<string> } & Record<string,unknown> } & Record<string,unknown> }
-export type CorpGroupRuleAddRuleResponse = StatusResponse & { "rule_id"?: JSONValue }
+export type CorpGroupRuleAddRuleParams = { "chain_id": string; "rule_info": { "owner_corp_range"?: { "departmentids"?: Array<string>; "userids"?: Array<string> } & Record<string,JSONValue>; "member_corp_range"?: { "groupids"?: Array<string>; "corpids"?: Array<string> } & Record<string,JSONValue> } & Record<string,JSONValue> }
+/** 新增对接规则的返回值。 */
+export type CorpGroupRuleAddRuleResponse = StatusResponse & { "rule_id"?: number | string | null }
 /** 删除对接规则 */
 export type CorpGroupRuleDeleteRuleParams = { "chain_id": string; "rule_id": number }
+/** 删除对接规则的返回值。 */
 export type CorpGroupRuleDeleteRuleResponse = StatusResponse & {  }
 /** 获取对接规则详情 */
 export type CorpGroupRuleGetRuleInfoParams = { "chain_id": string; "rule_id": number }
-export type CorpGroupRuleGetRuleInfoResponse = StatusResponse & { "rule_info"?: JSONValue }
+/** 获取对接规则详情的返回值。 */
+export type CorpGroupRuleGetRuleInfoResponse = StatusResponse & { "rule_info"?: { "owner_corp_range"?: { "departmentids"?: Array<string>; "userids"?: Array<string> } & Record<string,unknown>; "member_corp_range"?: { "groupids"?: Array<string>; "corpids"?: Array<string> } & Record<string,unknown> } & Record<string,unknown> | null }
 /** 获取对接规则id列表 */
 export type CorpGroupRuleListIdsParams = { "chain_id": string }
-export type CorpGroupRuleListIdsResponse = StatusResponse & { "rule_ids"?: JSONValue }
+/** 获取对接规则id列表的返回值。 */
+export type CorpGroupRuleListIdsResponse = StatusResponse & { "rule_ids"?: Array<number> | null }
 /** 更新对接规则 */
-export type CorpGroupRuleModifyRuleParams = { "chain_id": string; "rule_id": number; "rule_info": { "owner_corp_range"?: { "departmentids"?: Array<string>; "userids"?: Array<string> } & Record<string,unknown>; "member_corp_range"?: { "groupids"?: Array<string>; "corpids"?: Array<string> } & Record<string,unknown> } & Record<string,unknown> }
+export type CorpGroupRuleModifyRuleParams = { "chain_id": string; "rule_id": number; "rule_info": { "owner_corp_range"?: { "departmentids"?: Array<string>; "userids"?: Array<string> } & Record<string,JSONValue>; "member_corp_range"?: { "groupids"?: Array<string>; "corpids"?: Array<string> } & Record<string,JSONValue> } & Record<string,JSONValue> }
+/** 更新对接规则的返回值。 */
 export type CorpGroupRuleModifyRuleResponse = StatusResponse & {  }
 /** 将 unionid 转换为上下游已添加客户的 external_userid */
 export type CorpGroupUnionIdToExternalUserIdParams = { "unionid": string; "openid": string; "corpid"?: string; "mass_call_ticket"?: string }
-export type CorpGroupUnionIdToExternalUserIdResponse = StatusResponse & { "corpid"?: JSONValue; "external_userid"?: JSONValue }
+/** 将 unionid 转换为上下游已添加客户的 external_userid的返回值。 */
+export type CorpGroupUnionIdToExternalUserIdResponse = StatusResponse & { "external_userid_info"?: Array<{ "corpid"?: string; "external_userid"?: string } & Record<string,unknown>> }
 /** unionid查询pending_id */
 export type CorpGroupUnionIdToPendingIdParams = { "unionid": string; "openid": string }
-export type CorpGroupUnionIdToPendingIdResponse = StatusResponse & { "pending_id"?: JSONValue }
-/** 用小程序临时登录码换取用户身份和会话密钥 */
-export type MiniProgramJsCodeToSessionParams = { "js_code": string; "grant_type"?: "authorization_code" }
-export type MiniProgramJsCodeToSessionResponse = StatusResponse & { "corpid"?: JSONValue; "userid"?: JSONValue; "session_key"?: JSONValue }
+/** unionid查询pending_id的返回值。 */
+export type CorpGroupUnionIdToPendingIdResponse = StatusResponse & { "pending_id"?: string | null }
+/** 用小程序临时登录码换取用户身份和会话密钥。grant_type 固定为 authorization_code。 */
+export type MiniProgramJsCodeToSessionParams = {
+/** 最短 1 个字符。 */
+"js_code": string; "grant_type": "authorization_code" }
+/** 用小程序临时登录码换取用户身份和会话密钥的返回值。 */
+export type MiniProgramJsCodeToSessionResponse = StatusResponse & { "corpid"?: string | null;
+/** 成员账号（UserID）。 */
+"userid"?: string | null; "session_key"?: string | null }
 /** 获取下级/下游企业小程序session。先绑定目标下游应用，业务参数不能传入 access_token。 */
-export type MiniProgramTransferSessionParams = { "userid": string; "session_key": string }
-export type MiniProgramTransferSessionResponse = StatusResponse & { "userid"?: string | null; "session_key"?: string | null }
+export type MiniProgramTransferSessionParams = {
+/** 成员账号（UserID）。 */
+"userid": string; "session_key": string }
+/** 获取下级/下游企业小程序session的返回值。 */
+export type MiniProgramTransferSessionResponse = StatusResponse & {
+/** 成员账号（UserID）。 */
+"userid"?: string | null; "session_key"?: string | null }
 /** 获取设备身份识别二维码 */
 export type OpenHwDeviceGenIdDynamicQrCodeParams = { "device_sn"?: string; "state"?: string }
+/** 获取设备身份识别二维码的返回值。 */
 export type OpenHwDeviceGenIdDynamicQrCodeResponse = StatusResponse & { "qrcode_content"?: string | null; "expires_in"?: number | null }
 /** 获取设备管理二维码 */
 export type OpenHwDeviceGenLoginQrCodeParams = { "state"?: string; "type"?: 0 | 1 }
+/** 获取设备管理二维码的返回值。 */
 export type OpenHwDeviceGenLoginQrCodeResponse = StatusResponse & { "qrcode_content"?: string | null; "expires_in"?: number | null }
 /** 获取设备详情 */
 export type OpenHwDeviceGetDeviceDetailParams = { "device_sn": string }
-export type OpenHwDeviceGetDeviceDetailResponse = StatusResponse & { "device_detail"?: JSONValue }
+/** 获取设备详情的返回值。 */
+export type OpenHwDeviceGetDeviceDetailResponse = StatusResponse & { "device_detail"?: { "model_name"?: string; "default_name"?: string; "qr_code"?: string; "bind_status"?: number; "auth_corp_info"?: { "open_corpid"?: string; "corp_name"?: string } & Record<string,unknown>; "remark_name"?: string } & Record<string,unknown> | null }
 /** 获取打印文件 */
 export type OpenHwDeviceGetPrinterJobDownloadUrlParams = { "jobid": string }
-export type OpenHwDeviceGetPrinterJobDownloadUrlResponse = StatusResponse & { "download_url"?: JSONValue; "encoding_aeskey"?: JSONValue }
+/** 获取打印文件的返回值。 */
+export type OpenHwDeviceGetPrinterJobDownloadUrlResponse = StatusResponse & { "download_url"?: string | null; "encoding_aeskey"?: string | null }
 /** 获取打印任务列表 */
-export type OpenHwDeviceGetPrinterJobListParams = { "open_userid": string; "status"?: 0 | 1 | 2; "cursor"?: string; "limit"?: number; "begin_time"?: number; "end_time"?: number; "jobid_list"?: Array<string> }
-export type OpenHwDeviceGetPrinterJobListResponse = StatusResponse & { "printer_job_list"?: JSONValue; "next_cursor"?: JSONValue }
+export type OpenHwDeviceGetPrinterJobListParams = {
+/** 第三方应用可见的成员标识。 */
+"open_userid": string; "status"?: 0 | 1 | 2;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number; "begin_time"?: number; "end_time"?: number; "jobid_list"?: Array<string> }
+/** 获取打印任务列表的返回值。 */
+export type OpenHwDeviceGetPrinterJobListResponse = StatusResponse & { "printer_job_list"?: Array<{
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string; "createtime"?: number; "submitted"?: number; "status"?: number; "errcode"?: number; "errmsg"?: string; "doc_name"?: string; "doc_size"?: number; "jobid"?: string; "setting_list"?: Array<{ "key"?: string; "value"?: Array<string> } & Record<string,unknown>>; "state"?: string } & Record<string,unknown>> | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 获取设备中指定成员的信息 */
-export type OpenHwDeviceGetUserInfoByIdsParams = { "user_item": Array<{ "open_userid": string; "user_type": 0 | 2 } & Record<string,unknown>> }
-export type OpenHwDeviceGetUserInfoByIdsResponse = StatusResponse & { "userinfo"?: JSONValue }
+export type OpenHwDeviceGetUserInfoByIdsParams = { "user_item": Array<{
+/** 第三方应用可见的成员标识。 */
+"open_userid": string; "user_type": 0 | 2 } & Record<string,JSONValue>> }
+/** 获取设备中指定成员的信息的返回值。 */
+export type OpenHwDeviceGetUserInfoByIdsResponse = StatusResponse & { "userinfo"?: { "useritems"?: Array<{
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string; "user_name"?: string; "user_type"?: number; "pass_rule"?: { "rule_list"?: Array<{ "id"?: number | string; "rule"?: string; "effect_time"?: number | string } & Record<string,unknown>> } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 全量获取设备成员列表 */
-export type OpenHwDeviceGetUserInfoByPageParams = { "cursor"?: string; "limit"?: number; "only_perm_version"?: boolean }
-export type OpenHwDeviceGetUserInfoByPageResponse = StatusResponse & { "next_cursor"?: JSONValue; "perm_version"?: JSONValue; "userinfo"?: JSONValue }
+export type OpenHwDeviceGetUserInfoByPageParams = {
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number; "only_perm_version"?: boolean }
+/** 全量获取设备成员列表的返回值。 */
+export type OpenHwDeviceGetUserInfoByPageResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "perm_version"?: number | null; "userinfo"?: { "useritems"?: Array<{
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string; "user_name"?: string; "user_type"?: number; "pass_rule"?: { "rule_list"?: Array<{ "id"?: number | string; "rule"?: string; "effect_time"?: number | string } & Record<string,unknown>> } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 上传扫描文件 */
-export type OpenHwDevicePushScanFileParams = { "open_userid": string; "filename": string; "media_id"?: string; "download_url"?: string; "auth_code": string }
+export type OpenHwDevicePushScanFileParams = {
+/** 第三方应用可见的成员标识。 */
+"open_userid": string; "filename": string;
+/** 素材 ID。 */
+"media_id"?: string; "download_url"?: string; "auth_code": string }
+/** 上传扫描文件的返回值。 */
 export type OpenHwDevicePushScanFileResponse = StatusResponse & {  }
 /** 上报门禁通行记录 */
-export type OpenHwDeviceReportAccessDataParams = { "access_data": Array<{ "open_userid": string; "user_type": 0 | 2; "timestamp": number; "pass_type"?: number; "pass_method"?: number } & Record<string,unknown>> }
-export type OpenHwDeviceReportAccessDataResponse = StatusResponse & { "fail_list"?: JSONValue }
+export type OpenHwDeviceReportAccessDataParams = { "access_data": Array<{
+/** 第三方应用可见的成员标识。 */
+"open_userid": string; "user_type": 0 | 2; "timestamp": number; "pass_type"?: number; "pass_method"?: number } & Record<string,JSONValue>> }
+/** 上报门禁通行记录的返回值。 */
+export type OpenHwDeviceReportAccessDataResponse = StatusResponse & { "fail_list"?: Array<{
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string; "user_type"?: number; "timestamp"?: number } & Record<string,unknown>> | null }
 /** 上报成员识别信息变化结果 */
-export type OpenHwDeviceReportBioInfoResultParams = { "oper_id"?: string; "open_userid"?: string; "user_type"?: 0 | 2; "bio_info_type"?: 1 | 2; "errmsg"?: string; "errcode": number }
+export type OpenHwDeviceReportBioInfoResultParams = { "oper_id"?: string;
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string; "user_type"?: 0 | 2; "bio_info_type"?: 1 | 2; "errmsg"?: string; "errcode": number }
+/** 上报成员识别信息变化结果的返回值。 */
 export type OpenHwDeviceReportBioInfoResultResponse = StatusResponse & {  }
 /** 上报考勤打卡记录 */
-export type OpenHwDeviceReportCheckInDataParams = { "checkin_data": Array<{ "open_userid": string; "user_type": 0 | 2; "timestamp": number } & Record<string,unknown>> }
-export type OpenHwDeviceReportCheckInDataResponse = StatusResponse & { "fail_list"?: JSONValue }
+export type OpenHwDeviceReportCheckInDataParams = { "checkin_data": Array<{
+/** 第三方应用可见的成员标识。 */
+"open_userid": string; "user_type": 0 | 2; "timestamp": number } & Record<string,JSONValue>> }
+/** 上报考勤打卡记录的返回值。 */
+export type OpenHwDeviceReportCheckInDataResponse = StatusResponse & { "fail_list"?: Array<{
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string; "user_type"?: number; "timestamp"?: number } & Record<string,unknown>> | null }
 /** 更新设备状态 */
 export type OpenHwDeviceReportDeviceStatusParams = { "online_status": 1 | 2; "cur_version": string; "upgradable_version"?: string; "upgradable_version_desc"?: string }
+/** 更新设备状态的返回值。 */
 export type OpenHwDeviceReportDeviceStatusResponse = StatusResponse & {  }
 /** 上报设备固件升级结果 */
 export type OpenHwDeviceReportFirmwareUpgradeResultParams = { "oper_id": string; "cur_version": string; "errmsg"?: string; "errcode": number }
+/** 上报设备固件升级结果的返回值。 */
 export type OpenHwDeviceReportFirmwareUpgradeResultResponse = StatusResponse & {  }
-/** 上报打印任务状态。status 为 1 时须提供 err_code 和 err_msg。 */
-export type OpenHwDeviceReportPrinterJobStatusParams = { "jobid": string; "status": 1 | 2; "errcode"?: number; "errmsg"?: string }
-export type OpenHwDeviceReportPrinterJobStatusResponse = StatusResponse & {  }
+/** 上报打印任务状态。status 为 1 时须提供 errcode 和 errmsg。 */
+export type OpenHwDeviceReportPrinterJobStatusParams = { "jobid": string; "status": 1 | 2; "errcode"?: number; "errmsg"?: string } & ({ status:2 } | { status:1; errcode:number; errmsg:string })
+/** 上报打印任务状态的返回值。 */
+export type OpenHwDeviceReportPrinterJobStatusResponse = StatusResponse & { "req_id"?: string }
 /** 上报打印机状态变更 */
 export type OpenHwDeviceReportPrinterStatusParams = { "status": 1 | 2; "exception"?: string }
+/** 上报打印机状态变更的返回值。 */
 export type OpenHwDeviceReportPrinterStatusResponse = StatusResponse & {  }
 /** 上报远程开门结果 */
 export type OpenHwDeviceReportRemoteOpenResultParams = { "oper_id": string; "type": "remote_open_door" | "scan_qrcode_open"; "errmsg"?: string; "errcode": number }
+/** 上报远程开门结果的返回值。 */
 export type OpenHwDeviceReportRemoteOpenResultResponse = StatusResponse & {  }
 /** 上报体温检测记录 */
-export type OpenHwDeviceReportTemperatureDataParams = { "temperature_data": Array<{ "open_userid": string; "user_type": 0 | 2; "temperature": string; "timestamp": number; "status": 0 | 1 | 2 } & Record<string,unknown>> }
-export type OpenHwDeviceReportTemperatureDataResponse = StatusResponse & { "fail_list"?: JSONValue }
+export type OpenHwDeviceReportTemperatureDataParams = { "temperature_data": Array<{
+/** 第三方应用可见的成员标识。 */
+"open_userid": string; "user_type": 0 | 2; "temperature": string; "timestamp": number; "status": 0 | 1 | 2 } & Record<string,JSONValue>> }
+/** 上报体温检测记录的返回值。 */
+export type OpenHwDeviceReportTemperatureDataResponse = StatusResponse & { "fail_list"?: Array<{ "errcode"?: number; "errmsg"?: string;
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string; "user_type"?: number; "timestamp"?: number } & Record<string,unknown>> | null }
 /** 返回转码后的打印文件。type 为 1 时须提供 page。 */
-export type OpenHwDeviceSetPrinterJobTransResultParams = { "jobid": string; "setting_version": number; "type"?: 0 | 1; "page"?: number; "page_size": number; "media_id"?: string; "download_url"?: string; "errcode"?: number; "errmsg"?: string }
+export type OpenHwDeviceSetPrinterJobTransResultParams = { "jobid": string; "setting_version": number; "type"?: 0 | 1; "page"?: number; "page_size": number;
+/** 素材 ID。 */
+"media_id"?: string; "download_url"?: string; "errcode"?: number; "errmsg"?: string } & ({ type?:0 } | { type:1; page:number })
+/** 返回转码后的打印文件的返回值。 */
 export type OpenHwDeviceSetPrinterJobTransResultResponse = StatusResponse & {  }
 /** 获取设备授权密钥 */
 export type OpenHwGetDeviceSecretParams = { "auth_code": string }
-export type OpenHwGetDeviceSecretResponse = StatusResponse & { "device_secret"?: JSONValue; "device_access_token"?: JSONValue; "expires_in"?: JSONValue }
+/** 获取设备授权密钥的返回值。 */
+export type OpenHwGetDeviceSecretResponse = StatusResponse & { "device_secret"?: string | null; "device_access_token"?: string | null; "expires_in"?: number | null }
+/** 获取设备调用凭证的返回值。 */
 export type OpenHwGetDeviceTokenResponse = string
+/** 获取设备型号调用凭证的返回值。 */
 export type OpenHwGetModelTokenResponse = string
 /** 录入设备 */
 export type OpenHwModelRegisterSnParams = { "device_sn": string }
-export type OpenHwModelRegisterSnResponse = StatusResponse & { "qr_code"?: JSONValue }
+/** 录入设备的返回值。 */
+export type OpenHwModelRegisterSnResponse = StatusResponse & { "qr_code"?: string | null }
 /** 删除设备 */
 export type OpenHwModelUnregisterSnParams = { "device_sn": string }
+/** 删除设备的返回值。 */
 export type OpenHwModelUnregisterSnResponse = StatusResponse & {  }
 /** 添加设备实例 */
 export type ServiceAddDeviceParams = { "model_id": string; "device_sn": string }
-export type ServiceAddDeviceResponse = StatusResponse & { "device_info"?: JSONValue }
+/** 添加设备实例的返回值。 */
+export type ServiceAddDeviceResponse = StatusResponse & { "device_info"?: { "model_id"?: string; "device_sn"?: string; "create_time"?: number; "secret_no"?: string; "device_id"?: number | string; "qr_code"?: string } & Record<string,unknown> | null }
 /** 获取访问用户敏感信息 */
 export type ServiceAuthGetUserDetail3rdParams = { "user_ticket": string }
-export type ServiceAuthGetUserDetail3rdResponse = StatusResponse & { "corpid"?: JSONValue; "userid"?: JSONValue; "name"?: JSONValue; "gender"?: JSONValue; "avatar"?: JSONValue; "qr_code"?: JSONValue }
+/** 获取访问用户敏感信息的返回值。 */
+export type ServiceAuthGetUserDetail3rdResponse = StatusResponse & { "corpid"?: string | null;
+/** 成员账号（UserID）。 */
+"userid"?: string | null; "name"?: string | null; "gender"?: string | null; "avatar"?: string | null; "qr_code"?: string | null }
 /** 获取访问用户身份 */
-export type ServiceAuthGetUserInfo3rdParams = { "code": string }
-export type ServiceAuthGetUserInfo3rdResponse = StatusResponse & { "corpid"?: JSONValue; "userid"?: JSONValue; "user_ticket"?: JSONValue; "expires_in"?: JSONValue; "open_userid"?: JSONValue; "user_doc_ticket"?: JSONValue; "openid"?: string | null }
+export type ServiceAuthGetUserInfo3rdParams = {
+/** 最短 1 个字符。 */
+"code": string }
+/** 获取访问用户身份的返回值。 */
+export type ServiceAuthGetUserInfo3rdResponse = StatusResponse & { "corpid"?: string | null;
+/** 成员账号（UserID）。 */
+"userid"?: string | null; "user_ticket"?: string | null; "expires_in"?: number | null;
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string | null; "user_doc_ticket"?: string | null; "openid"?: string | null }
 /** 获取异步任务结果 */
-export type ServiceBatchGetResultParams = { "jobid": string }
-export type ServiceBatchGetResultResponse = StatusResponse & { "status"?: JSONValue; "type"?: JSONValue; "result"?: JSONValue }
+export type ServiceBatchGetResultParams = {
+/** 最短 1 个字符。 */
+"jobid": string }
+/** 获取异步任务结果的返回值。 */
+export type ServiceBatchGetResultResponse = StatusResponse & { "status"?: number | null; "type"?: string | null; "result"?: { "contact_id_translate"?: { "url"?: string } & Record<string,unknown> } & Record<string,unknown> | null }
 /** 批量将成员 userid 转为服务商的 open_userid */
 export type ServiceBatchUserIdToOpenUserIdParams = { "open_userid_list": Array<string>; "source_botid": string }
-export type ServiceBatchUserIdToOpenUserIdResponse = StatusResponse & { "items"?: JSONValue; "open_corpid"?: JSONValue; "invalid_open_userid_list"?: JSONValue }
+/** 批量将成员 userid 转为服务商的 open_userid的返回值。 */
+export type ServiceBatchUserIdToOpenUserIdResponse = StatusResponse & { "items"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string;
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string } & Record<string,unknown>> | null; "open_corpid"?: string | null; "invalid_open_userid_list"?: Array<string> | null }
 /** 安装第三方应用 */
 export type ServiceBatchAuthParams = { "auth_app": Array<Record<string,JSONValue>> }
-export type ServiceBatchAuthResponse = StatusResponse & { "result"?: JSONValue }
+/** 安装第三方应用的返回值。 */
+export type ServiceBatchAuthResponse = StatusResponse & { "result"?: Array<{ "suiteid"?: string; "errcode"?: number; "errmsg"?: string } & Record<string,unknown>> | null }
 /** 通讯录批量搜索 */
-export type ServiceContactBatchSearchParams = { "auth_corpid": string; "agentid"?: number; "query_request_list": Array<{ "query_word"?: string; "query_type"?: number; "query_range"?: number; "limit"?: number; "full_match_field"?: number; "cursor"?: string } & Record<string,unknown>> }
-export type ServiceContactBatchSearchResponse = StatusResponse & { "query_result_list"?: JSONValue }
+export type ServiceContactBatchSearchParams = { "auth_corpid": string;
+/** 应用 ID（AgentId）。 */
+"agentid"?: number; "query_request_list": Array<{ "query_word"?: string; "query_type"?: number; "query_range"?: number;
+/** 每页条数。 */
+"limit"?: number; "full_match_field"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string } & Record<string,JSONValue>> }
+/** 通讯录批量搜索的返回值。 */
+export type ServiceContactBatchSearchResponse = StatusResponse & { "query_result_list"?: Array<{ "query_result"?: { "user"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string>;
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: Array<string> } & Record<string,unknown>; "party"?: { "department_id"?: Array<number | string> } & Record<string,unknown>; "dismiss_user"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string>;
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: Array<string> } & Record<string,unknown> } & Record<string,unknown>; "is_last"?: boolean;
+/** 下一页游标。 */
+"next_cursor"?: string; "errcode"?: number; "errmsg"?: string; "query_request"?: { "query_word"?: string; "query_type"?: number;
+/** 每页条数。 */
+"limit"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string } & Record<string,unknown> } & Record<string,unknown>> | null }
 /** 异步通讯录id转译 */
 export type ServiceContactIdTranslateParams = { "auth_corpid": string; "media_id_list": Array<string>; "output_file_name"?: string; "output_file_format"?: string }
-export type ServiceContactIdTranslateResponse = StatusResponse & { "jobid"?: JSONValue }
+/** 异步通讯录id转译的返回值。 */
+export type ServiceContactIdTranslateResponse = StatusResponse & { "jobid"?: string | null }
 /** 通讯录单个搜索 */
-export type ServiceContactSearchParams = { "auth_corpid": string; "query_word": string; "query_type"?: 0 | 1 | 2; "query_range"?: 0 | 1; "agentid"?: number; "limit"?: number; "full_match_field"?: 1 | 2; "cursor"?: string }
-export type ServiceContactSearchResponse = StatusResponse & { "query_result"?: JSONValue; "is_last"?: JSONValue; "next_cursor"?: JSONValue }
+export type ServiceContactSearchParams = { "auth_corpid": string; "query_word": string; "query_type"?: 0 | 1 | 2; "query_range"?: 0 | 1;
+/** 应用 ID（AgentId）。 */
+"agentid"?: number;
+/** 每页条数。 */
+"limit"?: number; "full_match_field"?: 1 | 2;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string }
+/** 通讯录单个搜索的返回值。 */
+export type ServiceContactSearchResponse = StatusResponse & { "query_result"?: { "user"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string>;
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: Array<string> } & Record<string,unknown>; "party"?: { "department_id"?: Array<number | string> } & Record<string,unknown>; "dismiss_user"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string>;
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: Array<string> } & Record<string,unknown> } & Record<string,unknown> | null; "is_last"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 通讯录userid排序 */
-export type ServiceContactSortParams = { "auth_corpid": string; "useridlist": Array<string>; "sort_options"?: Array<{ "sort_field"?: number; "sort_type"?: number } & Record<string,unknown>> }
-export type ServiceContactSortResponse = StatusResponse & { "useridlist"?: JSONValue }
+export type ServiceContactSortParams = { "auth_corpid": string; "useridlist": Array<string>; "sort_options"?: Array<{ "sort_field"?: number; "sort_type"?: number } & Record<string,JSONValue>> }
+/** 通讯录userid排序的返回值。 */
+export type ServiceContactSortResponse = StatusResponse & { "useridlist"?: Array<string> | null }
 /** corpid转换 */
 export type ServiceCorpIdToOpenCorpIdParams = { "corpid": string }
-export type ServiceCorpIdToOpenCorpIdResponse = StatusResponse & {  }
+/** corpid转换的返回值。 */
+export type ServiceCorpIdToOpenCorpIdResponse = StatusResponse & { "open_corpid"?: string }
 /** 获取代支付流水 */
-export type ServiceCustomerAcquisitionGetBillListParams = { "begin_time": number; "end_time": number; "auth_corpid": string; "cursor"?: string; "limit"?: number }
-export type ServiceCustomerAcquisitionGetBillListResponse = StatusResponse & { "next_cursor"?: JSONValue; "bill_list"?: JSONValue }
+export type ServiceCustomerAcquisitionGetBillListParams = { "begin_time": number; "end_time": number; "auth_corpid": string;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取代支付流水的返回值。 */
+export type ServiceCustomerAcquisitionGetBillListResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "bill_list"?: Array<{ "timestamp"?: number; "link_id"?: string; "state"?: string; "price"?: number } & Record<string,unknown>> | null }
+/** 取消授权通讯录应用的返回值。 */
 export type ServiceDelContactAuthResponse = StatusResponse & {  }
 /** 删除设备实例 */
 export type ServiceDelDeviceParams = { "device_sn": string }
+/** 删除设备实例的返回值。 */
 export type ServiceDelDeviceResponse = StatusResponse & {  }
 /** 设置迁移完成 */
 export type ServiceExternalContactFinishExternalUserIdMigrationParams = { "corpid": string }
+/** 设置迁移完成的返回值。 */
 export type ServiceExternalContactFinishExternalUserIdMigrationResponse = StatusResponse & {  }
 /** 上传设备日志 */
 export type ServiceFetchDeviceLogParams = { "device_sn": string; "hint"?: string }
+/** 上传设备日志的返回值。 */
 export type ServiceFetchDeviceLogResponse = StatusResponse & {  }
 /** 代开发应用设置迁移完成 */
-export type ServiceFinishOpenIdMigrationParams = { "corpid": string; "agentid"?: number; "openid_type": Array<number> }
+export type ServiceFinishOpenIdMigrationParams = { "corpid": string;
+/** 应用 ID（AgentId）。 */
+"agentid"?: number; "openid_type": Array<number> }
+/** 代开发应用设置迁移完成的返回值。 */
 export type ServiceFinishOpenIdMigrationResponse = StatusResponse & {  }
-export type ServiceGetAccountBalanceResponse = StatusResponse & { "balance"?: JSONValue }
+/** 充值账户余额查询的返回值。 */
+export type ServiceGetAccountBalanceResponse = StatusResponse & { "balance"?: number | null }
 /** 获取应用的管理员列表 */
-export type ServiceGetAdminListParams = { "auth_corpid": string; "agentid": number }
-export type ServiceGetAdminListResponse = StatusResponse & { "admin"?: JSONValue }
+export type ServiceGetAdminListParams = { "auth_corpid": string;
+/** 应用 ID（AgentId）。 */
+"agentid": number }
+/** 获取应用的管理员列表的返回值。 */
+export type ServiceGetAdminListResponse = StatusResponse & { "admin"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string;
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string; "auth_type"?: number } & Record<string,unknown>> | null }
 /** 获取应用二维码。调用方须使用第三方客户端，suite_id 由客户端提供。 */
 export type ServiceGetAppQrCodeParams = { "appid"?: number; "state"?: string; "style"?: number; "result_type"?: 1 | 2 }
+/** 获取应用二维码的返回值。 */
 export type ServiceGetAppQrCodeResponse = Buffer | StatusResponse & { "qrcode"?: string }
-export type ServiceGetAuthInfoResponse = StatusResponse & { "dealer_corp_info"?: JSONValue; "auth_corp_info"?: JSONValue; "auth_info"?: JSONValue }
+/** 查询授权企业的应用授权信息的返回值。 */
+export type ServiceGetAuthInfoResponse = StatusResponse & { "dealer_corp_info"?: { "corpid"?: string; "corp_name"?: string } & Record<string,unknown> | null; "auth_corp_info"?: { "corpid"?: string; "corp_name"?: string; "corp_type"?: string; "corp_square_logo_url"?: string; "corp_user_max"?: number; "corp_full_name"?: string; "verified_end_time"?: number; "subject_type"?: number; "corp_wxqrcode"?: string; "corp_scale"?: string; "corp_industry"?: string; "corp_sub_industry"?: string; "corp_ex_name"?: { "name_list"?: string } & Record<string,unknown>; "corp_agent_max"?: number; "location"?: string; "corp_industry_type"?: number } & Record<string,unknown> | null; "auth_info"?: { "agent"?: Array<{
+/** 应用 ID（AgentId）。 */
+"agentid"?: number | string; "name"?: string; "round_logo_url"?: string; "square_logo_url"?: string; "appid"?: number | string; "auth_mode"?: number; "is_customized_app"?: boolean; "privilege"?: { "level"?: number; "allow_party"?: Array<number>; "allow_user"?: Array<string>; "allow_tag"?: Array<number>; "extra_party"?: Array<number>; "extra_user"?: Array<string>; "extra_tag"?: Array<number> } & Record<string,unknown>; "shared_from"?: { "corpid"?: string; "share_type"?: number } & Record<string,unknown>; "auth_from_thirdapp"?: boolean } & Record<string,unknown>> } & Record<string,unknown> | null }
+/** 获取第三方应用在授权企业的调用凭据的返回值。 */
 export type ServiceGetCorpTokenResponse = string
 /** 获取带参授权链接 */
 export type ServiceGetCustomizedAuthUrlParams = { "state": string; "templateid_list": Array<string> }
-export type ServiceGetCustomizedAuthUrlResponse = StatusResponse & { "qrcode_url"?: JSONValue; "expires_in"?: JSONValue }
+/** 获取带参授权链接的返回值。 */
+export type ServiceGetCustomizedAuthUrlResponse = StatusResponse & { "qrcode_url"?: string | null; "expires_in"?: number | null }
 /** 查询设备绑定信息 */
 export type ServiceGetDeviceAuthInfoParams = { "device_sn": string }
-export type ServiceGetDeviceAuthInfoResponse = StatusResponse & { "auth_corp_info"?: JSONValue; "device_info"?: JSONValue }
+/** 查询设备绑定信息的返回值。 */
+export type ServiceGetDeviceAuthInfoResponse = StatusResponse & { "auth_corp_info"?: { "corpid"?: string; "corp_name"?: string } & Record<string,unknown> | null; "device_info"?: { "remark_name"?: string; "model_id"?: string } & Record<string,unknown> | null }
 /** 获取登录服务商网站的用户信息。使用服务商凭据，查询字段为 access_token。 */
 export type ServiceGetLoginInfoParams = { "auth_code": string }
-export type ServiceGetLoginInfoResponse = StatusResponse & { "usertype"?: JSONValue; "user_info"?: JSONValue; "corp_info"?: JSONValue; "agent"?: JSONValue; "auth_info"?: JSONValue }
+/** 获取登录服务商网站的用户信息的返回值。 */
+export type ServiceGetLoginInfoResponse = StatusResponse & { "usertype"?: number | null; "user_info"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string;
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string; "name"?: string; "avatar"?: string } & Record<string,unknown> | null; "corp_info"?: { "corpid"?: string } & Record<string,unknown> | null; "agent"?: Array<{
+/** 应用 ID（AgentId）。 */
+"agentid"?: number | string; "auth_type"?: number } & Record<string,unknown>> | null; "auth_info"?: { "department"?: Array<{ "id"?: number; "writable"?: boolean } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 获取订单详情 */
 export type ServiceGetOrderParams = { "orderid": string }
-export type ServiceGetOrderResponse = StatusResponse & { "orderid"?: JSONValue; "order_status"?: JSONValue; "order_type"?: JSONValue; "paid_corpid"?: JSONValue; "operator_id"?: JSONValue; "suiteid"?: JSONValue; "appid"?: JSONValue; "edition_id"?: JSONValue; "edition_name"?: JSONValue; "price"?: JSONValue; "user_count"?: JSONValue; "order_period"?: JSONValue; "order_time"?: JSONValue; "paid_time"?: JSONValue; "begin_time"?: JSONValue; "end_time"?: JSONValue; "order_from"?: JSONValue; "operator_corpid"?: JSONValue; "service_share_amount"?: JSONValue; "platform_share_amount"?: JSONValue; "dealer_share_amount"?: JSONValue; "dealer_corp_info"?: JSONValue }
+/** 获取订单详情的返回值。 */
+export type ServiceGetOrderResponse = StatusResponse & { "orderid"?: string | null; "order_status"?: number | null; "order_type"?: number | null; "paid_corpid"?: string | null; "operator_id"?: string | null; "suiteid"?: string | null; "appid"?: number | string | null; "edition_id"?: string | null; "edition_name"?: string | null; "price"?: number | null; "user_count"?: number | null; "order_period"?: number | null; "order_time"?: number | null; "paid_time"?: number | null; "begin_time"?: number | null; "end_time"?: number | null; "order_from"?: number | null; "operator_corpid"?: string | null; "service_share_amount"?: number | null; "platform_share_amount"?: number | null; "dealer_share_amount"?: number | null; "dealer_corp_info"?: { "corpid"?: string; "corp_name"?: string } & Record<string,unknown> | null }
 /** 获取订单列表 */
 export type ServiceGetOrderListParams = { "start_time": number; "end_time": number; "test_mode"?: 0 | 1 }
-export type ServiceGetOrderListResponse = StatusResponse & { "order_list"?: JSONValue }
+/** 获取订单列表的返回值。 */
+export type ServiceGetOrderListResponse = StatusResponse & { "order_list"?: Array<{ "orderid"?: string; "order_status"?: number; "order_type"?: number; "paid_corpid"?: string; "operator_id"?: string; "suiteid"?: string; "appid"?: number | string; "edition_id"?: string; "edition_name"?: string; "price"?: number; "user_count"?: number; "order_period"?: number; "order_time"?: number; "paid_time"?: number; "begin_time"?: number; "end_time"?: number; "order_from"?: number; "operator_corpid"?: string; "service_share_amount"?: number; "platform_share_amount"?: number; "dealer_share_amount"?: number; "dealer_corp_info"?: { "corpid"?: string; "corp_name"?: string } & Record<string,unknown> } & Record<string,unknown>> | null }
 /** 获取企业永久授权码 */
-export type ServiceGetPermanentCodeParams = { "auth_code": string }
-export type ServiceGetPermanentCodeResponse = StatusResponse & { "access_token"?: JSONValue; "expires_in"?: JSONValue; "permanent_code"?: JSONValue; "dealer_corp_info"?: JSONValue; "auth_corp_info"?: JSONValue; "auth_info"?: JSONValue; "auth_user_info"?: JSONValue; "register_code_info"?: JSONValue; "state"?: JSONValue }
-export type ServiceGetPreAuthCodeResponse = StatusResponse & { "pre_auth_code"?: JSONValue; "expires_in"?: JSONValue }
+export type ServiceGetPermanentCodeParams = {
+/** 最短 1 个字符。 */
+"auth_code": string }
+/** 获取企业永久授权码的返回值。 */
+export type ServiceGetPermanentCodeResponse = StatusResponse & { "access_token"?: string | null; "expires_in"?: number | null; "permanent_code"?: string | null; "dealer_corp_info"?: { "corpid"?: string; "corp_name"?: string } & Record<string,unknown> | null; "auth_corp_info"?: { "corpid"?: string; "corp_name"?: string; "corp_type"?: string; "corp_square_logo_url"?: string; "corp_user_max"?: number; "corp_full_name"?: string; "verified_end_time"?: number; "subject_type"?: number; "corp_wxqrcode"?: string; "corp_scale"?: string; "corp_industry"?: string; "corp_sub_industry"?: string; "corp_agent_max"?: number; "location"?: string; "corp_industry_type"?: number } & Record<string,unknown> | null; "auth_info"?: { "agent"?: Array<{
+/** 应用 ID（AgentId）。 */
+"agentid"?: number | string; "name"?: string; "round_logo_url"?: string; "square_logo_url"?: string; "appid"?: number | string; "auth_mode"?: number; "is_customized_app"?: boolean; "auth_from_thirdapp"?: boolean; "privilege"?: { "level"?: number; "allow_party"?: Array<number>; "allow_user"?: Array<string>; "allow_tag"?: Array<number>; "extra_party"?: Array<number>; "extra_user"?: Array<string>; "extra_tag"?: Array<number> } & Record<string,unknown>; "shared_from"?: { "corpid"?: string; "share_type"?: number } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown> | null; "auth_user_info"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string;
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string; "name"?: string; "avatar"?: string } & Record<string,unknown> | null; "register_code_info"?: { "register_code"?: string; "template_id"?: string; "state"?: string } & Record<string,unknown> | null; "state"?: string | null }
+/** 获取预授权码的返回值。 */
+export type ServiceGetPreAuthCodeResponse = StatusResponse & { "pre_auth_code"?: string | null; "expires_in"?: number | null }
+/** 获取服务商的接口调用凭据的返回值。 */
 export type ServiceGetProviderTokenResponse = string
 /** 获取注册码 */
 export type ServiceGetRegisterCodeParams = { "template_id": string; "corp_name"?: string; "admin_name"?: string; "admin_mobile"?: string; "state"?: string; "follow_user"?: string }
-export type ServiceGetRegisterCodeResponse = StatusResponse & { "register_code"?: JSONValue; "expires_in"?: JSONValue }
+/** 获取注册码的返回值。 */
+export type ServiceGetRegisterCodeResponse = StatusResponse & { "register_code"?: string | null; "expires_in"?: number | null }
 /** 查询注册状态 */
 export type ServiceGetRegisterInfoParams = { "register_code": string }
-export type ServiceGetRegisterInfoResponse = StatusResponse & { "corpid"?: JSONValue; "contact_sync"?: JSONValue; "auth_user_info"?: JSONValue; "state"?: JSONValue; "template_id"?: JSONValue }
+/** 查询注册状态的返回值。 */
+export type ServiceGetRegisterInfoResponse = StatusResponse & { "corpid"?: string | null; "contact_sync"?: { "access_token"?: string; "expires_in"?: number } & Record<string,unknown> | null; "auth_user_info"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown> | null; "state"?: string | null; "template_id"?: string | null }
+/** 获取第三方应用或代开发模板的调用凭据的返回值。 */
 export type ServiceGetSuiteTokenResponse = string
 /** 获取访问用户身份 */
-export type ServiceGetUserInfo3rdParams = { "code": string }
-export type ServiceGetUserInfo3rdResponse = StatusResponse & { "CorpId"?: JSONValue; "UserId"?: JSONValue; "DeviceId"?: JSONValue }
+export type ServiceGetUserInfo3rdParams = {
+/** 最短 1 个字符。 */
+"code": string }
+/** 获取访问用户身份的返回值。 */
+export type ServiceGetUserInfo3rdResponse = StatusResponse & { "CorpId"?: string | null; "UserId"?: string | null; "DeviceId"?: string | null; "external_userid"?: string; "parents"?: Array<{ "corpid"?: string; "parent_userid"?: string; "external_userid"?: string } & Record<string,unknown>>; "OpenId"?: string }
 /** 获取设备列表 */
-export type ServiceListDeviceParams = { "offset"?: number; "limit"?: number }
-export type ServiceListDeviceResponse = StatusResponse & { "device_list"?: JSONValue }
+export type ServiceListDeviceParams = { "offset"?: number;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取设备列表的返回值。 */
+export type ServiceListDeviceResponse = StatusResponse & { "device_list"?: Array<{ "device_sn"?: string; "model_id"?: string } & Record<string,unknown>> | null }
 /** 服务商上传临时素材 */
-export type ServiceMediaUploadParams = { "type": string; "attachment_type"?: number } & {media:Upload}
-export type ServiceMediaUploadResponse = StatusResponse & { "media_id": string; "type"?: string | null; "created_at"?: number | string | null }
-/** 用小程序临时登录码换取用户身份和会话密钥 */
-export type ServiceMiniProgramJsCodeToSessionParams = { "js_code": string; "grant_type"?: "authorization_code" }
-export type ServiceMiniProgramJsCodeToSessionResponse = StatusResponse & { "corpid"?: JSONValue; "userid"?: JSONValue; "session_key"?: JSONValue; "open_userid"?: JSONValue }
+export type ServiceMediaUploadParams = {
+/** 最短 1 个字符。 */
+"type": string; "attachment_type"?: number } & {media:Upload}
+/** 服务商上传临时素材的返回值。 */
+export type ServiceMediaUploadResponse = StatusResponse & {
+/** 素材 ID。最短 1 个字符。 */
+"media_id": string; "type"?: string | null; "created_at"?: number | string | null }
+/** 用小程序临时登录码换取用户身份和会话密钥。grant_type 固定为 authorization_code。 */
+export type ServiceMiniProgramJsCodeToSessionParams = {
+/** 最短 1 个字符。 */
+"js_code": string; "grant_type": "authorization_code" }
+/** 用小程序临时登录码换取用户身份和会话密钥的返回值。 */
+export type ServiceMiniProgramJsCodeToSessionResponse = StatusResponse & { "corpid"?: string | null;
+/** 成员账号（UserID）。 */
+"userid"?: string | null; "session_key"?: string | null;
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string | null }
 /** 延长试用期 */
 export type ServiceProlongTryParams = { "buyer_corpid": string; "prolong_days": number; "appid"?: number }
-export type ServiceProlongTryResponse = StatusResponse & { "try_end_time"?: JSONValue }
+/** 延长试用期的返回值。 */
+export type ServiceProlongTryResponse = StatusResponse & { "try_end_time"?: number | null }
 /** 重置设备SecretNo */
 export type ServiceResetSecretNoParams = { "device_sn": string }
+/** 重置设备SecretNo的返回值。 */
 export type ServiceResetSecretNoResponse = StatusResponse & {  }
 /** 获取家校访问用户身份 */
-export type ServiceSchoolGetUserInfo3rdParams = { "code": string }
-export type ServiceSchoolGetUserInfo3rdResponse = StatusResponse & { "parents"?: JSONValue; "students"?: Array<Record<string,JSONValue>> | null; "DeviceId"?: string | null }
+export type ServiceSchoolGetUserInfo3rdParams = {
+/** 最短 1 个字符。 */
+"code": string }
+/** 获取家校访问用户身份的返回值。 */
+export type ServiceSchoolGetUserInfo3rdResponse = StatusResponse & { "parents"?: Array<{ "corpid"?: string; "parent_userid"?: string } & Record<string,unknown>> | null; "students"?: Array<{ "corpid"?: string; "student_userid"?: string } & Record<string,unknown>> | null; "DeviceId"?: string | null }
 /** 设置打印机支持状态 */
 export type ServiceSetPrinterSupportStateParams = { "device_sn": string; "not_supported_printer": boolean }
+/** 设置打印机支持状态的返回值。 */
 export type ServiceSetPrinterSupportStateResponse = StatusResponse & {  }
 /** 设置企业相关配置 */
 export type ServiceSetSchoolConfigParams = { "follow_type"?: 1 | 2; "auto_subscribe"?: boolean; "close_hongbao_invite"?: boolean; "chat_create_mode"?: 0 | 1; "manual_edit"?: boolean }
+/** 设置企业相关配置的返回值。 */
 export type ServiceSetSchoolConfigResponse = StatusResponse & {  }
 /** 设置授权配置 */
-export type ServiceSetSessionInfoParams = { "pre_auth_code": string; "session_info": { "appid"?: Array<number>; "auth_type"?: number } & Record<string,unknown> }
+export type ServiceSetSessionInfoParams = { "pre_auth_code": string; "session_info": { "appid"?: Array<number>; "auth_type"?: number } & Record<string,JSONValue> }
+/** 设置授权配置的返回值。 */
 export type ServiceSetSessionInfoResponse = StatusResponse & {  }
-export type ServiceV2GetAuthInfoResponse = StatusResponse & { "dealer_corp_info"?: JSONValue; "auth_corp_info"?: JSONValue; "auth_info"?: JSONValue }
+/** 查询授权企业的应用授权信息的返回值。 */
+export type ServiceV2GetAuthInfoResponse = StatusResponse & { "dealer_corp_info"?: { "corpid"?: string; "corp_name"?: string } & Record<string,unknown> | null; "auth_corp_info"?: { "corpid"?: string; "corp_name"?: string; "corp_type"?: string; "corp_square_logo_url"?: string; "corp_user_max"?: number; "corp_full_name"?: string; "verified_end_time"?: number; "subject_type"?: number; "corp_scale"?: string; "corp_industry"?: string; "corp_sub_industry"?: string; "corp_ex_name"?: { "name_list"?: string } & Record<string,unknown> } & Record<string,unknown> | null; "auth_info"?: { "agent"?: Array<{
+/** 应用 ID（AgentId）。 */
+"agentid"?: number | string; "name"?: string; "round_logo_url"?: string; "square_logo_url"?: string; "appid"?: number | string; "auth_mode"?: number; "is_customized_app"?: boolean; "privilege"?: { "level"?: number; "allow_party"?: Array<number>; "allow_user"?: Array<string>; "allow_tag"?: Array<number>; "extra_party"?: Array<number>; "extra_user"?: Array<string>; "extra_tag"?: Array<number> } & Record<string,unknown>; "shared_from"?: { "corpid"?: string; "share_type"?: number } & Record<string,unknown>; "auth_from_thirdapp"?: boolean } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 用临时授权码换取企业永久授权码及授权信息 */
-export type ServiceV2GetPermanentCodeParams = { "auth_code": string }
-export type ServiceV2GetPermanentCodeResponse = StatusResponse & { "permanent_code"?: JSONValue; "auth_corp_info"?: JSONValue; "auth_user_info"?: JSONValue; "register_code_info"?: JSONValue; "state"?: JSONValue }
+export type ServiceV2GetPermanentCodeParams = {
+/** 最短 1 个字符。 */
+"auth_code": string }
+/** 用临时授权码换取企业永久授权码及授权信息的返回值。 */
+export type ServiceV2GetPermanentCodeResponse = StatusResponse & { "permanent_code"?: string | null; "auth_corp_info"?: { "corpid"?: string; "corp_name"?: string } & Record<string,unknown> | null; "auth_user_info"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string;
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string; "name"?: string; "avatar"?: string } & Record<string,unknown> | null; "register_code_info"?: { "register_code"?: string; "template_id"?: string; "state"?: string } & Record<string,unknown> | null; "state"?: string | null }
 /** 设置通讯录同步完成。传入注册时取得的通讯录同步临时凭据。 */
-export type SyncContactSyncSuccessParams = { "access_token": string }
+export type SyncContactSyncSuccessParams = {
+/** 最短 1 个字符。 */
+"access_token": string }
+/** 设置通讯录同步完成的返回值。 */
 export type SyncContactSyncSuccessResponse = StatusResponse & {  }
 /** 批量设置应用在用户工作台展示的数据。data 须包含 type 和对应的同名内容对象。 */
-export type AgentBatchSetWorkbenchDataParams = { "agentid": number; "userid_list": Array<string>; "data": { "type": "keydata" | "image" | "list" | "webview"; "keydata"?: { "items": Array<{ "jump_url"?: string; "pagepath"?: string; "key"?: string; "data": string } & Record<string,unknown>> } & Record<string,unknown>; "image"?: { "jump_url"?: string; "pagepath"?: string; "url": string } & Record<string,unknown>; "list"?: { "items": Array<{ "jump_url"?: string; "pagepath"?: string; "title": string } & Record<string,unknown>> } & Record<string,unknown>; "webview"?: { "jump_url"?: string; "pagepath"?: string; "url": string; "enable_webview_click"?: boolean } & Record<string,unknown> } & Record<string,unknown> }
+export type AgentBatchSetWorkbenchDataParams = {
+/** 应用 ID（AgentId）。 */
+"agentid": number; "userid_list": Array<string>; "data": { "type": "keydata" | "image" | "list" | "webview"; "keydata"?: { "items": Array<{ "jump_url"?: string; "pagepath"?: string; "key"?: string; "data": string } & Record<string,JSONValue>> } & Record<string,JSONValue>; "image"?: { "jump_url"?: string; "pagepath"?: string; "url": string } & Record<string,JSONValue>; "list"?: { "items": Array<{ "jump_url"?: string; "pagepath"?: string; "title": string } & Record<string,JSONValue>> } & Record<string,JSONValue>; "webview"?: { "jump_url"?: string; "pagepath"?: string; "url": string; "enable_webview_click"?: boolean } & Record<string,JSONValue> } & Record<string,JSONValue> } & { data: { type:"keydata"; keydata:object } | { type:"image"; image:object } | { type:"list"; list:object } | { type:"webview"; webview:object } }
+/** 批量设置应用在用户工作台展示的数据的返回值。 */
 export type AgentBatchSetWorkbenchDataResponse = StatusResponse & {  }
 /** 自建应用迁移成代开发应用 */
 export type AgentClaimCustomizedAppParams = { "suite_access_token": string }
+/** 自建应用迁移成代开发应用的返回值。 */
 export type AgentClaimCustomizedAppResponse = StatusResponse & {  }
 /** 删除应用 */
-export type AgentDeleteParams = { "agentid": number }
+export type AgentDeleteParams = {
+/** 应用 ID（AgentId）。 */
+"agentid": number }
+/** 删除应用的返回值。 */
 export type AgentDeleteResponse = StatusResponse & {  }
 /** 获取指定的应用详情 */
-export type AgentGetParams = { "agentid": number }
-export type AgentGetResponse = StatusResponse & { "agentid"?: number; "name"?: string; "square_logo_url"?: JSONValue; "description"?: string; "allow_userinfos"?: JSONValue; "allow_partys"?: JSONValue; "allow_tags"?: JSONValue; "close"?: JSONValue; "redirect_domain"?: JSONValue; "report_location_flag"?: JSONValue; "isreportenter"?: JSONValue; "home_url"?: JSONValue; "customized_publish_status"?: JSONValue }
-export type AgentGetAdminListResponse = StatusResponse & { "admin"?: JSONValue }
-export type AgentGetPermissionsResponse = StatusResponse & { "app_permissions"?: JSONValue; "app_permissions_ext"?: JSONValue }
+export type AgentGetParams = {
+/** 应用 ID（AgentId）。 */
+"agentid": number }
+/** 获取指定的应用详情的返回值。 */
+export type AgentGetResponse = StatusResponse & {
+/** 应用 ID（AgentId）。 */
+"agentid"?: number; "name"?: string; "square_logo_url"?: string | null; "description"?: string; "allow_userinfos"?: { "user"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>> } & Record<string,unknown> | null; "allow_partys"?: { "partyid"?: Array<number> } & Record<string,unknown> | null; "allow_tags"?: { "tagid"?: Array<number> } & Record<string,unknown> | null; "close"?: number | null; "redirect_domain"?: string | null; "report_location_flag"?: number | null; "isreportenter"?: number | null; "home_url"?: string | null; "customized_publish_status"?: number | null }
+/** 获取应用管理员列表的返回值。 */
+export type AgentGetAdminListResponse = StatusResponse & { "admin"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "auth_type"?: number } & Record<string,unknown>> | null }
+/** 获取应用权限详情的返回值。 */
+export type AgentGetPermissionsResponse = StatusResponse & { "app_permissions"?: Array<string> | null; "app_permissions_ext"?: Array<{ "permission_name"?: string; "expire_time"?: number } & Record<string,unknown>> | null }
 /** 获取应用在用户工作台展示的数据 */
-export type AgentGetWorkbenchDataParams = { "agentid": number; "userid": string }
-export type AgentGetWorkbenchDataResponse = StatusResponse & { "data"?: Record<string,JSONValue> | null }
+export type AgentGetWorkbenchDataParams = {
+/** 应用 ID（AgentId）。 */
+"agentid": number;
+/** 成员账号（UserID）。 */
+"userid": string }
+/** 获取应用在用户工作台展示的数据的返回值。 */
+export type AgentGetWorkbenchDataResponse = StatusResponse & { "data"?: { "keydata"?: { "items"?: Array<{ "data"?: string; "key"?: string; "jump_url"?: string } & Record<string,unknown>> } & Record<string,unknown>; "type"?: string } & Record<string,unknown> | null }
 /** 获取应用在工作台展示的模版 */
-export type AgentGetWorkbenchTemplateParams = { "agentid": number }
-export type AgentGetWorkbenchTemplateResponse = StatusResponse & { "type"?: JSONValue; "image"?: JSONValue; "replace_user_data"?: JSONValue }
-export type AgentListResponse = StatusResponse & { "agentlist"?: JSONValue }
-export type AgentListGroupResponse = StatusResponse & { "grouplist"?: JSONValue }
+export type AgentGetWorkbenchTemplateParams = {
+/** 应用 ID（AgentId）。 */
+"agentid": number }
+/** 获取应用在工作台展示的模版的返回值。 */
+export type AgentGetWorkbenchTemplateResponse = StatusResponse & { "type"?: string | null; "image"?: { "url"?: string; "jump_url"?: string } & Record<string,unknown> | null; "replace_user_data"?: boolean | null }
+/** 获取access_token对应的应用列表的返回值。 */
+export type AgentListResponse = StatusResponse & { "agentlist"?: Array<{
+/** 应用 ID（AgentId）。 */
+"agentid"?: number | string; "name"?: string; "square_logo_url"?: string; "description"?: string; "groupid"?: number; "order"?: number | string; "fixed_group"?: boolean; "is_close"?: boolean; "type"?: number; "suiteid"?: string } & Record<string,unknown>> | null }
+/** 获取企业应用分组列表的返回值。 */
+export type AgentListGroupResponse = StatusResponse & { "grouplist"?: Array<{ "groupid"?: number | string; "name"?: string; "order"?: number | string; "type"?: number; "agentlist"?: Array<{ "order"?: number;
+/** 应用 ID（AgentId）。 */
+"agentid"?: number } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 自建应用迁移成代开发自建应用 */
 export type AgentMigrateToCustomizedAppParams = { "suite_access_token": string }
+/** 自建应用迁移成代开发自建应用的返回值。 */
 export type AgentMigrateToCustomizedAppResponse = StatusResponse & {  }
-/** 批量设置分组。未指定 reset=True 时，须提供 group_list。 */
-export type AgentReplaceGroupParams = { "reset"?: boolean; "grouplist"?: Array<Record<string,JSONValue>> }
+/** 批量设置分组。仅当 reset 为 true 时可省略 grouplist。 */
+export type AgentReplaceGroupParams = { "reset"?: boolean; "grouplist"?: Array<Record<string,JSONValue>> } & ({ reset:true } | { grouplist:unknown[] })
+/** 批量设置分组的返回值。 */
 export type AgentReplaceGroupResponse = StatusResponse & {  }
 /** 设置应用 */
-export type AgentSetParams = { "agentid": number; "report_location_flag"?: 0 | 1; "logo_mediaid"?: string; "name"?: string; "description"?: string; "redirect_domain"?: string; "isreportenter"?: 0 | 1; "home_url"?: string; "groupid"?: number; "order"?: number }
+export type AgentSetParams = {
+/** 应用 ID（AgentId）。 */
+"agentid": number; "report_location_flag"?: 0 | 1; "logo_mediaid"?: string; "name"?: string; "description"?: string; "redirect_domain"?: string; "isreportenter"?: 0 | 1; "home_url"?: string; "groupid"?: number; "order"?: number }
+/** 设置应用的返回值。 */
 export type AgentSetResponse = StatusResponse & {  }
 /** 设置授权应用可见范围。传入注册时取得的通讯录同步临时凭据。 */
-export type AgentSetScopeParams = { "access_token": string; "agentid": number; "allow_user"?: Array<string>; "allow_party"?: Array<number>; "allow_tag"?: Array<number> }
-export type AgentSetScopeResponse = StatusResponse & { "invaliduser"?: JSONValue; "invalidparty"?: JSONValue; "invalidtag"?: JSONValue }
-/** 设置应用在用户工作台展示的数据。须提供 type 对应的内容，keydata 类型使用 key_data。 */
-export type AgentSetWorkbenchDataParams = MessageVariants<{ "agentid": number; "userid": string; "type": "keydata" | "image" | "list" | "webview"; "keydata"?: { "items": Array<{ "jump_url"?: string; "pagepath"?: string; "key"?: string; "data": string } & Record<string,unknown>> } & Record<string,unknown>; "image"?: { "jump_url"?: string; "pagepath"?: string; "url": string } & Record<string,unknown>; "list"?: { "items": Array<{ "jump_url"?: string; "pagepath"?: string; "title": string } & Record<string,unknown>> } & Record<string,unknown>; "webview"?: { "jump_url"?: string; "pagepath"?: string; "url": string; "enable_webview_click"?: boolean } & Record<string,unknown> }, "type", "keydata" | "image" | "list" | "webview">
+export type AgentSetScopeParams = {
+/** 最短 1 个字符。 */
+"access_token": string;
+/** 应用 ID（AgentId）。 */
+"agentid": number; "allow_user"?: Array<string>; "allow_party"?: Array<number>; "allow_tag"?: Array<number> }
+/** 设置授权应用可见范围的返回值。 */
+export type AgentSetScopeResponse = StatusResponse & { "invaliduser"?: Array<string> | null; "invalidparty"?: Array<number> | null; "invalidtag"?: Array<number> | null }
+/** 设置应用在用户工作台展示的数据。须提供 type 指定的同名内容对象，例如 type 为 keydata 时传入 keydata。 */
+export type AgentSetWorkbenchDataParams = MessageVariants<{
+/** 应用 ID（AgentId）。 */
+"agentid": number;
+/** 成员账号（UserID）。 */
+"userid": string; "type": "keydata" | "image" | "list" | "webview"; "keydata"?: { "items": Array<{ "jump_url"?: string; "pagepath"?: string; "key"?: string; "data": string } & Record<string,JSONValue>> } & Record<string,JSONValue>; "image"?: { "jump_url"?: string; "pagepath"?: string; "url": string } & Record<string,JSONValue>; "list"?: { "items": Array<{ "jump_url"?: string; "pagepath"?: string; "title": string } & Record<string,JSONValue>> } & Record<string,JSONValue>; "webview"?: { "jump_url"?: string; "pagepath"?: string; "url": string; "enable_webview_click"?: boolean } & Record<string,JSONValue> }, "type", "keydata" | "image" | "list" | "webview">
+/** 设置应用在用户工作台展示的数据的返回值。 */
 export type AgentSetWorkbenchDataResponse = StatusResponse & {  }
 /** 设置应用在工作台展示的模版 */
-export type AgentSetWorkbenchTemplateParams = { "agentid": number; "type": "keydata" | "image" | "list" | "webview" | "normal"; "keydata"?: { "items": Array<{ "jump_url"?: string; "pagepath"?: string; "key"?: string; "data": string } & Record<string,unknown>> } & Record<string,unknown>; "image"?: { "jump_url"?: string; "pagepath"?: string; "url": string } & Record<string,unknown>; "list"?: { "items": Array<{ "jump_url"?: string; "pagepath"?: string; "title": string } & Record<string,unknown>> } & Record<string,unknown>; "webview"?: { "jump_url"?: string; "pagepath"?: string; "url": string; "enable_webview_click"?: boolean } & Record<string,unknown>; "replace_user_data"?: boolean }
+export type AgentSetWorkbenchTemplateParams = {
+/** 应用 ID（AgentId）。 */
+"agentid": number; "type": "keydata" | "image" | "list" | "webview" | "normal"; "keydata"?: { "items": Array<{ "jump_url"?: string; "pagepath"?: string; "key"?: string; "data": string } & Record<string,JSONValue>> } & Record<string,JSONValue>; "image"?: { "jump_url"?: string; "pagepath"?: string; "url": string } & Record<string,JSONValue>; "list"?: { "items": Array<{ "jump_url"?: string; "pagepath"?: string; "title": string } & Record<string,JSONValue>> } & Record<string,JSONValue>; "webview"?: { "jump_url"?: string; "pagepath"?: string; "url": string; "enable_webview_click"?: boolean } & Record<string,JSONValue>; "replace_user_data"?: boolean }
+/** 设置应用在工作台展示的模版的返回值。 */
 export type AgentSetWorkbenchTemplateResponse = StatusResponse & {  }
-/** 创建群聊会话 */
+/** 创建群聊会话。仅限企业自建应用，应用可见范围须为根部门。 */
 export type AppChatCreateParams = { "name"?: string; "owner"?: string; "userlist": Array<string>; "chatid"?: string }
-export type AppChatCreateResponse = StatusResponse & { "chatid"?: JSONValue }
-/** 获取群聊会话 */
-export type AppChatGetParams = { "chatid": string }
-export type AppChatGetResponse = StatusResponse & { "chat_info"?: JSONValue }
-/** 应用推送消息。须提供群聊 ID、消息类型和对应内容。 */
-export type AppChatSendParams = MessageVariants<{ "chatid": string; "msgtype": "text" | "image" | "voice" | "video" | "file" | "textcard" | "news" | "mpnews" | "markdown"; "text"?: { "content": string; "mentioned_list"?: Array<string> } & Record<string,unknown>; "image"?: { "media_id": string } & Record<string,unknown>; "voice"?: { "media_id": string } & Record<string,unknown>; "video"?: { "media_id": string; "title"?: string; "description"?: string } & Record<string,unknown>; "file"?: { "media_id": string } & Record<string,unknown>; "textcard"?: { "title": string; "description": string; "url": string; "btntxt"?: string } & Record<string,unknown>; "news"?: { "articles": Array<{ "title": string; "description"?: string; "url"?: string; "picurl"?: string; "appid"?: string; "pagepath"?: string } & Record<string,unknown>> } & Record<string,unknown>; "mpnews"?: { "articles": Array<{ "title": string; "thumb_media_id": string; "content": string; "author"?: string; "content_source_url"?: string; "digest"?: string } & Record<string,unknown>> } & Record<string,unknown>; "markdown"?: { "content": string } & Record<string,unknown>; "safe"?: 0 | 1 }, "msgtype", "text" | "image" | "voice" | "video" | "file" | "textcard" | "news" | "mpnews" | "markdown">
+/** 创建群聊会话的返回值。 */
+export type AppChatCreateResponse = StatusResponse & { "chatid"?: string | null }
+/** 获取群聊会话。仅限企业自建应用，应用可见范围须为根部门。 */
+export type AppChatGetParams = {
+/** 最短 1 个字符。 */
+"chatid": string }
+/** 获取群聊会话的返回值。 */
+export type AppChatGetResponse = StatusResponse & { "chat_info"?: { "chatid"?: string; "name"?: string; "owner"?: string; "userlist"?: Array<string>; "chat_type"?: number } & Record<string,unknown> | null }
+/** 应用推送消息。仅限企业自建应用，应用可见范围须为根部门。须提供群聊 ID、消息类型和对应内容。 */
+export type AppChatSendParams = MessageVariants<{ "chatid": string;
+/** 消息类型。 */
+"msgtype": "text" | "image" | "voice" | "video" | "file" | "textcard" | "news" | "mpnews" | "markdown"; "text"?: { "content": string; "mentioned_list"?: Array<string> } & Record<string,JSONValue>; "image"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue>; "voice"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue>; "video"?: {
+/** 素材 ID。 */
+"media_id": string; "title"?: string; "description"?: string } & Record<string,JSONValue>; "file"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue>; "textcard"?: { "title": string; "description": string; "url": string; "btntxt"?: string } & Record<string,JSONValue>; "news"?: { "articles": Array<{ "title": string; "description"?: string; "url"?: string; "picurl"?: string; "appid"?: string; "pagepath"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue>; "mpnews"?: { "articles": Array<{ "title": string; "thumb_media_id": string; "content": string; "author"?: string; "content_source_url"?: string; "digest"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue>; "markdown"?: { "content": string } & Record<string,JSONValue>; "safe"?: 0 | 1 }, "msgtype", "text" | "image" | "voice" | "video" | "file" | "textcard" | "news" | "mpnews" | "markdown">
+/** 应用推送消息的返回值。 */
 export type AppChatSendResponse = StatusResponse & {  }
-/** 修改群聊会话 */
+/** 修改群聊会话。仅限企业自建应用，应用可见范围须为根部门。 */
 export type AppChatUpdateParams = { "chatid": string; "name"?: string; "owner"?: string; "add_user_list"?: Array<string>; "del_user_list"?: Array<string> }
+/** 修改群聊会话的返回值。 */
 export type AppChatUpdateResponse = StatusResponse & {  }
 /** 获取用户二次验证信息 */
 export type AuthGetTfaInfoParams = { "code": string }
-export type AuthGetTfaInfoResponse = StatusResponse & { "userid"?: JSONValue; "tfa_code"?: JSONValue }
+/** 获取用户二次验证信息的返回值。 */
+export type AuthGetTfaInfoResponse = StatusResponse & {
+/** 成员账号（UserID）。 */
+"userid"?: string | null; "tfa_code"?: string | null }
 /** 获取访问用户敏感信息 */
 export type AuthGetUserDetailParams = { "user_ticket": string }
-export type AuthGetUserDetailResponse = StatusResponse & { "userid"?: JSONValue; "gender"?: JSONValue; "avatar"?: JSONValue; "qr_code"?: JSONValue; "mobile"?: JSONValue; "email"?: JSONValue; "biz_mail"?: JSONValue; "address"?: JSONValue }
+/** 获取访问用户敏感信息的返回值。 */
+export type AuthGetUserDetailResponse = StatusResponse & {
+/** 成员账号（UserID）。 */
+"userid"?: string | null; "gender"?: string | null; "avatar"?: string | null; "qr_code"?: string | null; "mobile"?: string | null; "email"?: string | null; "biz_mail"?: string | null; "address"?: string | null }
 /** 获取访问用户身份 */
-export type AuthGetUserInfoParams = { "code": string }
-export type AuthGetUserInfoResponse = StatusResponse & { "userid"?: JSONValue; "user_ticket"?: JSONValue; "user_doc_ticket"?: JSONValue; "openid"?: string | null; "external_userid"?: string | null }
+export type AuthGetUserInfoParams = {
+/** 最短 1 个字符。 */
+"code": string }
+/** 获取访问用户身份的返回值。 */
+export type AuthGetUserInfoResponse = StatusResponse & {
+/** 成员账号（UserID）。 */
+"userid"?: string | null; "user_ticket"?: string | null; "user_doc_ticket"?: string | null; "openid"?: string | null; "external_userid"?: string | null; "parent_userid"?: string }
 /** 获取异步任务结果 */
-export type BatchGetResultParams = { "jobid": string }
-export type BatchGetResultResponse = StatusResponse & { "status"?: JSONValue; "type"?: JSONValue; "total"?: JSONValue; "percentage"?: JSONValue; "result"?: JSONValue }
+export type BatchGetResultParams = {
+/** 最短 1 个字符。 */
+"jobid": string }
+/** 获取异步任务结果的返回值。 */
+export type BatchGetResultResponse = StatusResponse & { "status"?: number | null; "type"?: string | null; "total"?: number | null; "percentage"?: number | null; "result"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "action"?: number; "partyid"?: number; "errcode"?: number; "errmsg"?: string } & Record<string,unknown>> | null }
 /** 邀请成员 */
 export type BatchInviteParams = { "user"?: Array<string>; "party"?: Array<number>; "tag"?: Array<number> }
-export type BatchInviteResponse = StatusResponse & { "invaliduser"?: JSONValue; "invalidparty"?: JSONValue; "invalidtag"?: JSONValue }
+/** 邀请成员的返回值。 */
+export type BatchInviteResponse = StatusResponse & { "invaliduser"?: Array<string> | null; "invalidparty"?: Array<number> | null; "invalidtag"?: Array<number> | null }
 /** 将服务商或机器人的密文成员 ID 转为企业 userid */
 export type BatchOpenUserIdToUserIdParams = { "open_userid_list": Array<string>; "source_agentid"?: number }
-export type BatchOpenUserIdToUserIdResponse = StatusResponse & { "userid_list"?: JSONValue; "invalid_open_userid_list"?: JSONValue }
+/** 将服务商或机器人的密文成员 ID 转为企业 userid的返回值。 */
+export type BatchOpenUserIdToUserIdResponse = StatusResponse & { "userid_list"?: Array<{
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string;
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>> | null; "invalid_open_userid_list"?: Array<string> | null }
 /** 全量覆盖部门 */
-export type BatchReplacePartyParams = { "media_id": string; "callback"?: { "url"?: string; "token"?: string; "encodingaeskey"?: string } & Record<string,unknown> }
-export type BatchReplacePartyResponse = StatusResponse & { "jobid"?: JSONValue }
+export type BatchReplacePartyParams = {
+/** 素材 ID。 */
+"media_id": string; "callback"?: { "url"?: string; "token"?: string; "encodingaeskey"?: string } & Record<string,JSONValue> }
+/** 全量覆盖部门的返回值。 */
+export type BatchReplacePartyResponse = StatusResponse & { "jobid"?: string | null }
 /** 全量覆盖成员 */
-export type BatchReplaceUserParams = { "media_id": string; "to_invite"?: boolean; "callback"?: { "url"?: string; "token"?: string; "encodingaeskey"?: string } & Record<string,unknown> }
-export type BatchReplaceUserResponse = StatusResponse & { "jobid"?: JSONValue }
+export type BatchReplaceUserParams = {
+/** 素材 ID。 */
+"media_id": string; "to_invite"?: boolean; "callback"?: { "url"?: string; "token"?: string; "encodingaeskey"?: string } & Record<string,JSONValue> }
+/** 全量覆盖成员的返回值。 */
+export type BatchReplaceUserResponse = StatusResponse & { "jobid"?: string | null }
 /** 增量更新成员 */
-export type BatchSyncUserParams = { "media_id": string; "to_invite"?: boolean; "callback"?: { "url"?: string; "token"?: string; "encodingaeskey"?: string } & Record<string,unknown> }
-export type BatchSyncUserResponse = StatusResponse & { "jobid"?: JSONValue }
+export type BatchSyncUserParams = {
+/** 素材 ID。 */
+"media_id": string; "to_invite"?: boolean; "callback"?: { "url"?: string; "token"?: string; "encodingaeskey"?: string } & Record<string,JSONValue> }
+/** 增量更新成员的返回值。 */
+export type BatchSyncUserResponse = StatusResponse & { "jobid"?: string | null }
 /** 将企业 userid 转为服务商的 open_userid */
 export type BatchUserIdToOpenUserIdParams = { "userid_list": Array<string> }
-export type BatchUserIdToOpenUserIdResponse = StatusResponse & { "open_userid_list"?: JSONValue; "invalid_userid_list"?: JSONValue }
+/** 将企业 userid 转为服务商的 open_userid的返回值。 */
+export type BatchUserIdToOpenUserIdResponse = StatusResponse & { "open_userid_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string;
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string } & Record<string,unknown>> | null; "invalid_userid_list"?: Array<string> | null }
 /** 创建规则 */
-export type ContactRuleCreateParams = { "rules": Array<{ "rule_type"?: number; "rule_id"?: number; "range"?: { "userid"?: Array<string>; "partyid"?: Array<number>; "tagid"?: Array<number> } & Record<string,unknown>; "whitelist"?: { "userid"?: Array<string>; "partyid"?: Array<number>; "tagid"?: Array<number> } & Record<string,unknown> } & Record<string,unknown>> }
-export type ContactRuleCreateResponse = StatusResponse & { "rule_ids"?: JSONValue }
+export type ContactRuleCreateParams = { "rules": Array<{ "rule_type"?: number; "rule_id"?: number; "range"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string>; "partyid"?: Array<number>; "tagid"?: Array<number> } & Record<string,JSONValue>; "whitelist"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string>; "partyid"?: Array<number>; "tagid"?: Array<number> } & Record<string,JSONValue> } & Record<string,JSONValue>> }
+/** 创建规则的返回值。 */
+export type ContactRuleCreateResponse = StatusResponse & { "rule_ids"?: Array<number> | null }
 /** 删除规则 */
 export type ContactRuleDeleteParams = { "rule_ids": Array<number> }
+/** 删除规则的返回值。 */
 export type ContactRuleDeleteResponse = StatusResponse & {  }
-export type ContactRuleListResponse = StatusResponse & { "rules"?: JSONValue }
+/** 读取规则列表的返回值。 */
+export type ContactRuleListResponse = StatusResponse & { "rules"?: Array<{ "rule_id"?: number | string; "rule_type"?: number; "range"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string>; "partyid"?: Array<number | string>; "tagid"?: Array<number | string> } & Record<string,unknown>; "whitelist"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string>; "partyid"?: Array<number | string> } & Record<string,unknown> } & Record<string,unknown>> | null }
 /** 修改规则 */
-export type ContactRuleUpdateParams = { "rules": Array<{ "rule_type"?: number; "rule_id"?: number; "range"?: { "userid"?: Array<string>; "partyid"?: Array<number>; "tagid"?: Array<number> } & Record<string,unknown>; "whitelist"?: { "userid"?: Array<string>; "partyid"?: Array<number>; "tagid"?: Array<number> } & Record<string,unknown> } & Record<string,unknown>> }
-export type ContactRuleUpdateResponse = StatusResponse & { "rules"?: JSONValue }
+export type ContactRuleUpdateParams = { "rules": Array<{ "rule_type"?: number; "rule_id"?: number; "range"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string>; "partyid"?: Array<number>; "tagid"?: Array<number> } & Record<string,JSONValue>; "whitelist"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string>; "partyid"?: Array<number>; "tagid"?: Array<number> } & Record<string,JSONValue> } & Record<string,JSONValue>> }
+/** 修改规则的返回值。 */
+export type ContactRuleUpdateResponse = StatusResponse & { "rules"?: Array<{ "rule_id"?: number | string; "rule_type"?: number; "range"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string>; "partyid"?: Array<number>; "tagid"?: Array<number> } & Record<string,unknown>; "whitelist"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string>; "partyid"?: Array<number>; "tagid"?: Array<number> } & Record<string,unknown> } & Record<string,unknown>> | null }
+/** 获取接口高频调用凭据的返回值。 */
 export type CorpApplyMassCallTicketResponse = StatusResponse & { "mass_call_ticket"?: string | null }
 /** 获取加入企业二维码 */
-export type CorpGetJoinQrCodeParams = { "size_type"?: number }
-export type CorpGetJoinQrCodeResponse = StatusResponse & { "join_qrcode"?: JSONValue }
-export type CorpGetOpenIdMigrationResponse = StatusResponse & { "migration_info"?: JSONValue }
+export type CorpGetJoinQrCodeParams = {
+/** 最小值 1，最大值 4。 */
+"size_type"?: number }
+/** 获取加入企业二维码的返回值。 */
+export type CorpGetJoinQrCodeResponse = StatusResponse & { "join_qrcode"?: string | null }
+/** 代开发应用查询迁移状态的返回值。 */
+export type CorpGetOpenIdMigrationResponse = StatusResponse & { "migration_info"?: Array<{ "openid_type"?: number; "status"?: number } & Record<string,unknown>> | null }
 /** 获取审批数据（旧） */
 export type CorpGetApprovalDataParams = { "starttime": number; "endtime": number; "next_spnum"?: number }
-export type CorpGetApprovalDataResponse = StatusResponse & { "count"?: JSONValue; "total"?: JSONValue; "next_spnum"?: JSONValue; "data"?: JSONValue }
+/** 获取审批数据（旧）的返回值。 */
+export type CorpGetApprovalDataResponse = StatusResponse & { "count"?: number | null; "total"?: number | null; "next_spnum"?: number | null; "data"?: Array<{ "spname"?: string; "apply_name"?: string; "apply_org"?: string; "approval_name"?: Array<string>; "notify_name"?: Array<string>; "sp_status"?: number; "sp_num"?: number; "mediaids"?: Array<string>; "apply_time"?: number; "apply_user_id"?: string; "expense"?: { "expense_type"?: number; "reason"?: string; "item"?: Array<{ "expenseitem_type"?: number; "time"?: number; "sums"?: number; "reason"?: string } & Record<string,unknown>> } & Record<string,unknown>; "comm"?: { "apply_data"?: string } & Record<string,unknown>; "leave"?: { "timeunit"?: number; "leave_type"?: number; "start_time"?: number; "end_time"?: number; "duration"?: number; "reason"?: string } & Record<string,unknown> } & Record<string,unknown>> | null }
 /** 查询应用审批单的当前状态 */
 export type CorpGetOpenApprovalDataParams = { "thirdNo": string }
-export type CorpGetOpenApprovalDataResponse = StatusResponse & { "data"?: JSONValue }
+/** 查询应用审批单的当前状态的返回值。 */
+export type CorpGetOpenApprovalDataResponse = StatusResponse & { "data"?: { "ThirdNo"?: string; "OpenTemplateId"?: string; "OpenSpName"?: string; "ApplyTime"?: number; "ApplyUserParty"?: string; "ApplyUserImage"?: string; "ApplyUserId"?: string; "ApprovalNodes"?: { "ApprovalNode"?: Array<{ "NodeStatus"?: number; "NodeAttr"?: number; "NodeType"?: number; "Items"?: { "Item"?: Array<{ "ItemName"?: string; "ItemParty"?: string; "ItemImage"?: string; "ItemStatus"?: number; "ItemSpeech"?: string; "ItemOpTime"?: number; "ItemUserId"?: string } & Record<string,unknown>> } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown>; "NotifyNodes"?: { "NotifyNode"?: Array<{ "ItemName"?: string; "ItemParty"?: string; "ItemImage"?: string; "ItemUserId"?: string } & Record<string,unknown>> } & Record<string,unknown>; "ApproverStep"?: number; "OpenSpstatus"?: number; "ApplyUsername"?: string; "approverstep"?: number } & Record<string,unknown> | null }
 /** 导出部门 */
 export type ExportDepartmentParams = { "encoding_aeskey": string; "block_size"?: number }
-export type ExportDepartmentResponse = StatusResponse & { "jobid"?: JSONValue }
+/** 导出部门的返回值。 */
+export type ExportDepartmentResponse = StatusResponse & { "jobid"?: string | null }
 /** 获取导出结果 */
-export type ExportGetResultParams = { "jobid": string }
-export type ExportGetResultResponse = StatusResponse & { "status"?: JSONValue; "data_list"?: JSONValue }
+export type ExportGetResultParams = {
+/** 最短 1 个字符。 */
+"jobid": string }
+/** 获取导出结果的返回值。 */
+export type ExportGetResultResponse = StatusResponse & { "status"?: number | null; "data_list"?: Array<{ "url"?: string; "md5"?: string } & Record<string,unknown>> | null }
 /** 导出成员 */
 export type ExportSimpleUserParams = { "encoding_aeskey": string; "block_size"?: number }
-export type ExportSimpleUserResponse = StatusResponse & { "jobid"?: JSONValue }
+/** 导出成员的返回值。 */
+export type ExportSimpleUserResponse = StatusResponse & { "jobid"?: string | null }
 /** 导出标签成员 */
 export type ExportTagUserParams = { "tagid": number; "encoding_aeskey": string; "block_size"?: number }
-export type ExportTagUserResponse = StatusResponse & { "jobid"?: JSONValue }
+/** 导出标签成员的返回值。 */
+export type ExportTagUserResponse = StatusResponse & { "jobid"?: string | null }
 /** 导出成员详情 */
 export type ExportUserParams = { "encoding_aeskey": string; "block_size"?: number }
-export type ExportUserResponse = StatusResponse & { "jobid"?: JSONValue }
+/** 导出成员详情的返回值。 */
+export type ExportUserResponse = StatusResponse & { "jobid"?: string | null }
 /** 申请群ID的升级 */
 export type IdConvertApplyToUpgradeChatIdParams = { "upgrade_time": number }
+/** 申请群ID的升级的返回值。 */
 export type IdConvertApplyToUpgradeChatIdResponse = StatusResponse & {  }
 /** external_userid查询pending_id */
 export type IdConvertBatchExternalUserIdToPendingIdParams = { "chat_id"?: string; "external_userid": Array<string> }
-export type IdConvertBatchExternalUserIdToPendingIdResponse = StatusResponse & { "external_userid"?: JSONValue; "pending_id"?: JSONValue }
+/** external_userid查询pending_id的返回值。 */
+export type IdConvertBatchExternalUserIdToPendingIdResponse = StatusResponse & { "result"?: Array<{ "external_userid"?: string; "pending_id"?: string } & Record<string,unknown>> }
 /** 批量转换升级后的客户群 ID */
 export type IdConvertChatIdParams = { "chat_id_list": Array<string> }
-export type IdConvertChatIdResponse = StatusResponse & { "items"?: Array<Record<string,JSONValue>> | null; "invalid_chat_id_list"?: JSONValue }
+/** 批量转换升级后的客户群 ID的返回值。 */
+export type IdConvertChatIdResponse = StatusResponse & { "items"?: Array<{ "chat_id"?: string; "new_chat_id"?: string } & Record<string,unknown>> | null; "invalid_chat_id_list"?: Array<string> | null }
 /** tmp_external_userid的转换 */
 export type IdConvertConvertTmpExternalUserIdParams = { "business_type": 1 | 2 | 3; "user_type": 1 | 2 | 3 | 4; "tmp_external_userid_list": Array<string> }
-export type IdConvertConvertTmpExternalUserIdResponse = StatusResponse & { "results"?: Array<Record<string,JSONValue>> | null; "invalid_tmp_external_userid_list"?: Array<string> | null }
+/** tmp_external_userid的转换的返回值。 */
+export type IdConvertConvertTmpExternalUserIdResponse = StatusResponse & { "results"?: Array<{ "tmp_external_userid"?: string; "external_userid"?: string; "corpid"?: string;
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>> | null; "invalid_tmp_external_userid_list"?: Array<string> | null }
 /** 客户标签ID的转换 */
 export type IdConvertExternalTagIdParams = { "external_tagid_list": Array<string> }
-export type IdConvertExternalTagIdResponse = StatusResponse & { "external_tagid"?: JSONValue; "open_external_tagid"?: JSONValue }
+/** 客户标签ID的转换的返回值。 */
+export type IdConvertExternalTagIdResponse = StatusResponse & { "items"?: Array<{ "external_tagid"?: string; "open_external_tagid"?: string } & Record<string,unknown>>; "invalid_external_tagid_list"?: Array<string> }
 /** 微信客服ID的转换 */
 export type IdConvertOpenKfIdParams = { "open_kfid_list": Array<string> }
-export type IdConvertOpenKfIdResponse = StatusResponse & { "open_kfid"?: JSONValue; "new_open_kfid"?: JSONValue }
+/** 微信客服ID的转换的返回值。 */
+export type IdConvertOpenKfIdResponse = StatusResponse & { "items"?: Array<{ "open_kfid"?: string; "new_open_kfid"?: string } & Record<string,unknown>>; "invalid_open_kfid_list"?: Array<string> }
 /** unionid转换为第三方external_userid */
 export type IdConvertUnionIdToExternalUserIdParams = { "unionid": string; "openid": string; "subject_type"?: 0 | 1; "mass_call_ticket"?: string }
-export type IdConvertUnionIdToExternalUserIdResponse = StatusResponse & {  }
+/** unionid转换为第三方external_userid的返回值。 */
+export type IdConvertUnionIdToExternalUserIdResponse = StatusResponse & { "external_userid"?: string; "pending_id"?: string }
+/** 为代开发模板新授权的企业升级群 ID的返回值。 */
 export type IdConvertUpgradeChatIdForNewCorpResponse = StatusResponse & {  }
 /** 创建菜单 */
-export type MenuCreateParams = { "agentid": number; "button": Array<{ "name": string; "type"?: string; "key"?: string; "url"?: string; "appid"?: string; "pagepath"?: string; "sub_button"?: Array<{ "name": string; "type": string; "key"?: string; "url"?: string; "appid"?: string; "pagepath"?: string } & Record<string,unknown>> } & Record<string,unknown>> }
+export type MenuCreateParams = {
+/** 应用 ID（AgentId）。 */
+"agentid": number; "button": Array<{ "name": string; "type"?: string; "key"?: string; "url"?: string; "appid"?: string; "pagepath"?: string; "sub_button"?: Array<{ "name": string; "type": string; "key"?: string; "url"?: string; "appid"?: string; "pagepath"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue>> }
+/** 创建菜单的返回值。 */
 export type MenuCreateResponse = StatusResponse & {  }
 /** 删除菜单 */
-export type MenuDeleteParams = { "agentid": number }
+export type MenuDeleteParams = {
+/** 应用 ID（AgentId）。 */
+"agentid": number }
+/** 删除菜单的返回值。 */
 export type MenuDeleteResponse = StatusResponse & {  }
 /** 获取菜单 */
-export type MenuGetParams = { "agentid": number }
-export type MenuGetResponse = StatusResponse & {  }
+export type MenuGetParams = {
+/** 应用 ID（AgentId）。 */
+"agentid": number }
+/** 获取菜单的返回值。 */
+export type MenuGetResponse = StatusResponse & { "button"?: Array<{ "name"?: string; "type"?: string; "key"?: string; "url"?: string; "appid"?: string; "pagepath"?: string; "sub_button"?: Array<{ "name"?: string; "type"?: string; "key"?: string; "url"?: string; "appid"?: string; "pagepath"?: string } & Record<string,unknown>> } & Record<string,unknown>> }
 /** 增加标签成员 */
 export type TagAddTagUsersParams = { "tagid": number; "userlist"?: Array<string>; "partylist"?: Array<number> }
+/** 增加标签成员的返回值。 */
 export type TagAddTagUsersResponse = StatusResponse & { "invalidlist"?: string | null; "invalidparty"?: Array<number> | null }
 /** 创建标签 */
 export type TagCreateParams = { "tagname": string; "tagid"?: number }
-export type TagCreateResponse = StatusResponse & { "tagid"?: JSONValue }
+/** 创建标签的返回值。 */
+export type TagCreateResponse = StatusResponse & { "tagid"?: number | string | null }
 /** 删除标签 */
 export type TagDeleteParams = { "tagid": number }
+/** 删除标签的返回值。 */
 export type TagDeleteResponse = StatusResponse & {  }
 /** 删除标签成员 */
 export type TagDelTagUsersParams = { "tagid": number; "userlist"?: Array<string>; "partylist"?: Array<number> }
+/** 删除标签成员的返回值。 */
 export type TagDelTagUsersResponse = StatusResponse & { "invalidlist"?: string | null; "invalidparty"?: Array<number> | null }
 /** 获取标签成员 */
 export type TagGetParams = { "tagid": number }
-export type TagGetResponse = StatusResponse & { "tagname"?: JSONValue; "userlist"?: JSONValue; "partylist"?: JSONValue }
-export type TagListResponse = StatusResponse & { "taglist"?: JSONValue }
+/** 获取标签成员的返回值。 */
+export type TagGetResponse = StatusResponse & { "tagname"?: string | null; "userlist"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "name"?: string } & Record<string,unknown>> | null; "partylist"?: Array<number> | null }
+/** 获取标签列表的返回值。 */
+export type TagListResponse = StatusResponse & { "taglist"?: Array<{ "tagid"?: number | string; "tagname"?: string } & Record<string,unknown>> | null }
 /** 更新标签名字 */
 export type TagUpdateParams = { "tagid": number; "tagname": string }
+/** 更新标签名字的返回值。 */
 export type TagUpdateResponse = StatusResponse & {  }
 /** 按类型获取应用 JS-SDK 或微信卡券签名票据 */
 export type TicketGetParams = { "type": "agent_config" | "wx_card" }
-export type TicketGetResponse = StatusResponse & { "ticket"?: JSONValue; "expires_in"?: JSONValue }
+/** 按类型获取应用 JS-SDK 或微信卡券签名票据的返回值。 */
+export type TicketGetResponse = StatusResponse & { "ticket"?: string | null; "expires_in"?: number | null }
 /** 获取专区程序任务结果 */
 export type ChatDataAsyncProgramResultParams = { "jobid": string }
-export type ChatDataAsyncProgramResultResponse = StatusResponse & { "response_errcode"?: JSONValue; "response_data"?: JSONValue }
+/** 获取专区程序任务结果的返回值。 */
+export type ChatDataAsyncProgramResultResponse = StatusResponse & { "response_errcode"?: number | null; "response_data"?: string | null }
 /** 创建专区程序调用任务 */
 export type ChatDataAsyncProgramTaskParams = { "program_id": string; "ability_id": string; "request_data": Exclude<JSONValue,null> }
-export type ChatDataAsyncProgramTaskResponse = StatusResponse & { "jobid"?: JSONValue }
+/** 创建专区程序调用任务的返回值。 */
+export type ChatDataAsyncProgramTaskResponse = StatusResponse & { "jobid"?: string | null }
 /** 获取专区调试模式状态 */
 export type ChatDataCheckDebugModeParams = { "program_id": string }
-export type ChatDataCheckDebugModeResponse = StatusResponse & { "debug_mode_status"?: JSONValue }
+/** 获取专区调试模式状态的返回值。 */
+export type ChatDataCheckDebugModeResponse = StatusResponse & { "debug_mode_status"?: number | null }
 /** 关闭专区调试模式 */
 export type ChatDataCloseDebugModeParams = { "program_id": string }
+/** 关闭专区调试模式的返回值。 */
 export type ChatDataCloseDebugModeResponse = StatusResponse & {  }
 /** 获取会话存档授权成员列表 */
-export type ChatDataGetAuthUserListParams = { "cursor"?: string; "limit"?: number }
-export type ChatDataGetAuthUserListResponse = StatusResponse & { "auth_user_list"?: JSONValue; "next_cursor"?: string | null; "has_more"?: JSONValue }
-export type ChatDataGetCorpAuthInfoResponse = StatusResponse & { "auth_edition_list"?: JSONValue }
+export type ChatDataGetAuthUserListParams = {
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取会话存档授权成员列表的返回值。 */
+export type ChatDataGetAuthUserListResponse = StatusResponse & { "auth_user_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "edition_list"?: Array<number> } & Record<string,unknown>> | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "has_more"?: boolean | number | null }
+/** 获取数据与智能专区授权信息的返回值。 */
+export type ChatDataGetCorpAuthInfoResponse = StatusResponse & { "auth_edition_list"?: Array<{ "edition"?: number; "auth_scope"?: { "userid_list"?: Array<string>; "department_id_list"?: Array<number>; "tag_id_list"?: Array<number> } & Record<string,unknown>; "status"?: number; "begin_time"?: number; "end_time"?: number; "msg_duration_days"?: number; "auth_user_count"?: number } & Record<string,unknown>> | null }
 /** 获取成员会话组件敏感信息隐藏配置 */
-export type ChatDataGetHideSensitiveInfoConfigParams = { "userid": string }
-export type ChatDataGetHideSensitiveInfoConfigResponse = StatusResponse & { "config"?: JSONValue }
+export type ChatDataGetHideSensitiveInfoConfigParams = {
+/** 成员账号（UserID）。 */
+"userid": string }
+/** 获取成员会话组件敏感信息隐藏配置的返回值。 */
+export type ChatDataGetHideSensitiveInfoConfigResponse = StatusResponse & { "config"?: { "hide_mobile"?: boolean; "hide_idcard"?: boolean; "hide_bankno"?: boolean } & Record<string,unknown> | null }
 /** 获取当前日志打印级别 */
 export type ChatDataGetLogLevelParams = { "program_id": string }
+/** 获取当前日志打印级别的返回值。 */
 export type ChatDataGetLogLevelResponse = StatusResponse & { "log_level"?: number | null }
 /** 开启专区调试模式 */
 export type ChatDataOpenDebugModeParams = { "program_id": string; "debug_token": string }
+/** 开启专区调试模式的返回值。 */
 export type ChatDataOpenDebugModeResponse = StatusResponse & {  }
 /** 设置成员会话组件敏感信息隐藏配置 */
-export type ChatDataSetHideSensitiveInfoConfigParams = { "userid": string; "config": { "hide_mobile"?: boolean; "hide_idcard"?: boolean; "hide_bankno"?: boolean } & Record<string,unknown> }
+export type ChatDataSetHideSensitiveInfoConfigParams = {
+/** 成员账号（UserID）。 */
+"userid": string; "config": { "hide_mobile"?: boolean; "hide_idcard"?: boolean; "hide_bankno"?: boolean } & Record<string,JSONValue> }
+/** 设置成员会话组件敏感信息隐藏配置的返回值。 */
 export type ChatDataSetHideSensitiveInfoConfigResponse = StatusResponse & {  }
 /** 设置日志打印级别 */
 export type ChatDataSetLogLevelParams = { "program_id": string; "log_level": number }
+/** 设置日志打印级别的返回值。 */
 export type ChatDataSetLogLevelResponse = StatusResponse & {  }
 /** 设置公钥 */
 export type ChatDataSetPublicKeyParams = { "public_key": string; "public_key_ver": number }
+/** 设置公钥的返回值。 */
 export type ChatDataSetPublicKeyResponse = StatusResponse & {  }
 /** 设置专区接收回调事件 */
 export type ChatDataSetReceiveCallbackParams = { "program_id": string }
+/** 设置专区接收回调事件的返回值。 */
 export type ChatDataSetReceiveCallbackResponse = StatusResponse & {  }
 /** 应用同步调用专区程序 */
 export type ChatDataSyncCallProgramParams = { "program_id": string; "ability_id": string; "notify_id"?: string; "request_data": Exclude<JSONValue,null> }
-export type ChatDataSyncCallProgramResponse = StatusResponse & { "response_data"?: JSONValue }
+/** 应用同步调用专区程序的返回值。 */
+export type ChatDataSyncCallProgramResponse = StatusResponse & { "response_data"?: string | null }
 /** 上传临时文件到专区 */
-export type ChatDataUploadMediaParams = { "type": string } & {media:Upload}
-export type ChatDataUploadMediaResponse = StatusResponse & { "media_id": string; "type"?: string | null; "created_at"?: number | string | null }
+export type ChatDataUploadMediaParams = {
+/** 最短 1 个字符。 */
+"type": string } & {media:Upload}
+/** 上传临时文件到专区的返回值。 */
+export type ChatDataUploadMediaResponse = StatusResponse & {
+/** 素材 ID。最短 1 个字符。 */
+"media_id": string; "type"?: string | null; "created_at"?: number | string | null }
 /** 配置客户联系「联系我」方式 */
-export type ExternalContactAddContactWayParams = { "type": 1 | 2; "scene": 1 | 2; "style"?: number; "remark"?: string; "skip_verify"?: boolean; "state"?: string; "user"?: Array<string>; "party"?: Array<number>; "is_temp"?: boolean; "expires_in"?: number; "chat_expires_in"?: number; "unionid"?: string; "is_exclusive"?: boolean; "mark_source"?: boolean; "conclusions"?: { "text"?: { "content": string } & Record<string,unknown>; "image"?: { "media_id"?: string; "pic_url"?: string } & Record<string,unknown>; "link"?: { "title"?: string; "url"?: string; "desc"?: string; "picurl"?: string; "media_id"?: string } & Record<string,unknown>; "miniprogram"?: { "title"?: string; "pic_media_id"?: string; "appid"?: string; "page"?: string } & Record<string,unknown> } & Record<string,unknown> }
-export type ExternalContactAddContactWayResponse = StatusResponse & { "config_id"?: JSONValue; "qr_code"?: JSONValue }
+export type ExternalContactAddContactWayParams = { "type": 1 | 2; "scene": 1 | 2; "style"?: number; "remark"?: string; "skip_verify"?: boolean; "state"?: string; "user"?: Array<string>; "party"?: Array<number>; "is_temp"?: boolean; "expires_in"?: number; "chat_expires_in"?: number; "unionid"?: string; "is_exclusive"?: boolean; "mark_source"?: boolean; "conclusions"?: { "text"?: { "content": string } & Record<string,JSONValue>; "image"?: {
+/** 素材 ID。 */
+"media_id"?: string; "pic_url"?: string } & Record<string,JSONValue>; "link"?: { "title"?: string; "url"?: string; "desc"?: string; "picurl"?: string;
+/** 素材 ID。 */
+"media_id"?: string } & Record<string,JSONValue>; "miniprogram"?: { "title"?: string; "pic_media_id"?: string; "appid"?: string; "page"?: string } & Record<string,JSONValue> } & Record<string,JSONValue> }
+/** 配置客户联系「联系我」方式的返回值。 */
+export type ExternalContactAddContactWayResponse = StatusResponse & { "config_id"?: string | null; "qr_code"?: string | null }
 /** 添加企业客户或班级标签 */
-export type ExternalContactAddCorpTagParams = { "group_id"?: string; "group_name"?: string; "order"?: number; "tag"?: Array<{ "name": string; "order"?: number } & Record<string,unknown>>; "agentid"?: number }
-export type ExternalContactAddCorpTagResponse = StatusResponse & { "tag_group"?: JSONValue }
+export type ExternalContactAddCorpTagParams = { "group_id"?: string; "group_name"?: string; "order"?: number; "tag"?: Array<{ "name": string; "order"?: number } & Record<string,JSONValue>>;
+/** 应用 ID（AgentId）。 */
+"agentid"?: number }
+/** 添加企业客户或班级标签的返回值。 */
+export type ExternalContactAddCorpTagResponse = StatusResponse & { "tag_group"?: { "group_id"?: string; "group_name"?: string; "create_time"?: number; "order"?: number; "tag"?: Array<{ "id"?: string; "name"?: string; "create_time"?: number; "order"?: number } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 添加规则配置 */
 export type ExternalContactAddFollowRuleParams = { "external_subscriber_range": Record<string,JSONValue>; "user_range": Record<string,JSONValue> }
-export type ExternalContactAddFollowRuleResponse = StatusResponse & { "rule_id"?: JSONValue }
+/** 添加规则配置的返回值。 */
+export type ExternalContactAddFollowRuleResponse = StatusResponse & { "rule_id"?: number | string | null }
 /** 新建敏感词规则 */
-export type ExternalContactAddInterceptRuleParams = { "rule_name": string; "word_list": Array<string>; "semantics_list"?: Array<number>; "intercept_type": 1 | 2; "applicable_range": { "user_list"?: Array<string>; "department_list"?: Array<number> } & Record<string,unknown> }
-export type ExternalContactAddInterceptRuleResponse = StatusResponse & { "rule_id"?: JSONValue }
+export type ExternalContactAddInterceptRuleParams = { "rule_name": string; "word_list": Array<string>; "semantics_list"?: Array<number>; "intercept_type": 1 | 2; "applicable_range": { "user_list"?: Array<string>; "department_list"?: Array<number> } & Record<string,JSONValue> }
+/** 新建敏感词规则的返回值。 */
+export type ExternalContactAddInterceptRuleResponse = StatusResponse & { "rule_id"?: string | null }
 /** 创建发表任务。text 和 attachments 至少提供一项。 */
-export type ExternalContactAddMomentTaskParams = AtLeastOne<{ "text"?: { "content": string } & Record<string,unknown>; "attachments"?: Array<{ "msgtype"?: string; "image"?: { "media_id"?: string; "pic_url"?: string } & Record<string,unknown>; "link"?: { "title"?: string; "url"?: string; "desc"?: string; "picurl"?: string; "media_id"?: string } & Record<string,unknown>; "miniprogram"?: { "title"?: string; "pic_media_id"?: string; "appid"?: string; "page"?: string } & Record<string,unknown>; "video"?: { "media_id": string } & Record<string,unknown>; "file"?: { "media_id": string } & Record<string,unknown> } & Record<string,unknown>>; "visible_range"?: { "sender_list"?: { "user_list"?: Array<string>; "department_list"?: Array<number> } & Record<string,unknown>; "external_contact_list"?: { "tag_list"?: Array<string> } & Record<string,unknown> } & Record<string,unknown> }, "text" | "attachments">
-export type ExternalContactAddMomentTaskResponse = StatusResponse & { "jobid"?: JSONValue }
+export type ExternalContactAddMomentTaskParams = AtLeastOne<{ "text"?: { "content": string } & Record<string,JSONValue>; "attachments"?: Array<{
+/** 消息类型。 */
+"msgtype"?: string; "image"?: {
+/** 素材 ID。 */
+"media_id"?: string; "pic_url"?: string } & Record<string,JSONValue>; "link"?: { "title"?: string; "url"?: string; "desc"?: string; "picurl"?: string;
+/** 素材 ID。 */
+"media_id"?: string } & Record<string,JSONValue>; "miniprogram"?: { "title"?: string; "pic_media_id"?: string; "appid"?: string; "page"?: string } & Record<string,JSONValue>; "video"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue>; "file"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue> } & Record<string,JSONValue>>; "visible_range"?: { "sender_list"?: { "user_list"?: Array<string>; "department_list"?: Array<number> } & Record<string,JSONValue>; "external_contact_list"?: { "tag_list"?: Array<string> } & Record<string,JSONValue> } & Record<string,JSONValue> }, "text" | "attachments">
+/** 创建发表任务的返回值。 */
+export type ExternalContactAddMomentTaskResponse = StatusResponse & { "jobid"?: string | null }
 /** 创建企业群发。text 和 attachments 至少提供一项。 */
-export type ExternalContactAddMsgTemplateParams = AtLeastOne<{ "chat_type"?: "single" | "group"; "external_userid"?: Array<string>; "chat_id_list"?: Array<string>; "tag_filter"?: { "group_list"?: Array<{ "tag_list"?: Array<string> } & Record<string,unknown>> } & Record<string,unknown>; "sender"?: string; "allow_select"?: boolean; "text"?: { "content": string } & Record<string,unknown>; "attachments"?: Array<{ "msgtype"?: string; "image"?: { "media_id"?: string; "pic_url"?: string } & Record<string,unknown>; "link"?: { "title"?: string; "url"?: string; "desc"?: string; "picurl"?: string; "media_id"?: string } & Record<string,unknown>; "miniprogram"?: { "title"?: string; "pic_media_id"?: string; "appid"?: string; "page"?: string } & Record<string,unknown>; "video"?: { "media_id": string } & Record<string,unknown>; "file"?: { "media_id": string } & Record<string,unknown> } & Record<string,unknown>> }, "text" | "attachments">
-export type ExternalContactAddMsgTemplateResponse = StatusResponse & { "fail_list"?: JSONValue; "msgid"?: JSONValue }
+export type ExternalContactAddMsgTemplateParams = AtLeastOne<{ "chat_type"?: "single" | "group"; "external_userid"?: Array<string>; "chat_id_list"?: Array<string>; "tag_filter"?: { "group_list"?: Array<{ "tag_list"?: Array<string> } & Record<string,JSONValue>> } & Record<string,JSONValue>; "sender"?: string; "allow_select"?: boolean; "text"?: { "content": string } & Record<string,JSONValue>; "attachments"?: Array<{
+/** 消息类型。 */
+"msgtype"?: string; "image"?: {
+/** 素材 ID。 */
+"media_id"?: string; "pic_url"?: string } & Record<string,JSONValue>; "link"?: { "title"?: string; "url"?: string; "desc"?: string; "picurl"?: string;
+/** 素材 ID。 */
+"media_id"?: string } & Record<string,JSONValue>; "miniprogram"?: { "title"?: string; "pic_media_id"?: string; "appid"?: string; "page"?: string } & Record<string,JSONValue>; "video"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue>; "file"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue> } & Record<string,JSONValue>> }, "text" | "attachments">
+/** 创建企业群发的返回值。 */
+export type ExternalContactAddMsgTemplateResponse = StatusResponse & { "fail_list"?: Array<string> | null;
+/** 消息 ID。 */
+"msgid"?: string | null }
 /** 批量导入家长 */
 export type ExternalContactAddPendingSubsciberParams = { "pending_info": Array<Record<string,JSONValue>> }
-export type ExternalContactAddPendingSubsciberResponse = StatusResponse & { "fail_list"?: JSONValue }
+/** 批量导入家长的返回值。 */
+export type ExternalContactAddPendingSubsciberResponse = StatusResponse & { "fail_list"?: Array<{ "student_name"?: string; "mobile"?: string; "foreign_key"?: string; "errcode"?: number; "errmsg"?: string } & Record<string,unknown>> | null }
 /** 创建商品图册 */
-export type ExternalContactAddProductAlbumParams = { "description": string; "price": number; "product_sn"?: string; "attachments": Array<{ "type"?: string; "image"?: { "media_id"?: string; "pic_url"?: string } & Record<string,unknown> } & Record<string,unknown>> }
-export type ExternalContactAddProductAlbumResponse = StatusResponse & { "product_id"?: JSONValue }
+export type ExternalContactAddProductAlbumParams = { "description": string;
+/** 最小值 0，最大值 5000000。 */
+"price": number; "product_sn"?: string; "attachments": Array<{ "type"?: string; "image"?: {
+/** 素材 ID。 */
+"media_id"?: string; "pic_url"?: string } & Record<string,JSONValue> } & Record<string,JSONValue>> }
+/** 创建商品图册的返回值。 */
+export type ExternalContactAddProductAlbumResponse = StatusResponse & { "product_id"?: string | null }
 /** 为指定规则组创建企业客户标签 */
-export type ExternalContactAddStrategyTagParams = { "strategy_id": number; "group_id"?: string; "group_name"?: string; "order"?: number; "tag"?: Array<{ "name": string; "order"?: number } & Record<string,unknown>> }
-export type ExternalContactAddStrategyTagResponse = StatusResponse & { "tag_group"?: JSONValue }
+export type ExternalContactAddStrategyTagParams = { "strategy_id": number; "group_id"?: string; "group_name"?: string; "order"?: number; "tag"?: Array<{ "name": string; "order"?: number } & Record<string,JSONValue>> }
+/** 为指定规则组创建企业客户标签的返回值。 */
+export type ExternalContactAddStrategyTagResponse = StatusResponse & { "tag_group"?: { "group_id"?: string; "group_name"?: string; "create_time"?: number; "order"?: number; "tag"?: Array<{ "id"?: string; "name"?: string; "create_time"?: number; "order"?: number } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 批量获取客户详情 */
-export type ExternalContactBatchGetByUserParams = { "userid_list": Array<string>; "cursor"?: string; "limit"?: number }
-export type ExternalContactBatchGetByUserResponse = StatusResponse & { "external_contact_list"?: JSONValue; "next_cursor"?: JSONValue; "fail_info"?: JSONValue }
+export type ExternalContactBatchGetByUserParams = { "userid_list": Array<string>;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 批量获取客户详情的返回值。 */
+export type ExternalContactBatchGetByUserResponse = StatusResponse & { "external_contact_list"?: Array<{ "external_contact"?: { "external_userid"?: string; "name"?: string; "position"?: string; "avatar"?: string; "corp_name"?: string; "corp_full_name"?: string; "type"?: number; "gender"?: number; "unionid"?: string; "external_profile"?: { "external_attr"?: Array<{ "type"?: number; "name"?: string; "text"?: { "value"?: string } & Record<string,unknown>; "web"?: { "url"?: string; "title"?: string } & Record<string,unknown>; "miniprogram"?: { "appid"?: string; "title"?: string; "pagepath"?: string } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown> } & Record<string,unknown>; "follow_info"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string; "remark"?: string; "description"?: string; "createtime"?: number; "tag_id"?: Array<string>; "remark_corp_name"?: string; "remark_mobiles"?: Array<string>; "oper_userid"?: string; "add_way"?: number; "wechat_channels"?: { "nickname"?: string; "source"?: number } & Record<string,unknown>; "state"?: string } & Record<string,unknown> } & Record<string,unknown>> | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "fail_info"?: { "unlicensed_userid_list"?: Array<string> } & Record<string,unknown> | null }
 /** 手机号转外部联系人ID */
 export type ExternalContactBatchToExternalUserIdParams = { "mobiles": Array<string> }
-export type ExternalContactBatchToExternalUserIdResponse = StatusResponse & { "success_list"?: JSONValue; "fail_list"?: JSONValue }
+/** 手机号转外部联系人ID的返回值。 */
+export type ExternalContactBatchToExternalUserIdResponse = StatusResponse & { "success_list"?: Array<{ "mobile"?: string; "external_userid"?: string } & Record<string,unknown>> | null; "fail_list"?: Array<{ "errcode"?: number; "errmsg"?: string; "mobile"?: string } & Record<string,unknown>> | null }
 /** 停止企业群发 */
-export type ExternalContactCancelGroupMsgSendParams = { "msgid": string }
+export type ExternalContactCancelGroupMsgSendParams = {
+/** 消息 ID。 */
+"msgid": string }
+/** 停止企业群发的返回值。 */
 export type ExternalContactCancelGroupMsgSendResponse = StatusResponse & {  }
 /** 停止发表企业朋友圈 */
 export type ExternalContactCancelMomentTaskParams = { "moment_id": string }
+/** 停止发表企业朋友圈的返回值。 */
 export type ExternalContactCancelMomentTaskResponse = StatusResponse & {  }
 /** 检查用户是否配置了客户联系功能使用权限 */
-export type ExternalContactCheckFollowUserParams = { "userid"?: Array<string>; "partyid"?: Array<number> }
-export type ExternalContactCheckFollowUserResponse = StatusResponse & { "authorized"?: JSONValue; "unauthorized"?: JSONValue }
+export type ExternalContactCheckFollowUserParams = {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string>; "partyid"?: Array<number> }
+/** 检查用户是否配置了客户联系功能使用权限的返回值。 */
+export type ExternalContactCheckFollowUserResponse = StatusResponse & { "authorized"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string> } & Record<string,unknown> | null; "unauthorized"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string>; "partyid"?: Array<number | string> } & Record<string,unknown> | null }
 /** 结束临时会话 */
-export type ExternalContactCloseTempChatParams = { "userid": string; "external_userid": string }
+export type ExternalContactCloseTempChatParams = {
+/** 成员账号（UserID）。 */
+"userid": string; "external_userid": string }
+/** 结束临时会话的返回值。 */
 export type ExternalContactCloseTempChatResponse = StatusResponse & {  }
 /** 获取已服务的外部联系人 */
-export type ExternalContactContactListParams = { "cursor"?: string; "limit"?: number }
-export type ExternalContactContactListResponse = StatusResponse & { "info_list"?: JSONValue; "next_cursor"?: JSONValue }
+export type ExternalContactContactListParams = {
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取已服务的外部联系人的返回值。 */
+export type ExternalContactContactListResponse = StatusResponse & { "info_list"?: Array<{ "is_customer"?: boolean; "name"?: string; "tmp_openid"?: string; "follow_userid"?: string; "chat_name"?: string; "add_time"?: number; "external_userid"?: string; "chat_id"?: string } & Record<string,unknown>> | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 外部联系人openid转换 */
 export type ExternalContactConvertToOpenIdParams = { "external_userid": string }
-export type ExternalContactConvertToOpenIdResponse = StatusResponse & {  }
+/** 外部联系人openid转换的返回值。 */
+export type ExternalContactConvertToOpenIdResponse = StatusResponse & { "openid"?: string }
 /** 创建获客链接 */
-export type ExternalContactCustomerAcquisitionCreateLinkParams = { "link_name": string; "range"?: { "user_list"?: Array<string>; "department_list"?: Array<number> } & Record<string,unknown>; "skip_verify"?: boolean; "priority_option"?: { "priority_type"?: number; "priority_userid_list"?: Array<string> } & Record<string,unknown>; "mark_source"?: boolean }
-export type ExternalContactCustomerAcquisitionCreateLinkResponse = StatusResponse & { "link"?: JSONValue }
+export type ExternalContactCustomerAcquisitionCreateLinkParams = { "link_name": string; "range"?: { "user_list"?: Array<string>; "department_list"?: Array<number> } & Record<string,JSONValue>; "skip_verify"?: boolean; "priority_option"?: { "priority_type"?: number; "priority_userid_list"?: Array<string> } & Record<string,JSONValue>; "mark_source"?: boolean }
+/** 创建获客链接的返回值。 */
+export type ExternalContactCustomerAcquisitionCreateLinkResponse = StatusResponse & { "link"?: { "link_id"?: string; "link_name"?: string; "url"?: string; "create_time"?: number } & Record<string,unknown> | null }
 /** 生成代支付key */
 export type ExternalContactCustomerAcquisitionCreateOnceKeyParams = { "link_id": string; "key_num"?: number }
-export type ExternalContactCustomerAcquisitionCreateOnceKeyResponse = StatusResponse & { "keys"?: JSONValue }
+/** 生成代支付key的返回值。 */
+export type ExternalContactCustomerAcquisitionCreateOnceKeyResponse = StatusResponse & { "keys"?: Array<string> | null }
 /** 获取由获客链接添加的客户信息 */
-export type ExternalContactCustomerAcquisitionCustomerParams = { "link_id": string; "limit"?: number; "cursor"?: string }
-export type ExternalContactCustomerAcquisitionCustomerResponse = StatusResponse & { "customer_list"?: JSONValue; "next_cursor"?: JSONValue }
+export type ExternalContactCustomerAcquisitionCustomerParams = { "link_id": string;
+/** 每页条数。 */
+"limit"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string }
+/** 获取由获客链接添加的客户信息的返回值。 */
+export type ExternalContactCustomerAcquisitionCustomerResponse = StatusResponse & { "customer_list"?: Array<{ "external_userid"?: string;
+/** 成员账号（UserID）。 */
+"userid"?: string; "chat_status"?: number; "state"?: string } & Record<string,unknown>> | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 删除获客链接 */
 export type ExternalContactCustomerAcquisitionDeleteLinkParams = { "link_id": string }
+/** 删除获客链接的返回值。 */
 export type ExternalContactCustomerAcquisitionDeleteLinkResponse = StatusResponse & {  }
 /** 获取获客链接详情 */
 export type ExternalContactCustomerAcquisitionGetParams = { "link_id": string; "extra"?: string }
-export type ExternalContactCustomerAcquisitionGetResponse = StatusResponse & { "link"?: JSONValue; "range"?: JSONValue; "priority_option"?: JSONValue }
+/** 获取获客链接详情的返回值。 */
+export type ExternalContactCustomerAcquisitionGetResponse = StatusResponse & { "link"?: { "link_name"?: string; "url"?: string; "create_time"?: number; "skip_verify"?: boolean; "mark_source"?: boolean } & Record<string,unknown> | null; "range"?: { "user_list"?: Array<string>; "department_list"?: Array<number> } & Record<string,unknown> | null; "priority_option"?: { "priority_type"?: number; "priority_userid_list"?: Array<string> } & Record<string,unknown> | null }
 /** 获取成员多次收消息详情 */
 export type ExternalContactCustomerAcquisitionGetChatInfoParams = { "chat_key": string }
-export type ExternalContactCustomerAcquisitionGetChatInfoResponse = StatusResponse & { "userid"?: JSONValue; "external_userid"?: JSONValue; "chat_info"?: JSONValue }
-export type ExternalContactCustomerAcquisitionGetCompAuthInfoResponse = StatusResponse & { "pay_mode"?: JSONValue; "price"?: JSONValue; "link_auth_mode"?: JSONValue; "auth_apps"?: JSONValue }
+/** 获取成员多次收消息详情的返回值。 */
+export type ExternalContactCustomerAcquisitionGetChatInfoResponse = StatusResponse & {
+/** 成员账号（UserID）。 */
+"userid"?: string | null; "external_userid"?: string | null; "chat_info"?: { "recv_msg_cnt"?: number; "link_id"?: string; "state"?: string } & Record<string,unknown> | null }
+/** 获取组件授权信息的返回值。 */
+export type ExternalContactCustomerAcquisitionGetCompAuthInfoResponse = StatusResponse & { "pay_mode"?: number | null; "price"?: number | null; "link_auth_mode"?: number | null; "auth_apps"?: Array<{
+/** 应用 ID（AgentId）。 */
+"agentid"?: number } & Record<string,unknown>> | null }
 /** 获取获客链接列表 */
-export type ExternalContactCustomerAcquisitionListLinkParams = { "limit"?: number; "cursor"?: string }
-export type ExternalContactCustomerAcquisitionListLinkResponse = StatusResponse & { "link_id_list"?: JSONValue; "next_cursor"?: JSONValue }
+export type ExternalContactCustomerAcquisitionListLinkParams = {
+/** 每页条数。 */
+"limit"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string }
+/** 获取获客链接列表的返回值。 */
+export type ExternalContactCustomerAcquisitionListLinkResponse = StatusResponse & { "link_id_list"?: Array<string> | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 查询链接使用详情 */
 export type ExternalContactCustomerAcquisitionStatisticParams = { "link_id": string; "start_time": number; "end_time": number }
-export type ExternalContactCustomerAcquisitionStatisticResponse = StatusResponse & { "click_link_customer_cnt"?: JSONValue; "new_customer_cnt"?: JSONValue }
+/** 查询链接使用详情的返回值。 */
+export type ExternalContactCustomerAcquisitionStatisticResponse = StatusResponse & { "click_link_customer_cnt"?: number | null; "new_customer_cnt"?: number | null }
 /** 编辑获客链接 */
-export type ExternalContactCustomerAcquisitionUpdateLinkParams = { "link_id": string; "link_name"?: string; "range"?: { "user_list"?: Array<string>; "department_list"?: Array<number> } & Record<string,unknown>; "skip_verify"?: boolean; "priority_option"?: { "priority_type"?: number; "priority_userid_list"?: Array<string> } & Record<string,unknown>; "mark_source"?: boolean }
+export type ExternalContactCustomerAcquisitionUpdateLinkParams = { "link_id": string; "link_name"?: string; "range"?: { "user_list"?: Array<string>; "department_list"?: Array<number> } & Record<string,JSONValue>; "skip_verify"?: boolean; "priority_option"?: { "priority_type"?: number; "priority_userid_list"?: Array<string> } & Record<string,JSONValue>; "mark_source"?: boolean }
+/** 编辑获客链接的返回值。 */
 export type ExternalContactCustomerAcquisitionUpdateLinkResponse = StatusResponse & {  }
-export type ExternalContactCustomerAcquisitionAppGetPermitResponse = StatusResponse & { "user_list"?: JSONValue; "department_list"?: Array<number> | null; "tag_list"?: Array<number> | null }
-export type ExternalContactCustomerAcquisitionQuotaResponse = StatusResponse & { "total"?: JSONValue; "balance"?: JSONValue; "quota_list"?: JSONValue }
+/** 获取客户可建联成员的返回值。 */
+export type ExternalContactCustomerAcquisitionAppGetPermitResponse = StatusResponse & { "user_list"?: Array<number | string> | null; "department_list"?: Array<number> | null; "tag_list"?: Array<number> | null }
+/** 查询剩余使用量的返回值。 */
+export type ExternalContactCustomerAcquisitionQuotaResponse = StatusResponse & { "total"?: number | null; "balance"?: number | null; "quota_list"?: Array<{ "expire_date"?: number; "balance"?: number } & Record<string,unknown>> | null }
 /** 创建新的规则组 */
-export type ExternalContactCustomerStrategyCreateParams = { "parent_id"?: number; "strategy_name": string; "admin_list": Array<string>; "privilege"?: { "view_customer_list"?: boolean; "view_customer_data"?: boolean; "view_room_list"?: boolean; "contact_me"?: boolean; "join_room"?: boolean; "share_customer"?: boolean; "oper_resign_customer"?: boolean; "oper_resign_group"?: boolean; "send_customer_msg"?: boolean; "edit_welcome_msg"?: boolean; "view_behavior_data"?: boolean; "view_room_data"?: boolean; "send_group_msg"?: boolean; "room_deduplication"?: boolean; "rapid_reply"?: boolean; "onjob_customer_transfer"?: boolean; "edit_anti_spam_rule"?: boolean; "export_customer_list"?: boolean; "export_customer_data"?: boolean; "export_customer_group_list"?: boolean; "manage_customer_tag"?: boolean } & Record<string,unknown>; "range"?: Array<{ "type"?: number; "userid"?: string; "partyid"?: number } & Record<string,unknown>> }
-export type ExternalContactCustomerStrategyCreateResponse = StatusResponse & { "strategy_id"?: JSONValue }
+export type ExternalContactCustomerStrategyCreateParams = { "parent_id"?: number; "strategy_name": string; "admin_list": Array<string>; "privilege"?: { "view_customer_list"?: boolean; "view_customer_data"?: boolean; "view_room_list"?: boolean; "contact_me"?: boolean; "join_room"?: boolean; "share_customer"?: boolean; "oper_resign_customer"?: boolean; "oper_resign_group"?: boolean; "send_customer_msg"?: boolean; "edit_welcome_msg"?: boolean; "view_behavior_data"?: boolean; "view_room_data"?: boolean; "send_group_msg"?: boolean; "room_deduplication"?: boolean; "rapid_reply"?: boolean; "onjob_customer_transfer"?: boolean; "edit_anti_spam_rule"?: boolean; "export_customer_list"?: boolean; "export_customer_data"?: boolean; "export_customer_group_list"?: boolean; "manage_customer_tag"?: boolean } & Record<string,JSONValue>; "range"?: Array<{ "type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "partyid"?: number } & Record<string,JSONValue>> }
+/** 创建新的规则组的返回值。 */
+export type ExternalContactCustomerStrategyCreateResponse = StatusResponse & { "strategy_id"?: number | string | null }
 /** 删除规则组 */
 export type ExternalContactCustomerStrategyDelParams = { "strategy_id": number }
+/** 删除规则组的返回值。 */
 export type ExternalContactCustomerStrategyDelResponse = StatusResponse & {  }
 /** 编辑规则组及其管理范围 */
-export type ExternalContactCustomerStrategyEditParams = { "strategy_id": number; "strategy_name"?: string; "admin_list"?: Array<string>; "privilege"?: { "view_customer_list"?: boolean; "view_customer_data"?: boolean; "view_room_list"?: boolean; "contact_me"?: boolean; "join_room"?: boolean; "share_customer"?: boolean; "oper_resign_customer"?: boolean; "oper_resign_group"?: boolean; "send_customer_msg"?: boolean; "edit_welcome_msg"?: boolean; "view_behavior_data"?: boolean; "view_room_data"?: boolean; "send_group_msg"?: boolean; "room_deduplication"?: boolean; "rapid_reply"?: boolean; "onjob_customer_transfer"?: boolean; "edit_anti_spam_rule"?: boolean; "export_customer_list"?: boolean; "export_customer_data"?: boolean; "export_customer_group_list"?: boolean; "manage_customer_tag"?: boolean } & Record<string,unknown>; "range_add"?: Array<{ "type"?: number; "userid"?: string; "partyid"?: number } & Record<string,unknown>>; "range_del"?: Array<{ "type"?: number; "userid"?: string; "partyid"?: number } & Record<string,unknown>> }
+export type ExternalContactCustomerStrategyEditParams = { "strategy_id": number; "strategy_name"?: string; "admin_list"?: Array<string>; "privilege"?: { "view_customer_list"?: boolean; "view_customer_data"?: boolean; "view_room_list"?: boolean; "contact_me"?: boolean; "join_room"?: boolean; "share_customer"?: boolean; "oper_resign_customer"?: boolean; "oper_resign_group"?: boolean; "send_customer_msg"?: boolean; "edit_welcome_msg"?: boolean; "view_behavior_data"?: boolean; "view_room_data"?: boolean; "send_group_msg"?: boolean; "room_deduplication"?: boolean; "rapid_reply"?: boolean; "onjob_customer_transfer"?: boolean; "edit_anti_spam_rule"?: boolean; "export_customer_list"?: boolean; "export_customer_data"?: boolean; "export_customer_group_list"?: boolean; "manage_customer_tag"?: boolean } & Record<string,JSONValue>; "range_add"?: Array<{ "type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "partyid"?: number } & Record<string,JSONValue>>; "range_del"?: Array<{ "type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "partyid"?: number } & Record<string,JSONValue>> }
+/** 编辑规则组及其管理范围的返回值。 */
 export type ExternalContactCustomerStrategyEditResponse = StatusResponse & {  }
 /** 获取规则组详情 */
 export type ExternalContactCustomerStrategyGetParams = { "strategy_id": number }
-export type ExternalContactCustomerStrategyGetResponse = StatusResponse & { "strategy"?: JSONValue }
+/** 获取规则组详情的返回值。 */
+export type ExternalContactCustomerStrategyGetResponse = StatusResponse & { "strategy"?: { "strategy_id"?: number | string; "parent_id"?: number | string; "strategy_name"?: string; "create_time"?: number; "admin_list"?: Array<string>; "privilege"?: { "view_customer_list"?: boolean; "view_customer_data"?: boolean; "view_room_list"?: boolean; "contact_me"?: boolean; "join_room"?: boolean; "share_customer"?: boolean; "oper_resign_customer"?: boolean; "oper_resign_group"?: boolean; "send_customer_msg"?: boolean; "edit_welcome_msg"?: boolean; "view_behavior_data"?: boolean; "view_room_data"?: boolean; "send_group_msg"?: boolean; "room_deduplication"?: boolean; "rapid_reply"?: boolean; "onjob_customer_transfer"?: boolean; "edit_anti_spam_rule"?: boolean; "export_customer_list"?: boolean; "export_customer_data"?: boolean; "export_customer_group_list"?: boolean; "manage_customer_tag"?: boolean } & Record<string,unknown> } & Record<string,unknown> | null }
 /** 获取规则组管理范围 */
-export type ExternalContactCustomerStrategyGetRangeParams = { "strategy_id": number; "cursor"?: string; "limit"?: number }
-export type ExternalContactCustomerStrategyGetRangeResponse = StatusResponse & { "range"?: JSONValue; "next_cursor"?: JSONValue }
+export type ExternalContactCustomerStrategyGetRangeParams = { "strategy_id": number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取规则组管理范围的返回值。 */
+export type ExternalContactCustomerStrategyGetRangeResponse = StatusResponse & { "range"?: Array<{ "type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "partyid"?: number | string } & Record<string,unknown>> | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 获取规则组列表 */
-export type ExternalContactCustomerStrategyListParams = { "cursor"?: string; "limit"?: number }
-export type ExternalContactCustomerStrategyListResponse = StatusResponse & { "strategy"?: JSONValue; "next_cursor"?: JSONValue }
+export type ExternalContactCustomerStrategyListParams = {
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取规则组列表的返回值。 */
+export type ExternalContactCustomerStrategyListResponse = StatusResponse & { "strategy"?: Array<{ "strategy_id"?: number | string } & Record<string,unknown>> | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 删除企业已配置的「联系我」方式 */
 export type ExternalContactDelContactWayParams = { "config_id": string }
+/** 删除企业已配置的「联系我」方式的返回值。 */
 export type ExternalContactDelContactWayResponse = StatusResponse & {  }
 /** 删除企业客户或班级标签。tag_id 和 group_id 至少提供一项。 */
-export type ExternalContactDelCorpTagParams = AtLeastOne<{ "tag_id"?: Array<string>; "group_id"?: Array<string>; "agentid"?: number }, "tag_id" | "group_id">
+export type ExternalContactDelCorpTagParams = AtLeastOne<{ "tag_id"?: Array<string>; "group_id"?: Array<string>;
+/** 应用 ID（AgentId）。 */
+"agentid"?: number }, "tag_id" | "group_id">
+/** 删除企业客户或班级标签的返回值。 */
 export type ExternalContactDelCorpTagResponse = StatusResponse & {  }
 /** 删除规则配置 */
 export type ExternalContactDelFollowRuleParams = { "rule_id": number }
+/** 删除规则配置的返回值。 */
 export type ExternalContactDelFollowRuleResponse = StatusResponse & {  }
 /** 删除敏感词规则 */
 export type ExternalContactDelInterceptRuleParams = { "rule_id": string }
+/** 删除敏感词规则的返回值。 */
 export type ExternalContactDelInterceptRuleResponse = StatusResponse & {  }
 /** 批量删除家长 */
-export type ExternalContactDelPendingSubsciberParams = { "pending_info": Array<{ "student_name": string; "mobile": string } & Record<string,unknown>> }
+export type ExternalContactDelPendingSubsciberParams = { "pending_info": Array<{ "student_name": string; "mobile": string } & Record<string,JSONValue>> }
+/** 批量删除家长的返回值。 */
 export type ExternalContactDelPendingSubsciberResponse = StatusResponse & {  }
 /** 删除指定规则组下的企业客户标签。tag_id 和 group_id 至少提供一项。 */
 export type ExternalContactDelStrategyTagParams = AtLeastOne<{ "tag_id"?: Array<string>; "group_id"?: Array<string> }, "tag_id" | "group_id">
+/** 删除指定规则组下的企业客户标签的返回值。 */
 export type ExternalContactDelStrategyTagResponse = StatusResponse & {  }
 /** 删除商品图册 */
 export type ExternalContactDeleteProductAlbumParams = { "product_id": string }
+/** 删除商品图册的返回值。 */
 export type ExternalContactDeleteProductAlbumResponse = StatusResponse & {  }
 /** 编辑企业客户或班级标签 */
-export type ExternalContactEditCorpTagParams = { "id": string | Array<string>; "name"?: string; "order"?: number; "agentid"?: number }
+export type ExternalContactEditCorpTagParams = { "id": string | Array<string>; "name"?: string; "order"?: number;
+/** 应用 ID（AgentId）。 */
+"agentid"?: number }
+/** 编辑企业客户或班级标签的返回值。 */
 export type ExternalContactEditCorpTagResponse = StatusResponse & {  }
 /** 编辑规则配置 */
 export type ExternalContactEditFollowRuleParams = { "rule_id": number; "external_subscriber_range"?: Record<string,JSONValue>; "user_range"?: Record<string,JSONValue> }
+/** 编辑规则配置的返回值。 */
 export type ExternalContactEditFollowRuleResponse = StatusResponse & {  }
 /** 编辑指定规则组下的企业客户标签 */
 export type ExternalContactEditStrategyTagParams = { "id": string; "name"?: string; "order"?: number }
+/** 编辑指定规则组下的企业客户标签的返回值。 */
 export type ExternalContactEditStrategyTagResponse = StatusResponse & {  }
 /** 编辑已关注「学校通知」的家长 */
 export type ExternalContactEditSubscriberParams = { "external_userid": string; "tag_id"?: Array<string>; "remark"?: string; "remark_mobiles"?: Array<string> }
+/** 编辑已关注「学校通知」的家长的返回值。 */
 export type ExternalContactEditSubscriberResponse = StatusResponse & {  }
 /** external_userid转换 */
 export type ExternalContactFromServiceExternalUserIdParams = { "external_userid": string; "source_agentid": number }
-export type ExternalContactFromServiceExternalUserIdResponse = StatusResponse & { "external_userid"?: JSONValue }
+/** external_userid转换的返回值。 */
+export type ExternalContactFromServiceExternalUserIdResponse = StatusResponse & { "external_userid"?: string | null }
 /** 获取客户详情 */
-export type ExternalContactGetParams = { "external_userid": string; "cursor"?: string }
-export type ExternalContactGetResponse = StatusResponse & { "external_contact"?: JSONValue; "follow_user"?: JSONValue; "next_cursor"?: JSONValue }
+export type ExternalContactGetParams = {
+/** 最短 1 个字符。 */
+"external_userid": string;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string }
+/** 获取客户详情的返回值。 */
+export type ExternalContactGetResponse = StatusResponse & { "external_contact"?: { "external_userid"?: string; "name"?: string; "position"?: string; "avatar"?: string; "corp_name"?: string; "corp_full_name"?: string; "type"?: number; "gender"?: number; "unionid"?: string; "external_profile"?: { "external_attr"?: Array<{ "type"?: number; "name"?: string; "text"?: { "value"?: string } & Record<string,unknown>; "web"?: { "url"?: string; "title"?: string } & Record<string,unknown>; "miniprogram"?: { "appid"?: string; "title"?: string; "pagepath"?: string } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown> } & Record<string,unknown> | null; "follow_user"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "remark"?: string; "description"?: string; "createtime"?: number; "tags"?: Array<{ "group_name"?: string; "tag_name"?: string; "tag_id"?: string; "type"?: number } & Record<string,unknown>>; "remark_corp_name"?: string; "remark_mobiles"?: Array<string>; "oper_userid"?: string; "add_way"?: number; "wechat_channels"?: { "nickname"?: string; "source"?: number } & Record<string,unknown>; "state"?: string } & Record<string,unknown>> | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 获取企业已配置的「联系我」方式 */
 export type ExternalContactGetContactWayParams = { "config_id": string }
-export type ExternalContactGetContactWayResponse = StatusResponse & { "contact_way"?: JSONValue }
+/** 获取企业已配置的「联系我」方式的返回值。 */
+export type ExternalContactGetContactWayResponse = StatusResponse & { "contact_way"?: { "config_id"?: string; "type"?: number; "scene"?: number; "style"?: number; "remark"?: string; "skip_verify"?: boolean; "state"?: string; "qr_code"?: string; "user"?: Array<string>; "party"?: Array<number>; "is_temp"?: boolean; "expires_in"?: number; "chat_expires_in"?: number; "unionid"?: string; "mark_source"?: boolean; "conclusions"?: { "text"?: { "content"?: string } & Record<string,unknown>; "image"?: { "pic_url"?: string } & Record<string,unknown>; "link"?: { "title"?: string; "picurl"?: string; "desc"?: string; "url"?: string } & Record<string,unknown>; "miniprogram"?: { "title"?: string; "pic_media_id"?: string; "appid"?: string; "page"?: string } & Record<string,unknown> } & Record<string,unknown> } & Record<string,unknown> | null }
 /** 获取企业客户或班级标签库 */
 export type ExternalContactGetCorpTagListParams = { "tag_id"?: Array<string>; "group_id"?: Array<string> }
-export type ExternalContactGetCorpTagListResponse = StatusResponse & { "tag_group"?: JSONValue }
-export type ExternalContactGetFollowUserListResponse = StatusResponse & { "follow_user"?: JSONValue }
+/** 获取企业客户或班级标签库的返回值。 */
+export type ExternalContactGetCorpTagListResponse = StatusResponse & { "tag_group"?: Array<{ "group_id"?: string; "group_name"?: string; "create_time"?: number; "order"?: number; "deleted"?: boolean; "tag"?: Array<{ "id"?: string; "name"?: string; "create_time"?: number; "deleted"?: boolean; "order"?: number | string } & Record<string,unknown>> } & Record<string,unknown>> | null }
+/** 获取配置了客户联系功能的成员列表的返回值。 */
+export type ExternalContactGetFollowUserListResponse = StatusResponse & { "follow_user"?: Array<string> | null }
 /** 获取群发记录列表 */
-export type ExternalContactGetGroupMsgListV2Params = { "chat_type"?: "single" | "group"; "start_time": number; "end_time": number; "creator"?: string; "filter_type"?: 0 | 1 | 2; "limit"?: number; "cursor"?: string }
-export type ExternalContactGetGroupMsgListV2Response = StatusResponse & { "next_cursor"?: JSONValue; "group_msg_list"?: JSONValue }
+export type ExternalContactGetGroupMsgListV2Params = { "chat_type"?: "single" | "group"; "start_time": number; "end_time": number; "creator"?: string; "filter_type"?: 0 | 1 | 2;
+/** 每页条数。 */
+"limit"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string }
+/** 获取群发记录列表的返回值。 */
+export type ExternalContactGetGroupMsgListV2Response = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "group_msg_list"?: Array<{
+/** 消息 ID。 */
+"msgid"?: string; "creator"?: string; "create_time"?: string; "create_type"?: number; "text"?: { "content"?: string } & Record<string,unknown>; "attachments"?: Array<{
+/** 消息类型。 */
+"msgtype"?: string; "image"?: {
+/** 素材 ID。 */
+"media_id"?: string; "pic_url"?: string } & Record<string,unknown>; "link"?: { "title"?: string; "picurl"?: string; "desc"?: string; "url"?: string } & Record<string,unknown>; "miniprogram"?: { "title"?: string; "appid"?: string; "page"?: string } & Record<string,unknown>; "video"?: {
+/** 素材 ID。 */
+"media_id"?: string } & Record<string,unknown>; "file"?: {
+/** 素材 ID。 */
+"media_id"?: string } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 获取企业群发成员执行结果 */
-export type ExternalContactGetGroupMsgSendResultParams = { "msgid": string; "userid": string; "limit"?: number; "cursor"?: string }
-export type ExternalContactGetGroupMsgSendResultResponse = StatusResponse & { "next_cursor"?: JSONValue; "send_list"?: JSONValue }
+export type ExternalContactGetGroupMsgSendResultParams = {
+/** 消息 ID。 */
+"msgid": string;
+/** 成员账号（UserID）。 */
+"userid": string;
+/** 每页条数。 */
+"limit"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string }
+/** 获取企业群发成员执行结果的返回值。 */
+export type ExternalContactGetGroupMsgSendResultResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "send_list"?: Array<{ "external_userid"?: string; "chat_id"?: string;
+/** 成员账号（UserID）。 */
+"userid"?: string; "status"?: number; "send_time"?: number } & Record<string,unknown>> | null }
 /** 获取群发成员发送任务列表 */
-export type ExternalContactGetGroupMsgTaskParams = { "msgid": string; "limit"?: number; "cursor"?: string }
-export type ExternalContactGetGroupMsgTaskResponse = StatusResponse & { "next_cursor"?: JSONValue; "task_list"?: JSONValue }
+export type ExternalContactGetGroupMsgTaskParams = {
+/** 消息 ID。 */
+"msgid": string;
+/** 每页条数。 */
+"limit"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string }
+/** 获取群发成员发送任务列表的返回值。 */
+export type ExternalContactGetGroupMsgTaskResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "task_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "status"?: number; "send_time"?: number } & Record<string,unknown>> | null }
 /** 获取敏感词规则详情 */
 export type ExternalContactGetInterceptRuleParams = { "rule_id": string }
-export type ExternalContactGetInterceptRuleResponse = StatusResponse & { "rule"?: JSONValue }
-export type ExternalContactGetInterceptRuleListResponse = StatusResponse & { "rule_list"?: JSONValue }
+/** 获取敏感词规则详情的返回值。 */
+export type ExternalContactGetInterceptRuleResponse = StatusResponse & { "rule"?: { "rule_id"?: number | string; "rule_name"?: string; "word_list"?: Array<string>; "semantics_list"?: Array<number>; "intercept_type"?: number; "applicable_range"?: { "user_list"?: Array<string>; "department_list"?: Array<number> } & Record<string,unknown>; "create_time"?: number; "extra_rule"?: { "semantics_list"?: Array<number> } & Record<string,unknown> } & Record<string,unknown> | null }
+/** 获取敏感词规则列表的返回值。 */
+export type ExternalContactGetInterceptRuleListResponse = StatusResponse & { "rule_list"?: Array<{ "rule_id"?: string; "rule_name"?: string; "create_time"?: number } & Record<string,unknown>> | null }
 /** 获取客户朋友圈的互动数据 */
-export type ExternalContactGetMomentCommentsParams = { "moment_id": string; "userid": string }
-export type ExternalContactGetMomentCommentsResponse = StatusResponse & { "comment_list"?: JSONValue; "like_list"?: JSONValue }
+export type ExternalContactGetMomentCommentsParams = { "moment_id": string;
+/** 成员账号（UserID）。 */
+"userid": string }
+/** 获取客户朋友圈的互动数据的返回值。 */
+export type ExternalContactGetMomentCommentsResponse = StatusResponse & { "comment_list"?: Array<{ "external_userid"?: string; "create_time"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>> | null; "like_list"?: Array<{ "external_userid"?: string; "create_time"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>> | null }
 /** 获取客户朋友圈发表时选择的可见范围 */
-export type ExternalContactGetMomentCustomerListParams = { "moment_id": string; "userid": string; "cursor"?: string; "limit"?: number }
-export type ExternalContactGetMomentCustomerListResponse = StatusResponse & { "next_cursor"?: JSONValue; "customer_list"?: JSONValue }
+export type ExternalContactGetMomentCustomerListParams = { "moment_id": string;
+/** 成员账号（UserID）。 */
+"userid": string;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取客户朋友圈发表时选择的可见范围的返回值。 */
+export type ExternalContactGetMomentCustomerListResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "customer_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "external_userid"?: string } & Record<string,unknown>> | null }
 /** 获取企业全部的发表列表 */
-export type ExternalContactGetMomentListParams = { "start_time": number; "end_time": number; "creator"?: string; "filter_type"?: 0 | 1 | 2; "cursor"?: string; "limit"?: number }
-export type ExternalContactGetMomentListResponse = StatusResponse & { "next_cursor"?: JSONValue; "moment_list"?: JSONValue }
+export type ExternalContactGetMomentListParams = { "start_time": number; "end_time": number; "creator"?: string; "filter_type"?: 0 | 1 | 2;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取企业全部的发表列表的返回值。 */
+export type ExternalContactGetMomentListResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "moment_list"?: Array<{ "moment_id"?: string; "creator"?: string; "create_time"?: number; "create_type"?: number; "visible_type"?: number; "text"?: { "content"?: string } & Record<string,unknown>; "image"?: Array<{
+/** 素材 ID。 */
+"media_id"?: string } & Record<string,unknown>>; "video"?: {
+/** 素材 ID。 */
+"media_id"?: string; "thumb_media_id"?: string } & Record<string,unknown>; "link"?: { "title"?: string; "url"?: string } & Record<string,unknown>; "location"?: { "latitude"?: string; "longitude"?: string; "name"?: string } & Record<string,unknown> } & Record<string,unknown>> | null }
 /** 获取客户朋友圈发表后的可见客户列表 */
-export type ExternalContactGetMomentSendResultParams = { "moment_id": string; "userid": string; "cursor"?: string; "limit"?: number }
-export type ExternalContactGetMomentSendResultResponse = StatusResponse & { "next_cursor"?: JSONValue; "customer_list"?: JSONValue }
+export type ExternalContactGetMomentSendResultParams = { "moment_id": string;
+/** 成员账号（UserID）。 */
+"userid": string;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取客户朋友圈发表后的可见客户列表的返回值。 */
+export type ExternalContactGetMomentSendResultResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "customer_list"?: Array<{ "external_userid"?: string } & Record<string,unknown>> | null }
 /** 获取客户朋友圈企业发表的列表 */
-export type ExternalContactGetMomentTaskParams = { "moment_id": string; "cursor"?: string; "limit"?: number }
-export type ExternalContactGetMomentTaskResponse = StatusResponse & { "next_cursor"?: JSONValue; "task_list"?: JSONValue }
+export type ExternalContactGetMomentTaskParams = { "moment_id": string;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取客户朋友圈企业发表的列表的返回值。 */
+export type ExternalContactGetMomentTaskResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "task_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "publish_status"?: number } & Record<string,unknown>> | null }
 /** 获取任务创建结果 */
-export type ExternalContactGetMomentTaskResultParams = { "jobid": string }
-export type ExternalContactGetMomentTaskResultResponse = StatusResponse & { "status"?: JSONValue; "type"?: JSONValue; "result"?: JSONValue }
+export type ExternalContactGetMomentTaskResultParams = {
+/** 最短 1 个字符。 */
+"jobid": string }
+/** 获取任务创建结果的返回值。 */
+export type ExternalContactGetMomentTaskResultResponse = StatusResponse & { "status"?: number | null; "type"?: string | null; "result"?: { "errcode"?: number; "errmsg"?: string; "moment_id"?: string; "invalid_sender_list"?: { "user_list"?: Array<string>; "department_list"?: Array<number | string> } & Record<string,unknown>; "invalid_external_contact_list"?: { "tag_list"?: Array<string> } & Record<string,unknown> } & Record<string,unknown> | null }
 /** 转换external_userid */
 export type ExternalContactGetNewExternalUserIdParams = { "external_userid_list": Array<string> }
-export type ExternalContactGetNewExternalUserIdResponse = StatusResponse & { "external_userid"?: JSONValue; "new_external_userid"?: JSONValue }
+/** 转换external_userid的返回值。 */
+export type ExternalContactGetNewExternalUserIdResponse = StatusResponse & { "items"?: Array<{ "external_userid"?: string; "new_external_userid"?: string } & Record<string,unknown>> }
 /** 获取家长信息 */
 export type ExternalContactGetPendingSubsciberParams = { "foreign_key": string }
-export type ExternalContactGetPendingSubsciberResponse = StatusResponse & { "pending_info"?: JSONValue }
+/** 获取家长信息的返回值。 */
+export type ExternalContactGetPendingSubsciberResponse = StatusResponse & { "pending_info"?: Array<{ "student_name"?: string; "tag_id"?: string; "mobile"?: string; "relation"?: string; "foreign_key"?: string } & Record<string,unknown>> | null }
 /** 获取商品图册 */
 export type ExternalContactGetProductAlbumParams = { "product_id": string }
-export type ExternalContactGetProductAlbumResponse = StatusResponse & { "product"?: JSONValue }
+/** 获取商品图册的返回值。 */
+export type ExternalContactGetProductAlbumResponse = StatusResponse & { "product"?: { "product_id"?: string; "description"?: string; "price"?: number; "create_time"?: number; "product_sn"?: string; "attachments"?: Array<{ "type"?: string; "image"?: {
+/** 素材 ID。 */
+"media_id"?: string } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 获取商品图册列表 */
-export type ExternalContactGetProductAlbumListParams = { "limit"?: number; "cursor"?: string }
-export type ExternalContactGetProductAlbumListResponse = StatusResponse & { "next_cursor"?: JSONValue; "product_list"?: JSONValue }
+export type ExternalContactGetProductAlbumListParams = {
+/** 每页条数。 */
+"limit"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string }
+/** 获取商品图册列表的返回值。 */
+export type ExternalContactGetProductAlbumListResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "product_list"?: Array<{ "product_id"?: string; "description"?: string; "price"?: number; "product_sn"?: string; "attachments"?: Array<{ "type"?: string; "image"?: {
+/** 素材 ID。 */
+"media_id"?: string } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 获取指定规则组下的企业客户标签 */
 export type ExternalContactGetStrategyTagListParams = { "strategy_id"?: number; "tag_id"?: Array<string>; "group_id"?: Array<string> }
-export type ExternalContactGetStrategyTagListResponse = StatusResponse & { "tag_group"?: JSONValue }
-export type ExternalContactGetSubscribeModeResponse = StatusResponse & { "subscribe_mode"?: JSONValue }
-export type ExternalContactGetSubscribeQrCodeResponse = StatusResponse & { "qrcode_big"?: JSONValue; "qrcode_middle"?: JSONValue; "qrcode_thumb"?: JSONValue }
+/** 获取指定规则组下的企业客户标签的返回值。 */
+export type ExternalContactGetStrategyTagListResponse = StatusResponse & { "tag_group"?: Array<{ "group_id"?: string; "group_name"?: string; "create_time"?: number; "order"?: number; "strategy_id"?: number | string; "tag"?: Array<{ "id"?: string; "name"?: string; "create_time"?: number; "order"?: number } & Record<string,unknown>> } & Record<string,unknown>> | null }
+/** 获取关注「学校通知」的模式的返回值。 */
+export type ExternalContactGetSubscribeModeResponse = StatusResponse & { "subscribe_mode"?: number | null }
+/** 获取「学校通知」二维码的返回值。 */
+export type ExternalContactGetSubscribeQrCodeResponse = StatusResponse & { "qrcode_big"?: string | null; "qrcode_middle"?: string | null; "qrcode_thumb"?: string | null }
 /** 获取待分配的离职成员列表 */
-export type ExternalContactGetUnassignedListParams = { "cursor"?: string; "page_size"?: number; "page_id"?: number }
-export type ExternalContactGetUnassignedListResponse = StatusResponse & { "info"?: JSONValue; "is_last"?: JSONValue; "next_cursor"?: JSONValue }
+export type ExternalContactGetUnassignedListParams = {
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string; "page_size"?: number; "page_id"?: number }
+/** 获取待分配的离职成员列表的返回值。 */
+export type ExternalContactGetUnassignedListResponse = StatusResponse & { "info"?: Array<{ "handover_userid"?: string; "external_userid"?: string; "dimission_time"?: number } & Record<string,unknown>> | null; "is_last"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 获取「联系客户统计」数据 */
-export type ExternalContactGetUserBehaviorDataParams = { "userid"?: Array<string>; "partyid"?: Array<number>; "start_time": number; "end_time": number }
-export type ExternalContactGetUserBehaviorDataResponse = StatusResponse & { "behavior_data"?: JSONValue }
+export type ExternalContactGetUserBehaviorDataParams = {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string>; "partyid"?: Array<number>; "start_time": number; "end_time": number }
+/** 获取「联系客户统计」数据的返回值。 */
+export type ExternalContactGetUserBehaviorDataResponse = StatusResponse & { "behavior_data"?: Array<{ "stat_time"?: number; "chat_cnt"?: number; "message_cnt"?: number; "reply_percentage"?: number; "avg_reply_time"?: number; "negative_feedback_cnt"?: number; "new_apply_cnt"?: number; "new_contact_cnt"?: number } & Record<string,unknown>> | null }
 /** 添加入群欢迎语素材 */
-export type ExternalContactGroupWelcomeTemplateAddParams = { "text"?: { "content": string } & Record<string,unknown>; "image"?: { "media_id"?: string; "pic_url"?: string } & Record<string,unknown>; "link"?: { "title"?: string; "url"?: string; "desc"?: string; "picurl"?: string; "media_id"?: string } & Record<string,unknown>; "miniprogram"?: { "title"?: string; "pic_media_id"?: string; "appid"?: string; "page"?: string } & Record<string,unknown>; "file"?: { "media_id": string } & Record<string,unknown>; "video"?: { "media_id": string } & Record<string,unknown>; "agentid"?: number; "notify"?: 0 | 1 }
-export type ExternalContactGroupWelcomeTemplateAddResponse = StatusResponse & { "template_id"?: JSONValue }
+export type ExternalContactGroupWelcomeTemplateAddParams = { "text"?: { "content": string } & Record<string,JSONValue>; "image"?: {
+/** 素材 ID。 */
+"media_id"?: string; "pic_url"?: string } & Record<string,JSONValue>; "link"?: { "title"?: string; "url"?: string; "desc"?: string; "picurl"?: string;
+/** 素材 ID。 */
+"media_id"?: string } & Record<string,JSONValue>; "miniprogram"?: { "title"?: string; "pic_media_id"?: string; "appid"?: string; "page"?: string } & Record<string,JSONValue>; "file"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue>; "video"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue>;
+/** 应用 ID（AgentId）。 */
+"agentid"?: number; "notify"?: 0 | 1 }
+/** 添加入群欢迎语素材的返回值。 */
+export type ExternalContactGroupWelcomeTemplateAddResponse = StatusResponse & { "template_id"?: string | null }
 /** 删除入群欢迎语素材 */
-export type ExternalContactGroupWelcomeTemplateDelParams = { "template_id": string; "agentid"?: number }
+export type ExternalContactGroupWelcomeTemplateDelParams = { "template_id": string;
+/** 应用 ID（AgentId）。 */
+"agentid"?: number }
+/** 删除入群欢迎语素材的返回值。 */
 export type ExternalContactGroupWelcomeTemplateDelResponse = StatusResponse & {  }
 /** 编辑入群欢迎语素材 */
-export type ExternalContactGroupWelcomeTemplateEditParams = { "template_id": string; "text"?: { "content": string } & Record<string,unknown>; "image"?: { "media_id"?: string; "pic_url"?: string } & Record<string,unknown>; "link"?: { "title"?: string; "url"?: string; "desc"?: string; "picurl"?: string; "media_id"?: string } & Record<string,unknown>; "miniprogram"?: { "title"?: string; "pic_media_id"?: string; "appid"?: string; "page"?: string } & Record<string,unknown>; "file"?: { "media_id": string } & Record<string,unknown>; "video"?: { "media_id": string } & Record<string,unknown>; "agentid"?: number }
+export type ExternalContactGroupWelcomeTemplateEditParams = { "template_id": string; "text"?: { "content": string } & Record<string,JSONValue>; "image"?: {
+/** 素材 ID。 */
+"media_id"?: string; "pic_url"?: string } & Record<string,JSONValue>; "link"?: { "title"?: string; "url"?: string; "desc"?: string; "picurl"?: string;
+/** 素材 ID。 */
+"media_id"?: string } & Record<string,JSONValue>; "miniprogram"?: { "title"?: string; "pic_media_id"?: string; "appid"?: string; "page"?: string } & Record<string,JSONValue>; "file"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue>; "video"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue>;
+/** 应用 ID（AgentId）。 */
+"agentid"?: number }
+/** 编辑入群欢迎语素材的返回值。 */
 export type ExternalContactGroupWelcomeTemplateEditResponse = StatusResponse & {  }
 /** 获取入群欢迎语素材 */
 export type ExternalContactGroupWelcomeTemplateGetParams = { "template_id": string }
-export type ExternalContactGroupWelcomeTemplateGetResponse = StatusResponse & { "text"?: JSONValue; "image"?: JSONValue; "link"?: JSONValue; "miniprogram"?: JSONValue; "file"?: JSONValue; "video"?: JSONValue }
+/** 获取入群欢迎语素材的返回值。 */
+export type ExternalContactGroupWelcomeTemplateGetResponse = StatusResponse & { "text"?: { "content"?: string } & Record<string,unknown> | null; "image"?: { "pic_url"?: string } & Record<string,unknown> | null; "link"?: { "title"?: string; "picurl"?: string; "desc"?: string; "url"?: string } & Record<string,unknown> | null; "miniprogram"?: { "title"?: string; "pic_media_id"?: string; "appid"?: string; "page"?: string } & Record<string,unknown> | null; "file"?: {
+/** 素材 ID。 */
+"media_id"?: string } & Record<string,unknown> | null; "video"?: {
+/** 素材 ID。 */
+"media_id"?: string } & Record<string,unknown> | null }
 /** 配置客户群进群方式 */
 export type ExternalContactGroupChatAddJoinWayParams = { "scene": number; "remark"?: string; "auto_create_room"?: 0 | 1; "room_base_name"?: string; "room_base_id"?: number; "chat_id_list": Array<string>; "state"?: string; "mark_source"?: boolean; "room_template_id"?: number }
-export type ExternalContactGroupChatAddJoinWayResponse = StatusResponse & { "config_id"?: JSONValue }
+/** 配置客户群进群方式的返回值。 */
+export type ExternalContactGroupChatAddJoinWayResponse = StatusResponse & { "config_id"?: string | null }
 /** 删除客户群进群方式配置 */
 export type ExternalContactGroupChatDelJoinWayParams = { "config_id": string }
+/** 删除客户群进群方式配置的返回值。 */
 export type ExternalContactGroupChatDelJoinWayResponse = StatusResponse & {  }
 /** 获取客户群详情 */
 export type ExternalContactGroupChatGetParams = { "chat_id": string; "need_name"?: 0 | 1 }
-export type ExternalContactGroupChatGetResponse = StatusResponse & { "group_chat"?: JSONValue }
+/** 获取客户群详情的返回值。 */
+export type ExternalContactGroupChatGetResponse = StatusResponse & { "group_chat"?: { "chat_id"?: string; "name"?: string; "owner"?: string; "create_time"?: number; "notice"?: string; "member_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "type"?: number; "join_time"?: number; "join_scene"?: number; "invitor"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>; "group_nickname"?: string; "name"?: string; "unionid"?: string } & Record<string,unknown>>; "admin_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>>; "member_version"?: string } & Record<string,unknown> | null }
 /** 获取客户群进群方式配置 */
 export type ExternalContactGroupChatGetJoinWayParams = { "config_id": string }
-export type ExternalContactGroupChatGetJoinWayResponse = StatusResponse & { "join_way"?: JSONValue }
+/** 获取客户群进群方式配置的返回值。 */
+export type ExternalContactGroupChatGetJoinWayResponse = StatusResponse & { "join_way"?: { "config_id"?: string; "scene"?: number; "remark"?: string; "auto_create_room"?: number; "room_base_name"?: string; "room_base_id"?: number | string; "chat_id_list"?: Array<string>; "qr_code"?: string; "state"?: string; "mark_source"?: boolean; "room_template_id"?: number | string } & Record<string,unknown> | null }
 /** 转换客户群成员external_userid */
 export type ExternalContactGroupChatGetNewExternalUserIdParams = { "chat_id": string; "external_userid_list": Array<string> }
-export type ExternalContactGroupChatGetNewExternalUserIdResponse = StatusResponse & { "external_userid"?: JSONValue; "new_external_userid"?: JSONValue }
+/** 转换客户群成员external_userid的返回值。 */
+export type ExternalContactGroupChatGetNewExternalUserIdResponse = StatusResponse & { "items"?: Array<{ "external_userid"?: string; "new_external_userid"?: string } & Record<string,unknown>> }
 /** 获取群模板列表 */
-export type ExternalContactGroupChatGetRoomTemplateListParams = { "cursor"?: string; "limit"?: number }
-export type ExternalContactGroupChatGetRoomTemplateListResponse = StatusResponse & { "next_cursor"?: JSONValue; "room_template_list"?: JSONValue }
+export type ExternalContactGroupChatGetRoomTemplateListParams = {
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取群模板列表的返回值。 */
+export type ExternalContactGroupChatGetRoomTemplateListResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "room_template_list"?: Array<{ "room_template_id"?: number | string; "name"?: string; "create_time"?: number } & Record<string,unknown>> | null }
 /** 获取客户群列表 */
-export type ExternalContactGroupChatListParams = { "status_filter"?: 0 | 1 | 2 | 3; "owner_filter"?: { "userid_list"?: Array<string> } & Record<string,unknown>; "cursor"?: string; "limit": number }
-export type ExternalContactGroupChatListResponse = StatusResponse & { "group_chat_list"?: JSONValue; "next_cursor"?: JSONValue }
+export type ExternalContactGroupChatListParams = { "status_filter"?: 0 | 1 | 2 | 3; "owner_filter"?: { "userid_list"?: Array<string> } & Record<string,JSONValue>;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit": number }
+/** 获取客户群列表的返回值。 */
+export type ExternalContactGroupChatListResponse = StatusResponse & { "group_chat_list"?: Array<{ "chat_id"?: string; "status"?: number } & Record<string,unknown>> | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 分配在职成员的客户群 */
 export type ExternalContactGroupChatOnJobTransferParams = { "chat_id_list": Array<string>; "new_owner": string }
-export type ExternalContactGroupChatOnJobTransferResponse = StatusResponse & { "failed_chat_list"?: JSONValue }
+/** 分配在职成员的客户群的返回值。 */
+export type ExternalContactGroupChatOnJobTransferResponse = StatusResponse & { "failed_chat_list"?: Array<{ "chat_id"?: string; "errcode"?: number; "errmsg"?: string } & Record<string,unknown>> | null }
 /** 按群主聚合的方式 */
-export type ExternalContactGroupChatStatisticParams = { "day_begin_time": number; "day_end_time"?: number; "owner_filter"?: { "userid_list"?: Array<string> } & Record<string,unknown>; "order_by"?: number; "order_asc"?: 0 | 1; "offset"?: number; "limit"?: number }
-export type ExternalContactGroupChatStatisticResponse = StatusResponse & { "total"?: JSONValue; "next_offset"?: JSONValue; "items"?: JSONValue }
+export type ExternalContactGroupChatStatisticParams = { "day_begin_time": number; "day_end_time"?: number; "owner_filter"?: { "userid_list"?: Array<string> } & Record<string,JSONValue>; "order_by"?: number; "order_asc"?: 0 | 1; "offset"?: number;
+/** 每页条数。 */
+"limit"?: number }
+/** 按群主聚合的方式的返回值。 */
+export type ExternalContactGroupChatStatisticResponse = StatusResponse & { "total"?: number | null; "next_offset"?: number | null; "items"?: Array<{ "owner"?: string; "data"?: { "new_chat_cnt"?: number; "chat_total"?: number; "chat_has_msg"?: number; "new_member_cnt"?: number; "member_total"?: number; "member_has_msg"?: number; "msg_total"?: number; "migrate_trainee_chat_cnt"?: number } & Record<string,unknown> } & Record<string,unknown>> | null }
 /** 按自然日聚合的方式 */
-export type ExternalContactGroupChatStatisticGroupByDayParams = { "day_begin_time": number; "day_end_time"?: number; "owner_filter"?: { "userid_list"?: Array<string> } & Record<string,unknown> }
-export type ExternalContactGroupChatStatisticGroupByDayResponse = StatusResponse & { "items"?: JSONValue }
+export type ExternalContactGroupChatStatisticGroupByDayParams = { "day_begin_time": number; "day_end_time"?: number; "owner_filter"?: { "userid_list"?: Array<string> } & Record<string,JSONValue> }
+/** 按自然日聚合的方式的返回值。 */
+export type ExternalContactGroupChatStatisticGroupByDayResponse = StatusResponse & { "items"?: Array<{ "stat_time"?: number; "data"?: { "new_chat_cnt"?: number; "chat_total"?: number; "chat_has_msg"?: number; "new_member_cnt"?: number; "member_total"?: number; "member_has_msg"?: number; "msg_total"?: number; "migrate_trainee_chat_cnt"?: number } & Record<string,unknown> } & Record<string,unknown>> | null }
 /** 分配离职成员的客户群 */
 export type ExternalContactGroupChatTransferParams = { "chat_id_list": Array<string>; "new_owner": string }
-export type ExternalContactGroupChatTransferResponse = StatusResponse & { "failed_chat_list"?: JSONValue }
+/** 分配离职成员的客户群的返回值。 */
+export type ExternalContactGroupChatTransferResponse = StatusResponse & { "failed_chat_list"?: Array<{ "chat_id"?: string; "errcode"?: number; "errmsg"?: string } & Record<string,unknown>> | null }
 /** 更新客户群进群方式配置 */
 export type ExternalContactGroupChatUpdateJoinWayParams = { "config_id": string; "scene": number; "remark"?: string; "auto_create_room"?: 0 | 1; "room_base_name"?: string; "room_base_id"?: number; "chat_id_list": Array<string>; "state"?: string; "mark_source"?: boolean; "room_template_id"?: number }
+/** 更新客户群进群方式配置的返回值。 */
 export type ExternalContactGroupChatUpdateJoinWayResponse = StatusResponse & {  }
 /** 获取客户列表 */
-export type ExternalContactListParams = { "userid": string }
+export type ExternalContactListParams = {
+/** 成员账号（UserID）。最短 1 个字符。 */
+"userid": string }
+/** 获取客户列表的返回值。 */
 export type ExternalContactListResponse = StatusResponse & { "external_userid"?: Array<string> }
 /** 获取企业已配置的「联系我」列表 */
-export type ExternalContactListContactWayParams = { "start_time"?: number; "end_time"?: number; "cursor"?: string; "limit"?: number }
-export type ExternalContactListContactWayResponse = StatusResponse & { "contact_way"?: JSONValue; "next_cursor"?: JSONValue }
-export type ExternalContactListFollowRuleResponse = StatusResponse & { "follow_rule"?: JSONValue }
+export type ExternalContactListContactWayParams = { "start_time"?: number; "end_time"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取企业已配置的「联系我」列表的返回值。 */
+export type ExternalContactListContactWayResponse = StatusResponse & { "contact_way"?: Array<{ "config_id"?: string } & Record<string,unknown>> | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
+/** 获取家长可添加老师的规则配置的返回值。 */
+export type ExternalContactListFollowRuleResponse = StatusResponse & { "follow_rule"?: Array<{ "rule_id"?: number | string; "external_subscriber_range"?: { "is_all"?: number; "external_userid"?: Array<string>; "tag"?: Array<string> } & Record<string,unknown>; "user_range"?: { "user"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "subject"?: string; "type"?: number } & Record<string,unknown>> } & Record<string,unknown> } & Record<string,unknown>> | null }
 /** 获取家长列表 */
-export type ExternalContactListPendingSubsciberParams = { "offset": number; "limit": number }
-export type ExternalContactListPendingSubsciberResponse = StatusResponse & { "total"?: JSONValue; "pending_info"?: JSONValue }
+export type ExternalContactListPendingSubsciberParams = { "offset": number;
+/** 每页条数。 */
+"limit": number }
+/** 获取家长列表的返回值。 */
+export type ExternalContactListPendingSubsciberResponse = StatusResponse & { "total"?: number | null; "pending_info"?: Array<{ "student_name"?: string; "tag_id"?: string; "mobile"?: string; "relation"?: string; "foreign_key"?: string } & Record<string,unknown>> | null }
 /** 获取已关注「学校通知」的家长列表 */
-export type ExternalContactListSubscriberParams = { "tag_id"?: string; "offset"?: number; "limit"?: number }
-export type ExternalContactListSubscriberResponse = StatusResponse & { "external_subscriber"?: JSONValue }
+export type ExternalContactListSubscriberParams = { "tag_id"?: string; "offset"?: number;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取已关注「学校通知」的家长列表的返回值。 */
+export type ExternalContactListSubscriberResponse = StatusResponse & { "external_subscriber"?: Array<{ "external_userid"?: string;
+/** 成员账号（UserID）。 */
+"userid"?: string; "foreign_key"?: string } & Record<string,unknown>> | null }
 /** 编辑客户企业标签 */
-export type ExternalContactMarkTagParams = { "userid": string; "external_userid": string; "add_tag"?: Array<string>; "remove_tag"?: Array<string> }
+export type ExternalContactMarkTagParams = {
+/** 成员账号（UserID）。 */
+"userid": string; "external_userid": string; "add_tag"?: Array<string>; "remove_tag"?: Array<string> }
+/** 编辑客户企业标签的返回值。 */
 export type ExternalContactMarkTagResponse = StatusResponse & {  }
 /** 发送「学校通知」。须提供应用 ID、消息类型和对应内容。 */
-export type ExternalContactMessageSendParams = MessageVariants<{ "recv_scope"?: 0 | 1 | 2; "to_parent_userid"?: Array<string>; "to_student_userid"?: Array<string>; "to_party"?: Array<number>; "toall"?: 0 | 1; "agentid": number; "msgtype": "text" | "image" | "voice" | "video" | "file" | "news" | "mpnews" | "miniprogram"; "text"?: { "content": string } & Record<string,unknown>; "image"?: { "media_id": string } & Record<string,unknown>; "voice"?: { "media_id": string } & Record<string,unknown>; "video"?: { "media_id": string; "title"?: string; "description"?: string } & Record<string,unknown>; "file"?: { "media_id": string } & Record<string,unknown>; "news"?: { "articles": Array<{ "title": string; "description"?: string; "url"?: string; "picurl"?: string; "appid"?: string; "pagepath"?: string } & Record<string,unknown>> } & Record<string,unknown>; "mpnews"?: { "articles": Array<{ "title": string; "thumb_media_id": string; "content": string; "author"?: string; "content_source_url"?: string; "digest"?: string } & Record<string,unknown>> } & Record<string,unknown>; "miniprogram"?: { "appid"?: string; "title"?: string; "thumb_media_id"?: string; "pagepath"?: string } & Record<string,unknown>; "enable_id_trans"?: 0 | 1; "enable_duplicate_check"?: 0 | 1; "duplicate_check_interval"?: number }, "msgtype", "text" | "image" | "voice" | "video" | "file" | "news" | "mpnews" | "miniprogram">
-export type ExternalContactMessageSendResponse = StatusResponse & { "invalid_parent_userid"?: JSONValue; "invalid_student_userid"?: JSONValue; "invalid_party"?: JSONValue }
+export type ExternalContactMessageSendParams = MessageVariants<{ "recv_scope"?: 0 | 1 | 2; "to_parent_userid"?: Array<string>; "to_student_userid"?: Array<string>; "to_party"?: Array<number>; "toall"?: 0 | 1;
+/** 应用 ID（AgentId）。 */
+"agentid": number;
+/** 消息类型。 */
+"msgtype": "text" | "image" | "voice" | "video" | "file" | "news" | "mpnews" | "miniprogram"; "text"?: { "content": string } & Record<string,JSONValue>; "image"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue>; "voice"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue>; "video"?: {
+/** 素材 ID。 */
+"media_id": string; "title"?: string; "description"?: string } & Record<string,JSONValue>; "file"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue>; "news"?: { "articles": Array<{ "title": string; "description"?: string; "url"?: string; "picurl"?: string; "appid"?: string; "pagepath"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue>; "mpnews"?: { "articles": Array<{ "title": string; "thumb_media_id": string; "content": string; "author"?: string; "content_source_url"?: string; "digest"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue>; "miniprogram"?: { "appid"?: string; "title"?: string; "thumb_media_id"?: string; "pagepath"?: string } & Record<string,JSONValue>; "enable_id_trans"?: 0 | 1; "enable_duplicate_check"?: 0 | 1; "duplicate_check_interval"?: number }, "msgtype", "text" | "image" | "voice" | "video" | "file" | "news" | "mpnews" | "miniprogram">
+/** 发送「学校通知」的返回值。 */
+export type ExternalContactMessageSendResponse = StatusResponse & { "invalid_parent_userid"?: Array<string> | null; "invalid_student_userid"?: Array<string> | null; "invalid_party"?: Array<number | string> | null; "invalid_external_user"?: Array<string> }
 /** 创建新的规则组 */
-export type ExternalContactMomentStrategyCreateParams = { "parent_id"?: number; "strategy_name": string; "admin_list": Array<string>; "range"?: Array<{ "type"?: number; "userid"?: string; "partyid"?: number } & Record<string,unknown>> }
-export type ExternalContactMomentStrategyCreateResponse = StatusResponse & { "strategy_id"?: JSONValue }
+export type ExternalContactMomentStrategyCreateParams = { "parent_id"?: number; "strategy_name": string; "admin_list": Array<string>; "range"?: Array<{ "type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "partyid"?: number } & Record<string,JSONValue>>; "privilege"?: { "view_moment_list"?: boolean; "send_moment"?: boolean; "manage_moment_cover_and_sign"?: boolean } & Record<string,JSONValue> }
+/** 创建新的规则组的返回值。 */
+export type ExternalContactMomentStrategyCreateResponse = StatusResponse & { "strategy_id"?: number | string | null }
 /** 删除规则组 */
 export type ExternalContactMomentStrategyDelParams = { "strategy_id": number }
+/** 删除规则组的返回值。 */
 export type ExternalContactMomentStrategyDelResponse = StatusResponse & {  }
 /** 编辑规则组及其管理范围 */
-export type ExternalContactMomentStrategyEditParams = { "strategy_id": number; "strategy_name"?: string; "admin_list"?: Array<string>; "privilege"?: { "view_moment_list"?: boolean; "send_moment"?: boolean; "manage_moment_cover_and_sign"?: boolean } & Record<string,unknown>; "range_add"?: Array<{ "type"?: number; "userid"?: string; "partyid"?: number } & Record<string,unknown>>; "range_del"?: Array<{ "type"?: number; "userid"?: string; "partyid"?: number } & Record<string,unknown>> }
+export type ExternalContactMomentStrategyEditParams = { "strategy_id": number; "strategy_name"?: string; "admin_list"?: Array<string>; "privilege"?: { "view_moment_list"?: boolean; "send_moment"?: boolean; "manage_moment_cover_and_sign"?: boolean } & Record<string,JSONValue>; "range_add"?: Array<{ "type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "partyid"?: number } & Record<string,JSONValue>>; "range_del"?: Array<{ "type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "partyid"?: number } & Record<string,JSONValue>> }
+/** 编辑规则组及其管理范围的返回值。 */
 export type ExternalContactMomentStrategyEditResponse = StatusResponse & {  }
 /** 获取规则组详情 */
 export type ExternalContactMomentStrategyGetParams = { "strategy_id": number }
-export type ExternalContactMomentStrategyGetResponse = StatusResponse & { "strategy"?: JSONValue }
+/** 获取规则组详情的返回值。 */
+export type ExternalContactMomentStrategyGetResponse = StatusResponse & { "strategy"?: { "strategy_id"?: number | string; "parent_id"?: number | string; "strategy_name"?: string; "create_time"?: number; "admin_list"?: Array<string>; "privilege"?: { "view_moment_list"?: boolean; "send_moment"?: boolean; "manage_moment_cover_and_sign"?: boolean } & Record<string,unknown> } & Record<string,unknown> | null }
 /** 获取规则组管理范围 */
-export type ExternalContactMomentStrategyGetRangeParams = { "strategy_id": number; "cursor"?: string; "limit"?: number }
-export type ExternalContactMomentStrategyGetRangeResponse = StatusResponse & { "range"?: JSONValue; "next_cursor"?: JSONValue }
+export type ExternalContactMomentStrategyGetRangeParams = { "strategy_id": number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取规则组管理范围的返回值。 */
+export type ExternalContactMomentStrategyGetRangeResponse = StatusResponse & { "range"?: Array<{ "type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "partyid"?: number | string } & Record<string,unknown>> | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 获取规则组列表 */
-export type ExternalContactMomentStrategyListParams = { "cursor"?: string; "limit"?: number }
-export type ExternalContactMomentStrategyListResponse = StatusResponse & { "strategy"?: JSONValue; "next_cursor"?: JSONValue }
+export type ExternalContactMomentStrategyListParams = {
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取规则组列表的返回值。 */
+export type ExternalContactMomentStrategyListResponse = StatusResponse & { "strategy"?: Array<{ "strategy_id"?: number | string } & Record<string,unknown>> | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 客户群opengid转换 */
 export type ExternalContactOpenGidToChatIdParams = { "opengid": string }
-export type ExternalContactOpenGidToChatIdResponse = StatusResponse & {  }
+/** 客户群opengid转换的返回值。 */
+export type ExternalContactOpenGidToChatIdResponse = StatusResponse & { "chat_id"?: string }
 /** 修改客户备注信息 */
-export type ExternalContactRemarkParams = { "userid": string; "external_userid": string; "remark"?: string; "description"?: string; "remark_company"?: string; "remark_mobiles"?: Array<string>; "remark_pic_mediaid"?: string }
+export type ExternalContactRemarkParams = {
+/** 成员账号（UserID）。 */
+"userid": string; "external_userid": string; "remark"?: string; "description"?: string; "remark_company"?: string; "remark_mobiles"?: Array<string>; "remark_pic_mediaid"?: string }
+/** 修改客户备注信息的返回值。 */
 export type ExternalContactRemarkResponse = StatusResponse & {  }
 /** 提醒成员群发 */
-export type ExternalContactRemindGroupMsgSendParams = { "msgid": string }
+export type ExternalContactRemindGroupMsgSendParams = {
+/** 消息 ID。 */
+"msgid": string }
+/** 提醒成员群发的返回值。 */
 export type ExternalContactRemindGroupMsgSendResponse = StatusResponse & {  }
 /** 移除已关注「学校通知」的家长 */
 export type ExternalContactRemoveSubscriberParams = { "external_userid": Array<string> }
+/** 移除已关注「学校通知」的家长的返回值。 */
 export type ExternalContactRemoveSubscriberResponse = StatusResponse & {  }
 /** 分配离职成员的客户 */
 export type ExternalContactResignedTransferCustomerParams = { "handover_userid": string; "takeover_userid": string; "external_userid": Array<string> }
-export type ExternalContactResignedTransferCustomerResponse = StatusResponse & { "customer"?: JSONValue }
+/** 分配离职成员的客户的返回值。 */
+export type ExternalContactResignedTransferCustomerResponse = StatusResponse & { "customer"?: Array<{ "external_userid"?: string; "errcode"?: number } & Record<string,unknown>> | null }
 /** 查询客户接替状态 */
-export type ExternalContactResignedTransferResultParams = { "handover_userid": string; "takeover_userid": string; "cursor"?: string }
-export type ExternalContactResignedTransferResultResponse = StatusResponse & { "customer"?: JSONValue; "next_cursor"?: JSONValue }
+export type ExternalContactResignedTransferResultParams = { "handover_userid": string; "takeover_userid": string;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string }
+/** 查询客户接替状态的返回值。 */
+export type ExternalContactResignedTransferResultResponse = StatusResponse & { "customer"?: Array<{ "external_userid"?: string; "status"?: number; "takeover_time"?: number } & Record<string,unknown>> | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 发送新客户欢迎语 */
-export type ExternalContactSendWelcomeMsgParams = { "welcome_code": string; "text"?: { "content": string } & Record<string,unknown>; "attachments"?: Array<{ "msgtype"?: string; "image"?: { "media_id"?: string; "pic_url"?: string } & Record<string,unknown>; "link"?: { "title"?: string; "url"?: string; "desc"?: string; "picurl"?: string; "media_id"?: string } & Record<string,unknown>; "miniprogram"?: { "title"?: string; "pic_media_id"?: string; "appid"?: string; "page"?: string } & Record<string,unknown>; "video"?: { "media_id": string } & Record<string,unknown>; "file"?: { "media_id": string } & Record<string,unknown> } & Record<string,unknown>> }
+export type ExternalContactSendWelcomeMsgParams = { "welcome_code": string; "text"?: { "content": string } & Record<string,JSONValue>; "attachments"?: Array<{
+/** 消息类型。 */
+"msgtype"?: string; "image"?: {
+/** 素材 ID。 */
+"media_id"?: string; "pic_url"?: string } & Record<string,JSONValue>; "link"?: { "title"?: string; "url"?: string; "desc"?: string; "picurl"?: string;
+/** 素材 ID。 */
+"media_id"?: string } & Record<string,JSONValue>; "miniprogram"?: { "title"?: string; "pic_media_id"?: string; "appid"?: string; "page"?: string } & Record<string,JSONValue>; "video"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue>; "file"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue> } & Record<string,JSONValue>> }
+/** 发送新客户欢迎语的返回值。 */
 export type ExternalContactSendWelcomeMsgResponse = StatusResponse & {  }
 /** 设置关注「学校通知」的模式 */
 export type ExternalContactSetSubscribeModeParams = { "subscribe_mode": 1 | 2 }
+/** 设置关注「学校通知」的模式的返回值。 */
 export type ExternalContactSetSubscribeModeResponse = StatusResponse & {  }
 /** 代开发应用external_userid转换 */
 export type ExternalContactToServiceExternalUserIdParams = { "external_userid": string }
-export type ExternalContactToServiceExternalUserIdResponse = StatusResponse & {  }
+/** 代开发应用external_userid转换的返回值。 */
+export type ExternalContactToServiceExternalUserIdResponse = StatusResponse & { "external_userid"?: string }
 /** 离职成员的外部联系人再分配 */
 export type ExternalContactTransferParams = { "external_userid": string; "handover_userid": string; "takeover_userid": string }
+/** 离职成员的外部联系人再分配的返回值。 */
 export type ExternalContactTransferResponse = StatusResponse & {  }
 /** 分配在职成员的客户 */
 export type ExternalContactTransferCustomerParams = { "handover_userid": string; "takeover_userid": string; "external_userid": Array<string>; "transfer_success_msg"?: string }
-export type ExternalContactTransferCustomerResponse = StatusResponse & { "customer"?: JSONValue }
+/** 分配在职成员的客户的返回值。 */
+export type ExternalContactTransferCustomerResponse = StatusResponse & { "customer"?: Array<{ "external_userid"?: string; "errcode"?: number } & Record<string,unknown>> | null }
 /** 查询客户接替状态 */
-export type ExternalContactTransferResultParams = { "handover_userid": string; "takeover_userid": string; "cursor"?: string }
-export type ExternalContactTransferResultResponse = StatusResponse & { "customer"?: JSONValue; "next_cursor"?: JSONValue }
+export type ExternalContactTransferResultParams = { "handover_userid": string; "takeover_userid": string;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string }
+/** 查询客户接替状态的返回值。 */
+export type ExternalContactTransferResultResponse = StatusResponse & { "customer"?: Array<{ "external_userid"?: string; "status"?: number; "takeover_time"?: number } & Record<string,unknown>> | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 更新企业已配置的「联系我」方式 */
-export type ExternalContactUpdateContactWayParams = { "config_id": string; "remark"?: string; "skip_verify"?: boolean; "style"?: number; "state"?: string; "user"?: Array<string>; "party"?: Array<number>; "expires_in"?: number; "chat_expires_in"?: number; "unionid"?: string; "mark_source"?: boolean; "conclusions"?: { "text"?: { "content": string } & Record<string,unknown>; "image"?: { "media_id"?: string; "pic_url"?: string } & Record<string,unknown>; "link"?: { "title"?: string; "url"?: string; "desc"?: string; "picurl"?: string; "media_id"?: string } & Record<string,unknown>; "miniprogram"?: { "title"?: string; "pic_media_id"?: string; "appid"?: string; "page"?: string } & Record<string,unknown> } & Record<string,unknown> }
+export type ExternalContactUpdateContactWayParams = { "config_id": string; "remark"?: string; "skip_verify"?: boolean; "style"?: number; "state"?: string; "user"?: Array<string>; "party"?: Array<number>; "expires_in"?: number; "chat_expires_in"?: number; "unionid"?: string; "mark_source"?: boolean; "conclusions"?: { "text"?: { "content": string } & Record<string,JSONValue>; "image"?: {
+/** 素材 ID。 */
+"media_id"?: string; "pic_url"?: string } & Record<string,JSONValue>; "link"?: { "title"?: string; "url"?: string; "desc"?: string; "picurl"?: string;
+/** 素材 ID。 */
+"media_id"?: string } & Record<string,JSONValue>; "miniprogram"?: { "title"?: string; "pic_media_id"?: string; "appid"?: string; "page"?: string } & Record<string,JSONValue> } & Record<string,JSONValue> }
+/** 更新企业已配置的「联系我」方式的返回值。 */
 export type ExternalContactUpdateContactWayResponse = StatusResponse & {  }
 /** 修改敏感词规则 */
-export type ExternalContactUpdateInterceptRuleParams = { "rule_id": string; "rule_name"?: string; "word_list"?: Array<string>; "extra_rule"?: { "semantics_list"?: Array<number> } & Record<string,unknown>; "intercept_type"?: 1 | 2; "add_applicable_range"?: { "user_list"?: Array<string>; "department_list"?: Array<number> } & Record<string,unknown>; "remove_applicable_range"?: { "user_list"?: Array<string>; "department_list"?: Array<number> } & Record<string,unknown> }
+export type ExternalContactUpdateInterceptRuleParams = { "rule_id": string; "rule_name"?: string; "word_list"?: Array<string>; "extra_rule"?: { "semantics_list"?: Array<number> } & Record<string,JSONValue>; "intercept_type"?: 1 | 2; "add_applicable_range"?: { "user_list"?: Array<string>; "department_list"?: Array<number> } & Record<string,JSONValue>; "remove_applicable_range"?: { "user_list"?: Array<string>; "department_list"?: Array<number> } & Record<string,JSONValue> }
+/** 修改敏感词规则的返回值。 */
 export type ExternalContactUpdateInterceptRuleResponse = StatusResponse & {  }
 /** 修改家长信息 */
 export type ExternalContactUpdatePendingSubsciberParams = { "student_name": string; "tag_id": string; "mobile": string; "relation": string }
+/** 修改家长信息的返回值。 */
 export type ExternalContactUpdatePendingSubsciberResponse = StatusResponse & {  }
 /** 编辑商品图册 */
-export type ExternalContactUpdateProductAlbumParams = { "product_id": string; "description"?: string; "price"?: number; "product_sn"?: string; "attachments"?: Array<{ "type"?: string; "image"?: { "media_id"?: string; "pic_url"?: string } & Record<string,unknown> } & Record<string,unknown>> }
+export type ExternalContactUpdateProductAlbumParams = { "product_id": string; "product_sn"?: string; "attachments"?: Array<{ "type"?: string; "image"?: {
+/** 素材 ID。 */
+"media_id"?: string; "pic_url"?: string } & Record<string,JSONValue> } & Record<string,JSONValue>>; "description": string;
+/** 最小值 0，最大值 5000000。 */
+"price": number }
+/** 编辑商品图册的返回值。 */
 export type ExternalContactUpdateProductAlbumResponse = StatusResponse & {  }
 /** 添加客服账号 */
-export type KfAccountAddParams = { "name": string; "media_id": string }
+export type KfAccountAddParams = { "name": string;
+/** 素材 ID。 */
+"media_id": string }
+/** 添加客服账号的返回值。 */
 export type KfAccountAddResponse = StatusResponse & { "open_kfid"?: string | null }
 /** 删除客服账号 */
 export type KfAccountDelParams = { "open_kfid": string }
+/** 删除客服账号的返回值。 */
 export type KfAccountDelResponse = StatusResponse & {  }
 /** 获取客服账号列表 */
-export type KfAccountListParams = { "offset"?: number; "limit"?: number }
-export type KfAccountListResponse = StatusResponse & { "account_list"?: Array<Record<string,JSONValue>> | null }
+export type KfAccountListParams = { "offset"?: number;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取客服账号列表的返回值。 */
+export type KfAccountListResponse = StatusResponse & { "account_list"?: Array<{ "open_kfid"?: string; "name"?: string; "avatar"?: string; "manage_privilege"?: boolean } & Record<string,unknown>> | null }
 /** 修改客服账号 */
-export type KfAccountUpdateParams = { "open_kfid": string; "name"?: string; "media_id"?: string }
+export type KfAccountUpdateParams = { "open_kfid": string; "name"?: string;
+/** 素材 ID。 */
+"media_id"?: string }
+/** 修改客服账号的返回值。 */
 export type KfAccountUpdateResponse = StatusResponse & {  }
 /** 获取客服账号链接 */
 export type KfAddContactWayParams = { "open_kfid": string; "scene"?: string }
+/** 获取客服账号链接的返回值。 */
 export type KfAddContactWayResponse = StatusResponse & { "url"?: string | null }
 /** 获取客户基础信息 */
 export type KfCustomerBatchGetParams = { "external_userid_list": Array<string>; "need_enter_session_context"?: 0 | 1 }
-export type KfCustomerBatchGetResponse = StatusResponse & { "customer_list"?: JSONValue; "invalid_external_userid"?: JSONValue }
+/** 获取客户基础信息的返回值。 */
+export type KfCustomerBatchGetResponse = StatusResponse & { "customer_list"?: Array<{ "external_userid"?: string; "nickname"?: string; "avatar"?: string; "gender"?: number; "unionid"?: string; "enter_session_context"?: { "scene"?: string; "scene_param"?: string; "wechat_channels"?: { "nickname"?: string; "scene"?: number } & Record<string,unknown> } & Record<string,unknown> } & Record<string,unknown>> | null; "invalid_external_userid"?: Array<string> | null }
 /** 为客户取消推荐 */
 export type KfCustomerCancelUpgradeServiceParams = { "open_kfid": string; "external_userid": string }
+/** 为客户取消推荐的返回值。 */
 export type KfCustomerCancelUpgradeServiceResponse = StatusResponse & {  }
-export type KfCustomerGetUpgradeServiceConfigResponse = StatusResponse & { "member_range"?: Record<string,JSONValue> | null; "groupchat_range"?: Record<string,JSONValue> | null }
+/** 获取配置的专员与客户群的返回值。 */
+export type KfCustomerGetUpgradeServiceConfigResponse = StatusResponse & { "member_range"?: { "userid_list"?: Array<string>; "department_id_list"?: Array<number | string> } & Record<string,unknown> | null; "groupchat_range"?: { "chat_id_list"?: Array<string> } & Record<string,unknown> | null }
 /** 为客户升级为专员或客户群服务 */
-export type KfCustomerUpgradeServiceParams = { "open_kfid": string; "external_userid": string; "type": 1 | 2; "member"?: { "userid"?: string; "wording"?: string } & Record<string,unknown>; "groupchat"?: { "chat_id"?: string; "wording"?: string } & Record<string,unknown> }
+export type KfCustomerUpgradeServiceParams = { "open_kfid": string; "external_userid": string; "type": 1 | 2; "member"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string; "wording"?: string } & Record<string,JSONValue>; "groupchat"?: { "chat_id"?: string; "wording"?: string } & Record<string,JSONValue> }
+/** 为客户升级为专员或客户群服务的返回值。 */
 export type KfCustomerUpgradeServiceResponse = StatusResponse & {  }
 /** 获取「客户数据统计」企业汇总数据 */
 export type KfGetCorpStatisticParams = { "open_kfid": string; "start_time": number; "end_time": number }
-export type KfGetCorpStatisticResponse = StatusResponse & { "statistic_list"?: JSONValue }
+/** 获取「客户数据统计」企业汇总数据的返回值。 */
+export type KfGetCorpStatisticResponse = StatusResponse & { "statistic_list"?: Array<{ "stat_time"?: number; "statistic"?: { "session_cnt"?: number | string; "customer_cnt"?: number | string; "customer_msg_cnt"?: number | string; "upgrade_service_customer_cnt"?: number | string; "ai_session_reply_cnt"?: number | string; "ai_transfer_rate"?: number; "ai_knowledge_hit_rate"?: number; "msg_rejected_customer_cnt"?: number | string } & Record<string,unknown> } & Record<string,unknown>> | null }
 /** 获取「客户数据统计」接待人员明细数据 */
 export type KfGetServicerStatisticParams = { "open_kfid": string; "servicer_userid"?: string; "start_time": number; "end_time": number }
-export type KfGetServicerStatisticResponse = StatusResponse & { "statistic_list"?: JSONValue }
+/** 获取「客户数据统计」接待人员明细数据的返回值。 */
+export type KfGetServicerStatisticResponse = StatusResponse & { "statistic_list"?: Array<{ "stat_time"?: number; "statistic"?: { "session_cnt"?: number | string; "customer_cnt"?: number | string; "customer_msg_cnt"?: number | string; "reply_rate"?: number; "first_reply_average_sec"?: number; "satisfaction_investgate_cnt"?: number | string; "satisfaction_participation_rate"?: number; "satisfied_rate"?: number; "middling_rate"?: number; "dissatisfied_rate"?: number; "upgrade_service_customer_cnt"?: number | string; "upgrade_service_member_invite_cnt"?: number | string; "upgrade_service_member_customer_cnt"?: number | string; "upgrade_service_groupchat_invite_cnt"?: number | string; "upgrade_service_groupchat_customer_cnt"?: number | string; "msg_rejected_customer_cnt"?: number | string } & Record<string,unknown> } & Record<string,unknown>> | null }
 /** 获取客服数据统计 */
 export type KfGetStatisticParams = { "start_time": number; "end_time": number }
-export type KfGetStatisticResponse = StatusResponse & { "statistic_list"?: JSONValue }
+/** 获取客服数据统计的返回值。 */
+export type KfGetStatisticResponse = StatusResponse & { "statistic_list"?: Array<{ "stat_time"?: number; "statistic"?: { "session_cnt"?: number | string; "customer_cnt"?: number | string; "customer_msg_cnt"?: number | string; "ai_session_reply_cnt"?: number | string; "upgrade_service_customer_cnt"?: number } & Record<string,unknown> } & Record<string,unknown>> | null }
 /** 添加分组 */
 export type KfKnowledgeAddGroupParams = { "name": string }
-export type KfKnowledgeAddGroupResponse = StatusResponse & {  }
+/** 添加分组的返回值。 */
+export type KfKnowledgeAddGroupResponse = StatusResponse & { "group_id"?: string }
 /** 添加问答 */
-export type KfKnowledgeAddIntentParams = { "group_id": string; "question": { "text": { "content": string } & Record<string,unknown> } & Record<string,unknown>; "similar_questions"?: { "items"?: Array<{ "text": { "content": string } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown>; "answers": Array<{ "text"?: { "content": string } & Record<string,unknown>; "attachments"?: Array<{ "msgtype"?: string; "image"?: { "media_id"?: string } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown>> }
+export type KfKnowledgeAddIntentParams = { "group_id": string; "question": { "text": { "content": string } & Record<string,JSONValue> } & Record<string,JSONValue>; "similar_questions"?: { "items"?: Array<{ "text": { "content": string } & Record<string,JSONValue> } & Record<string,JSONValue>> } & Record<string,JSONValue>; "answers": Array<{ "text"?: { "content": string } & Record<string,JSONValue>; "attachments"?: Array<{
+/** 消息类型。 */
+"msgtype"?: string; "image"?: {
+/** 素材 ID。 */
+"media_id"?: string } & Record<string,JSONValue> } & Record<string,JSONValue>> } & Record<string,JSONValue>> }
+/** 添加问答的返回值。 */
 export type KfKnowledgeAddIntentResponse = StatusResponse & { "intent_id"?: string | null }
 /** 删除分组 */
 export type KfKnowledgeDelGroupParams = { "group_id": string }
+/** 删除分组的返回值。 */
 export type KfKnowledgeDelGroupResponse = StatusResponse & {  }
 /** 删除问答 */
 export type KfKnowledgeDelIntentParams = { "intent_id": string }
+/** 删除问答的返回值。 */
 export type KfKnowledgeDelIntentResponse = StatusResponse & {  }
 /** 获取分组列表 */
-export type KfKnowledgeListGroupParams = { "cursor"?: string; "limit"?: number; "group_id"?: string }
-export type KfKnowledgeListGroupResponse = StatusResponse & { "next_cursor"?: string | null; "group_list"?: Array<Record<string,JSONValue>> | null }
+export type KfKnowledgeListGroupParams = {
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number; "group_id"?: string }
+/** 获取分组列表的返回值。 */
+export type KfKnowledgeListGroupResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "group_list"?: Array<{ "group_id"?: string; "name"?: string; "is_default"?: number } & Record<string,unknown>> | null; "has_more"?: number }
 /** 获取问答列表 */
-export type KfKnowledgeListIntentParams = { "cursor"?: string; "limit"?: number; "group_id"?: string; "intent_id"?: string }
-export type KfKnowledgeListIntentResponse = StatusResponse & { "next_cursor"?: string | null; "has_more"?: number | null; "intent_list"?: Array<Record<string,JSONValue>> | null }
+export type KfKnowledgeListIntentParams = {
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number; "group_id"?: string; "intent_id"?: string }
+/** 获取问答列表的返回值。 */
+export type KfKnowledgeListIntentResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "has_more"?: number | null; "intent_list"?: Array<{ "group_id"?: string; "intent_id"?: string; "question"?: { "text"?: { "content"?: string } & Record<string,unknown>; "similar_questions"?: { "items"?: Array<{ "text"?: { "content"?: string } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown>; "answers"?: Array<{ "text"?: { "content"?: string } & Record<string,unknown>; "attachments"?: Array<{
+/** 消息类型。 */
+"msgtype"?: string; "image"?: { "name"?: string } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown>> } & Record<string,unknown> } & Record<string,unknown>> | null }
 /** 修改分组 */
 export type KfKnowledgeModGroupParams = { "group_id": string; "name": string }
-export type KfKnowledgeModGroupResponse = StatusResponse & {  }
+/** 修改分组的返回值。 */
+export type KfKnowledgeModGroupResponse = StatusResponse & { "group_id"?: string }
 /** 修改问答 */
-export type KfKnowledgeModIntentParams = { "intent_id": string; "question"?: { "text": { "content": string } & Record<string,unknown> } & Record<string,unknown>; "similar_questions"?: { "items"?: Array<{ "text": { "content": string } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown>; "answers"?: Array<{ "text"?: { "content": string } & Record<string,unknown>; "attachments"?: Array<{ "msgtype"?: string; "image"?: { "media_id"?: string } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown>> }
-export type KfKnowledgeModIntentResponse = StatusResponse & {  }
+export type KfKnowledgeModIntentParams = { "intent_id": string; "question"?: { "text": { "content": string } & Record<string,JSONValue> } & Record<string,JSONValue>; "similar_questions"?: { "items"?: Array<{ "text": { "content": string } & Record<string,JSONValue> } & Record<string,JSONValue>> } & Record<string,JSONValue>; "answers"?: Array<{ "text"?: { "content": string } & Record<string,JSONValue>; "attachments"?: Array<{
+/** 消息类型。 */
+"msgtype"?: string; "image"?: {
+/** 素材 ID。 */
+"media_id"?: string } & Record<string,JSONValue> } & Record<string,JSONValue>> } & Record<string,JSONValue>> }
+/** 修改问答的返回值。 */
+export type KfKnowledgeModIntentResponse = StatusResponse & { "intent_id"?: string }
 /** 撤回消息 */
-export type KfRecallMsgParams = { "msgid": string; "open_kfid": string }
+export type KfRecallMsgParams = {
+/** 消息 ID。 */
+"msgid": string; "open_kfid": string }
+/** 撤回消息的返回值。 */
 export type KfRecallMsgResponse = StatusResponse & {  }
 /** 发送消息。须提供接收客户、客服账号、消息类型和对应内容。 */
-export type KfSendMsgParams = MessageVariants<{ "touser": string; "open_kfid": string; "msgid"?: string; "msgtype": "text" | "image" | "voice" | "video" | "file" | "link" | "miniprogram" | "msgmenu" | "location" | "business_card" | "ca_link"; "text"?: { "content": string } & Record<string,unknown>; "image"?: { "media_id": string } & Record<string,unknown>; "voice"?: { "media_id": string } & Record<string,unknown>; "video"?: { "media_id": string } & Record<string,unknown>; "file"?: { "media_id": string } & Record<string,unknown>; "link"?: { "title"?: string; "desc"?: string; "url"?: string; "thumb_media_id"?: string } & Record<string,unknown>; "miniprogram"?: { "appid"?: string; "title"?: string; "thumb_media_id"?: string; "pagepath"?: string } & Record<string,unknown>; "msgmenu"?: { "head_content"?: string; "list"?: Array<{ "type"?: "click" | "view" | "miniprogram" | "text"; "click"?: { "content"?: string; "id"?: string; "url"?: string; "appid"?: string; "pagepath"?: string; "no_newline"?: 0 | 1 } & Record<string,unknown>; "view"?: { "content"?: string; "id"?: string; "url"?: string; "appid"?: string; "pagepath"?: string; "no_newline"?: 0 | 1 } & Record<string,unknown>; "miniprogram"?: { "content"?: string; "id"?: string; "url"?: string; "appid"?: string; "pagepath"?: string; "no_newline"?: 0 | 1 } & Record<string,unknown>; "text"?: { "content"?: string; "id"?: string; "url"?: string; "appid"?: string; "pagepath"?: string; "no_newline"?: 0 | 1 } & Record<string,unknown> } & Record<string,unknown>>; "tail_content"?: string } & Record<string,unknown>; "location"?: { "name"?: string; "address"?: string; "latitude"?: number; "longitude"?: number } & Record<string,unknown>; "business_card"?: { "userid"?: string } & Record<string,unknown>; "ca_link"?: { "link_url"?: string } & Record<string,unknown> }, "msgtype", "text" | "image" | "voice" | "video" | "file" | "link" | "miniprogram" | "msgmenu" | "location" | "business_card" | "ca_link">
-export type KfSendMsgResponse = StatusResponse & { "msgid"?: string | null }
-/** 发送欢迎语等事件响应消息。文字消息提供 text，菜单消息提供 msg_menu。 */
-export type KfSendMsgOnEventParams = MessageVariants<{ "code": string; "msgid"?: string; "msgtype": "text" | "msgmenu"; "text"?: { "content": string } & Record<string,unknown>; "msgmenu"?: { "head_content"?: string; "list"?: Array<{ "type"?: "click" | "view" | "miniprogram" | "text"; "click"?: { "content"?: string; "id"?: string; "url"?: string; "appid"?: string; "pagepath"?: string; "no_newline"?: 0 | 1 } & Record<string,unknown>; "view"?: { "content"?: string; "id"?: string; "url"?: string; "appid"?: string; "pagepath"?: string; "no_newline"?: 0 | 1 } & Record<string,unknown>; "miniprogram"?: { "content"?: string; "id"?: string; "url"?: string; "appid"?: string; "pagepath"?: string; "no_newline"?: 0 | 1 } & Record<string,unknown>; "text"?: { "content"?: string; "id"?: string; "url"?: string; "appid"?: string; "pagepath"?: string; "no_newline"?: 0 | 1 } & Record<string,unknown> } & Record<string,unknown>>; "tail_content"?: string } & Record<string,unknown> }, "msgtype", "text" | "msgmenu">
-export type KfSendMsgOnEventResponse = StatusResponse & { "msgid"?: string | null }
+export type KfSendMsgParams = MessageVariants<{ "touser": string; "open_kfid": string;
+/** 消息 ID。 */
+"msgid"?: string;
+/** 消息类型。 */
+"msgtype": "text" | "image" | "voice" | "video" | "file" | "link" | "miniprogram" | "msgmenu" | "location" | "business_card" | "ca_link"; "text"?: { "content": string } & Record<string,JSONValue>; "image"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue>; "voice"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue>; "video"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue>; "file"?: {
+/** 素材 ID。 */
+"media_id": string } & Record<string,JSONValue>; "link"?: { "title"?: string; "desc"?: string; "url"?: string; "thumb_media_id"?: string } & Record<string,JSONValue>; "miniprogram"?: { "appid"?: string; "title"?: string; "thumb_media_id"?: string; "pagepath"?: string } & Record<string,JSONValue>; "msgmenu"?: { "head_content"?: string; "list"?: Array<{ "type"?: "click" | "view" | "miniprogram" | "text"; "click"?: { "content"?: string; "id"?: string; "url"?: string; "appid"?: string; "pagepath"?: string; "no_newline"?: 0 | 1 } & Record<string,JSONValue>; "view"?: { "content"?: string; "id"?: string; "url"?: string; "appid"?: string; "pagepath"?: string; "no_newline"?: 0 | 1 } & Record<string,JSONValue>; "miniprogram"?: { "content"?: string; "id"?: string; "url"?: string; "appid"?: string; "pagepath"?: string; "no_newline"?: 0 | 1 } & Record<string,JSONValue>; "text"?: { "content"?: string; "id"?: string; "url"?: string; "appid"?: string; "pagepath"?: string; "no_newline"?: 0 | 1 } & Record<string,JSONValue> } & Record<string,JSONValue>>; "tail_content"?: string } & Record<string,JSONValue>; "location"?: { "name"?: string; "address"?: string; "latitude"?: number; "longitude"?: number } & Record<string,JSONValue>; "business_card"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,JSONValue>; "ca_link"?: { "link_url"?: string } & Record<string,JSONValue> }, "msgtype", "text" | "image" | "voice" | "video" | "file" | "link" | "miniprogram" | "msgmenu" | "location" | "business_card" | "ca_link">
+/** 发送消息的返回值。 */
+export type KfSendMsgResponse = StatusResponse & {
+/** 消息 ID。 */
+"msgid"?: string | null }
+/** 发送欢迎语等事件响应消息。文字消息提供 text，菜单消息提供 msgmenu。 */
+export type KfSendMsgOnEventParams = MessageVariants<{ "code": string;
+/** 消息 ID。 */
+"msgid"?: string;
+/** 消息类型。 */
+"msgtype": "text" | "msgmenu"; "text"?: { "content": string } & Record<string,JSONValue>; "msgmenu"?: { "head_content"?: string; "list"?: Array<{ "type"?: "click" | "view" | "miniprogram" | "text"; "click"?: { "content"?: string; "id"?: string; "url"?: string; "appid"?: string; "pagepath"?: string; "no_newline"?: 0 | 1 } & Record<string,JSONValue>; "view"?: { "content"?: string; "id"?: string; "url"?: string; "appid"?: string; "pagepath"?: string; "no_newline"?: 0 | 1 } & Record<string,JSONValue>; "miniprogram"?: { "content"?: string; "id"?: string; "url"?: string; "appid"?: string; "pagepath"?: string; "no_newline"?: 0 | 1 } & Record<string,JSONValue>; "text"?: { "content"?: string; "id"?: string; "url"?: string; "appid"?: string; "pagepath"?: string; "no_newline"?: 0 | 1 } & Record<string,JSONValue> } & Record<string,JSONValue>>; "tail_content"?: string } & Record<string,JSONValue> }, "msgtype", "text" | "msgmenu">
+/** 发送欢迎语等事件响应消息的返回值。 */
+export type KfSendMsgOnEventResponse = StatusResponse & {
+/** 消息 ID。 */
+"msgid"?: string | null }
 /** 获取会话状态 */
 export type KfServiceStateGetParams = { "open_kfid": string; "external_userid": string }
+/** 获取会话状态的返回值。 */
 export type KfServiceStateGetResponse = StatusResponse & { "service_state"?: number | null; "servicer_userid"?: string | null }
 /** 变更会话状态 */
 export type KfServiceStateTransParams = { "open_kfid": string; "external_userid": string; "service_state": number; "servicer_userid"?: string }
+/** 变更会话状态的返回值。 */
 export type KfServiceStateTransResponse = StatusResponse & { "msg_code"?: string | null }
 /** 添加接待人员 */
 export type KfServicerAddParams = { "open_kfid": string; "userid_list"?: Array<string>; "department_id_list"?: Array<number> }
-export type KfServicerAddResponse = StatusResponse & { "result_list"?: JSONValue }
+/** 添加接待人员的返回值。 */
+export type KfServicerAddResponse = StatusResponse & { "result_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "errcode"?: number; "errmsg"?: string; "department_id"?: number | string } & Record<string,unknown>> | null }
 /** 删除接待人员 */
 export type KfServicerDelParams = { "open_kfid": string; "userid_list"?: Array<string>; "department_id_list"?: Array<number> }
-export type KfServicerDelResponse = StatusResponse & { "result_list"?: JSONValue }
+/** 删除接待人员的返回值。 */
+export type KfServicerDelResponse = StatusResponse & { "result_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "errcode"?: number; "errmsg"?: string; "department_id"?: number | string } & Record<string,unknown>> | null }
 /** 获取接待人员列表 */
-export type KfServicerListParams = { "open_kfid": string }
-export type KfServicerListResponse = StatusResponse & { "servicer_list"?: JSONValue }
+export type KfServicerListParams = {
+/** 最短 1 个字符。 */
+"open_kfid": string }
+/** 获取接待人员列表的返回值。 */
+export type KfServicerListResponse = StatusResponse & { "servicer_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "status"?: number; "department_id"?: number | string } & Record<string,unknown>> | null }
 /** 接收消息和事件 */
-export type KfSyncMsgParams = { "cursor"?: string; "token"?: string; "limit"?: number; "voice_format"?: 0 | 1; "open_kfid"?: string }
-export type KfSyncMsgResponse = StatusResponse & { "next_cursor"?: string | null; "has_more"?: number | null; "msg_list"?: Array<Record<string,JSONValue>> | null }
+export type KfSyncMsgParams = {
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string; "token"?: string;
+/** 每页条数。 */
+"limit"?: number; "voice_format"?: 0 | 1; "open_kfid"?: string }
+/** 接收消息和事件的返回值。 */
+export type KfSyncMsgResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "has_more"?: number | null; "msg_list"?: Array<{
+/** 消息 ID。 */
+"msgid"?: string; "open_kfid"?: string; "external_userid"?: string; "send_time"?: number | string; "origin"?: number;
+/** 消息类型。 */
+"msgtype"?: string; "servicer_userid"?: string } & Record<string,unknown>> | null }
 /** 查询群聊中外部成员的会话存档同意情况 */
 export type MsgAuditCheckRoomAgreeParams = { "roomid": string }
-export type MsgAuditCheckRoomAgreeResponse = StatusResponse & { "agreeinfo"?: JSONValue }
+/** 查询群聊中外部成员的会话存档同意情况的返回值。 */
+export type MsgAuditCheckRoomAgreeResponse = StatusResponse & { "agreeinfo"?: Array<{ "status_change_time"?: number; "exteranalopenid"?: string; "agree_status"?: string } & Record<string,unknown>> | null }
 /** 查询单聊中外部成员的会话存档同意情况 */
-export type MsgAuditCheckSingleAgreeParams = { "info": Array<{ "userid": string; "exteranalopenid": string } & Record<string,unknown>> }
-export type MsgAuditCheckSingleAgreeResponse = StatusResponse & { "agreeinfo"?: JSONValue }
+export type MsgAuditCheckSingleAgreeParams = { "info": Array<{
+/** 成员账号（UserID）。 */
+"userid": string; "exteranalopenid": string } & Record<string,JSONValue>> }
+/** 查询单聊中外部成员的会话存档同意情况的返回值。 */
+export type MsgAuditCheckSingleAgreeResponse = StatusResponse & { "agreeinfo"?: Array<{ "status_change_time"?: number; "agree_status"?: string;
+/** 成员账号（UserID）。 */
+"userid"?: string; "exteranalopenid"?: string } & Record<string,unknown>> | null }
 /** 获取会话内容存档开启成员列表 */
 export type MsgAuditGetPermitUserListParams = { "type"?: 1 | 2 | 3 }
-export type MsgAuditGetPermitUserListResponse = StatusResponse & { "ids"?: JSONValue }
+/** 获取会话内容存档开启成员列表的返回值。 */
+export type MsgAuditGetPermitUserListResponse = StatusResponse & { "ids"?: Array<string> | null }
 /** 获取会话内容 */
-export type MsgAuditGetRobotInfoParams = { "robot_id": string }
-export type MsgAuditGetRobotInfoResponse = StatusResponse & { "data"?: JSONValue }
+export type MsgAuditGetRobotInfoParams = {
+/** 最短 1 个字符。 */
+"robot_id": string }
+/** 获取会话内容的返回值。 */
+export type MsgAuditGetRobotInfoResponse = StatusResponse & { "data"?: { "robot_id"?: string; "name"?: string; "creator_userid"?: string } & Record<string,unknown> | null }
 /** 获取会话内容存档内部群信息 */
 export type MsgAuditGroupChatGetParams = { "roomid": string }
-export type MsgAuditGroupChatGetResponse = StatusResponse & { "roomname"?: JSONValue; "creator"?: JSONValue; "room_create_time"?: JSONValue; "notice"?: JSONValue; "members"?: JSONValue }
+/** 获取会话内容存档内部群信息的返回值。 */
+export type MsgAuditGroupChatGetResponse = StatusResponse & { "roomname"?: string | null; "creator"?: string | null; "room_create_time"?: number | null; "notice"?: string | null; "members"?: Array<{ "memberid"?: string; "jointime"?: number } & Record<string,unknown>> | null }
 /** 创建打卡规则 */
-export type CheckInAddCheckInOptionParams = { "effective_now"?: boolean; "group"?: { "groupid"?: number; "grouptype"?: number; "groupname"?: string; "checkindate"?: Array<{ "workdays"?: Array<number>; "checkintime"?: Array<{ "time_id"?: number; "work_sec"?: number; "off_work_sec"?: number; "remind_work_sec"?: number; "remind_off_work_sec"?: number; "earliest_work_sec"?: number; "latest_work_sec"?: number; "earliest_off_work_sec"?: number; "latest_off_work_sec"?: number } & Record<string,unknown>>; "flex_on_duty_time"?: number; "flex_off_duty_time"?: number } & Record<string,unknown>>; "sync_holidays"?: boolean; "need_photo"?: boolean; "note_can_use_local_pic"?: boolean; "wifimac_infos"?: Array<{ "wifiname"?: string; "wifimac"?: string } & Record<string,unknown>>; "loc_infos"?: Array<{ "lat"?: number; "lng"?: number; "loc_title"?: string; "loc_detail"?: string; "distance"?: number } & Record<string,unknown>>; "range"?: { "party_id"?: Array<number>; "userid"?: Array<string>; "tagid"?: Array<number> } & Record<string,unknown>; "white_users"?: Array<string>; "allow_checkin_offworkday"?: boolean; "allow_apply_offworkday"?: boolean; "use_face_detect"?: boolean; "checkin_method_type"?: number } & Record<string,unknown> }
+export type CheckInAddCheckInOptionParams = { "effective_now"?: boolean; "group"?: { "groupid"?: number; "grouptype"?: number; "groupname"?: string; "checkindate"?: Array<{ "workdays"?: Array<number>; "checkintime"?: Array<{ "time_id"?: number; "work_sec"?: number; "off_work_sec"?: number; "remind_work_sec"?: number; "remind_off_work_sec"?: number; "earliest_work_sec"?: number; "latest_work_sec"?: number; "earliest_off_work_sec"?: number; "latest_off_work_sec"?: number } & Record<string,JSONValue>>; "flex_on_duty_time"?: number; "flex_off_duty_time"?: number } & Record<string,JSONValue>>; "sync_holidays"?: boolean; "need_photo"?: boolean; "note_can_use_local_pic"?: boolean; "wifimac_infos"?: Array<{ "wifiname"?: string; "wifimac"?: string } & Record<string,JSONValue>>; "loc_infos"?: Array<{ "lat"?: number; "lng"?: number; "loc_title"?: string; "loc_detail"?: string; "distance"?: number } & Record<string,JSONValue>>; "range"?: { "party_id"?: Array<number>;
+/** 成员账号（UserID）。 */
+"userid"?: Array<string>; "tagid"?: Array<number> } & Record<string,JSONValue>; "white_users"?: Array<string>; "allow_checkin_offworkday"?: boolean; "allow_apply_offworkday"?: boolean; "use_face_detect"?: boolean; "checkin_method_type"?: number } & Record<string,JSONValue> }
+/** 创建打卡规则的返回值。 */
 export type CheckInAddCheckInOptionResponse = StatusResponse & {  }
 /** 添加打卡记录 */
-export type CheckInAddCheckInRecordParams = { "records": Array<{ "userid": string; "checkin_time": number; "location_title"?: string; "location_detail"?: string; "mediaids"?: Array<string>; "notes"?: string; "device_type"?: number; "lat"?: number; "lng"?: number; "device_detail"?: string; "wifiname"?: string; "wifimac"?: string } & Record<string,unknown>> }
+export type CheckInAddCheckInRecordParams = { "records": Array<{
+/** 成员账号（UserID）。 */
+"userid": string; "checkin_time": number; "location_title"?: string; "location_detail"?: string; "mediaids"?: Array<string>; "notes"?: string; "device_type"?: number; "lat"?: number; "lng"?: number; "device_detail"?: string; "wifiname"?: string; "wifimac"?: string } & Record<string,JSONValue>> }
+/** 添加打卡记录的返回值。 */
 export type CheckInAddCheckInRecordResponse = StatusResponse & {  }
 /** 录入打卡人员人脸信息 */
-export type CheckInAddCheckInUserFaceParams = { "userid"?: string; "userface"?: string }
+export type CheckInAddCheckInUserFaceParams = {
+/** 成员账号（UserID）。 */
+"userid"?: string; "userface"?: string }
+/** 录入打卡人员人脸信息的返回值。 */
 export type CheckInAddCheckInUserFaceResponse = StatusResponse & {  }
 /** 清空打卡规则数组元素 */
 export type CheckInClearCheckInOptionArrayFieldParams = { "groupid": number; "clear_field": Array<number>; "effective_now"?: boolean }
+/** 清空打卡规则数组元素的返回值。 */
 export type CheckInClearCheckInOptionArrayFieldResponse = StatusResponse & {  }
 /** 删除打卡规则 */
 export type CheckInDelCheckInOptionParams = { "groupid": number; "effective_now"?: boolean }
+/** 删除打卡规则的返回值。 */
 export type CheckInDelCheckInOptionResponse = StatusResponse & {  }
 /** 获取打卡日报数据 */
 export type CheckInGetCheckInDayDataParams = { "starttime": number; "endtime": number; "useridlist": Array<string> }
-export type CheckInGetCheckInDayDataResponse = StatusResponse & { "datas"?: Array<Record<string,JSONValue>> | null }
+/** 获取打卡日报数据的返回值。 */
+export type CheckInGetCheckInDayDataResponse = StatusResponse & { "datas"?: Array<{ "base_info"?: { "date"?: number; "record_type"?: number; "name"?: string; "name_ex"?: string; "departs_name"?: string; "acctid"?: string; "rule_info"?: { "groupid"?: number; "groupname"?: string; "scheduleid"?: number; "schedulename"?: string; "checkintime"?: Array<{ "work_sec"?: number; "off_work_sec"?: number } & Record<string,unknown>> } & Record<string,unknown>; "day_type"?: number } & Record<string,unknown>; "summary_info"?: { "checkin_count"?: number; "regular_work_sec"?: number; "standard_work_sec"?: number; "earliest_time"?: number; "lastest_time"?: number } & Record<string,unknown>; "holiday_infos"?: Array<{ "sp_description"?: { "data"?: Array<{ "lang"?: string; "text"?: string } & Record<string,unknown>> } & Record<string,unknown>; "sp_number"?: string; "sp_title"?: { "data"?: Array<{ "lang"?: string; "text"?: string } & Record<string,unknown>> } & Record<string,unknown> } & Record<string,unknown>>; "exception_infos"?: Array<{ "count"?: number; "duration"?: number; "exception"?: number } & Record<string,unknown>>; "ot_info"?: { "ot_status"?: number; "ot_duration"?: number; "exception_duration"?: Array<number>; "workday_over_as_money"?: number } & Record<string,unknown>; "sp_items"?: Array<{ "count"?: number; "duration"?: number; "time_type"?: number; "type"?: number; "vacation_id"?: number; "name"?: string } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 获取打卡月报数据 */
 export type CheckInGetCheckInMonthDataParams = { "starttime": number; "endtime": number; "useridlist": Array<string> }
-export type CheckInGetCheckInMonthDataResponse = StatusResponse & { "datas"?: Array<Record<string,JSONValue>> | null }
+/** 获取打卡月报数据的返回值。 */
+export type CheckInGetCheckInMonthDataResponse = StatusResponse & { "datas"?: Array<{ "base_info"?: { "record_type"?: number; "name"?: string; "name_ex"?: string; "departs_name"?: string; "rule_info"?: { "groupid"?: number; "groupname"?: string } & Record<string,unknown>; "acctid"?: string } & Record<string,unknown>; "summary_info"?: { "except_days"?: number; "regular_work_sec"?: number; "standard_work_sec"?: number; "work_days"?: number; "rest_days"?: number } & Record<string,unknown>; "exception_infos"?: Array<{ "count"?: number; "duration"?: number; "exception"?: number } & Record<string,unknown>>; "sp_items"?: Array<{ "count"?: number; "duration"?: number; "time_type"?: number; "type"?: number; "vacation_id"?: number; "name"?: string } & Record<string,unknown>>; "overwork_info"?: { "workday_over_sec"?: number; "restdays_over_sec"?: number; "workdays_over_as_vacation"?: number; "workdays_over_as_money"?: number; "restdays_over_as_vacation"?: number; "restdays_over_as_money"?: number; "holidays_over_as_vacation"?: number; "holidays_over_as_money"?: number } & Record<string,unknown> } & Record<string,unknown>> | null }
 /** 获取打卡记录数据 */
 export type CheckInGetCheckInDataParams = { "opencheckindatatype": 1 | 2 | 3; "starttime": number; "endtime": number; "useridlist": Array<string> }
-export type CheckInGetCheckInDataResponse = StatusResponse & { "checkindata"?: JSONValue }
+/** 获取打卡记录数据的返回值。 */
+export type CheckInGetCheckInDataResponse = StatusResponse & { "checkindata"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "groupname"?: string; "checkin_type"?: string; "exception_type"?: string; "checkin_time"?: number; "location_title"?: string; "location_detail"?: string; "wifiname"?: string; "notes"?: string; "wifimac"?: string; "mediaids"?: Array<string>; "sch_checkin_time"?: number; "groupid"?: number | string; "schedule_id"?: number | string; "timeline_id"?: number | string; "lat"?: number; "lng"?: number; "deviceid"?: string } & Record<string,unknown>> | null }
 /** 获取员工打卡规则 */
 export type CheckInGetCheckInOptionParams = { "datetime": number; "useridlist": Array<string> }
-export type CheckInGetCheckInOptionResponse = StatusResponse & { "info"?: Array<Record<string,JSONValue>> | null }
+/** 获取员工打卡规则的返回值。 */
+export type CheckInGetCheckInOptionResponse = StatusResponse & { "info"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "group"?: { "grouptype"?: number; "groupid"?: number; "open_sp_checkin"?: boolean; "checkindate"?: Array<{ "workdays"?: Array<number>; "checkintime"?: Array<{ "work_sec"?: number; "off_work_sec"?: number; "remind_work_sec"?: number; "remind_off_work_sec"?: number } & Record<string,unknown>>; "flex_time"?: number; "noneed_offwork"?: boolean; "limit_aheadtime"?: number; "flex_on_duty_time"?: number; "flex_off_duty_time"?: number } & Record<string,unknown>>; "spe_workdays"?: Array<{ "timestamp"?: number; "notes"?: string; "checkintime"?: Array<{ "work_sec"?: number; "off_work_sec"?: number; "remind_work_sec"?: number; "remind_off_work_sec"?: number } & Record<string,unknown>> } & Record<string,unknown>>; "spe_offdays"?: Array<{ "timestamp"?: number; "notes"?: string } & Record<string,unknown>>; "sync_holidays"?: boolean; "groupname"?: string; "need_photo"?: boolean; "wifimac_infos"?: Array<{ "wifiname"?: string; "wifimac"?: string } & Record<string,unknown>>; "note_can_use_local_pic"?: boolean; "allow_checkin_offworkday"?: boolean; "allow_apply_offworkday"?: boolean; "loc_infos"?: Array<{ "lat"?: number | string; "lng"?: number | string; "loc_title"?: string; "loc_detail"?: string; "distance"?: number } & Record<string,unknown>>; "schedulelist"?: Array<{ "schedule_id"?: number; "schedule_name"?: string; "time_section"?: Array<{ "time_id"?: number; "work_sec"?: number; "off_work_sec"?: number; "remind_work_sec"?: number; "remind_off_work_sec"?: number; "rest_begin_time"?: number; "rest_end_time"?: number; "allow_rest"?: boolean; "rest_times"?: Array<{ "rest_begin_time"?: number; "rest_end_time"?: number } & Record<string,unknown>> } & Record<string,unknown>>; "limit_aheadtime"?: number; "noneed_offwork"?: boolean; "limit_offtime"?: number; "flex_on_duty_time"?: number; "flex_off_duty_time"?: number; "allow_flex"?: boolean | number; "late_rule"?: { "allow_offwork_after_time"?: boolean; "timerules"?: Array<{ "offwork_after_time"?: number; "onwork_flex_time"?: number } & Record<string,unknown>> } & Record<string,unknown>; "max_allow_arrive_early"?: number; "max_allow_arrive_late"?: number } & Record<string,unknown>>; "offwork_interval_time"?: number } & Record<string,unknown> } & Record<string,unknown>> | null }
 /** 获取打卡人员排班信息 */
 export type CheckInGetCheckInScheduleListParams = { "starttime": number; "endtime": number; "useridlist": Array<string> }
-export type CheckInGetCheckInScheduleListResponse = StatusResponse & { "schedule_list"?: Array<Record<string,JSONValue>> | null }
-export type CheckInGetCorpCheckInOptionResponse = StatusResponse & { "group"?: Array<Record<string,JSONValue>> | null }
+/** 获取打卡人员排班信息的返回值。 */
+export type CheckInGetCheckInScheduleListResponse = StatusResponse & { "schedule_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "yearmonth"?: number; "groupid"?: number; "groupname"?: string; "schedule"?: { "scheduleList"?: Array<{ "day"?: number; "schedule_info"?: { "schedule_id"?: number; "schedule_name"?: string; "time_section"?: Array<{ "id"?: number | string; "work_sec"?: number; "off_work_sec"?: number; "remind_work_sec"?: number; "remind_off_work_sec"?: number } & Record<string,unknown>> } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown> } & Record<string,unknown>> | null }
+/** 获取企业所有打卡规则的返回值。 */
+export type CheckInGetCorpCheckInOptionResponse = StatusResponse & { "group"?: Array<{ "grouptype"?: number; "groupid"?: number; "open_sp_checkin"?: boolean; "checkindate"?: Array<{ "workdays"?: Array<number>; "checkintime"?: Array<{ "work_sec"?: number; "off_work_sec"?: number; "remind_work_sec"?: number; "remind_off_work_sec"?: number } & Record<string,unknown>>; "noneed_offwork"?: boolean; "limit_aheadtime"?: number; "flex_on_duty_time"?: number; "flex_off_duty_time"?: number } & Record<string,unknown>>; "spe_workdays"?: Array<{ "timestamp"?: number; "notes"?: string; "checkintime"?: Array<{ "work_sec"?: number; "off_work_sec"?: number; "remind_work_sec"?: number; "remind_off_work_sec"?: number } & Record<string,unknown>> } & Record<string,unknown>>; "spe_offdays"?: Array<{ "timestamp"?: number; "notes"?: string } & Record<string,unknown>>; "sync_holidays"?: boolean; "groupname"?: string; "need_photo"?: boolean; "wifimac_infos"?: Array<{ "wifiname"?: string; "wifimac"?: string } & Record<string,unknown>>; "note_can_use_local_pic"?: boolean; "allow_checkin_offworkday"?: boolean; "allow_apply_offworkday"?: boolean; "loc_infos"?: Array<{ "lat"?: number | string; "lng"?: number | string; "loc_title"?: string; "loc_detail"?: string; "distance"?: number } & Record<string,unknown>>; "range"?: { "party_id"?: Array<string>;
+/** 成员账号（UserID）。 */
+"userid"?: Array<string>; "tagid"?: Array<number> } & Record<string,unknown>; "create_time"?: number; "white_users"?: Array<string>; "type"?: number; "reporterinfo"?: { "reporters"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>>; "updatetime"?: number } & Record<string,unknown>; "ot_info"?: { "type"?: number; "allow_ot_workingday"?: boolean; "allow_ot_nonworkingday"?: boolean; "otcheckinfo"?: { "ot_workingday_time_start"?: number; "ot_workingday_time_min"?: number; "ot_workingday_time_max"?: number; "ot_nonworkingday_time_min"?: number; "ot_nonworkingday_time_max"?: number; "ot_workingday_restinfo"?: { "type"?: number; "fix_time_rule"?: { "fix_time_begin_sec"?: number; "fix_time_end_sec"?: number } & Record<string,unknown>; "cal_ottime_rule"?: { "items"?: Array<{ "ot_time"?: number; "rest_time"?: number } & Record<string,unknown>> } & Record<string,unknown> } & Record<string,unknown>; "ot_nonworkingday_restinfo"?: { "type"?: number; "fix_time_rule"?: { "fix_time_begin_sec"?: number; "fix_time_end_sec"?: number } & Record<string,unknown>; "cal_ottime_rule"?: { "items"?: Array<{ "ot_time"?: number; "rest_time"?: number } & Record<string,unknown>> } & Record<string,unknown> } & Record<string,unknown>; "ot_nonworkingday_spanday_time"?: number } & Record<string,unknown>; "uptime"?: number; "otapplyinfo"?: { "allow_ot_workingday"?: boolean; "allow_ot_nonworkingday"?: boolean; "uptime"?: number; "ot_workingday_restinfo"?: { "type"?: number; "fix_time_rule"?: { "fix_time_begin_sec"?: number; "fix_time_end_sec"?: number } & Record<string,unknown>; "cal_ottime_rule"?: { "items"?: Array<{ "ot_time"?: number; "rest_time"?: number } & Record<string,unknown>> } & Record<string,unknown> } & Record<string,unknown>; "ot_nonworkingday_restinfo"?: { "type"?: number; "fix_time_rule"?: { "fix_time_begin_sec"?: number; "fix_time_end_sec"?: number } & Record<string,unknown>; "cal_ottime_rule"?: { "items"?: Array<{ "ot_time"?: number; "rest_time"?: number } & Record<string,unknown>> } & Record<string,unknown> } & Record<string,unknown>; "ot_nonworkingday_spanday_time"?: number } & Record<string,unknown> } & Record<string,unknown>; "allow_apply_bk_cnt"?: number; "option_out_range"?: number; "create_userid"?: string; "use_face_detect"?: boolean; "allow_apply_bk_day_limit"?: number; "update_userid"?: string; "schedulelist"?: Array<{ "schedule_id"?: number; "schedule_name"?: string; "time_section"?: Array<{ "time_id"?: number; "work_sec"?: number; "off_work_sec"?: number; "remind_work_sec"?: number; "remind_off_work_sec"?: number; "rest_begin_time"?: number; "rest_end_time"?: number; "allow_rest"?: boolean; "rest_times"?: Array<{ "rest_begin_time"?: number; "rest_end_time"?: number } & Record<string,unknown>> } & Record<string,unknown>>; "limit_aheadtime"?: number; "noneed_offwork"?: boolean; "limit_offtime"?: number; "flex_on_duty_time"?: number; "flex_off_duty_time"?: number; "allow_flex"?: boolean; "late_rule"?: { "allow_offwork_after_time"?: boolean; "timerules"?: Array<{ "offwork_after_time"?: number; "onwork_flex_time"?: number } & Record<string,unknown>> } & Record<string,unknown>; "max_allow_arrive_early"?: number; "max_allow_arrive_late"?: number } & Record<string,unknown>>; "offwork_interval_time"?: number; "checkin_method_type"?: number } & Record<string,unknown>> | null }
 /** 为打卡人员补卡 */
-export type CheckInPunchCorrectionParams = { "userid": string; "schedule_date_time": number; "schedule_checkin_time"?: number; "checkin_time": number; "remark"?: string }
+export type CheckInPunchCorrectionParams = {
+/** 成员账号（UserID）。 */
+"userid": string; "schedule_date_time": number; "schedule_checkin_time"?: number; "checkin_time": number; "remark"?: string }
+/** 为打卡人员补卡的返回值。 */
 export type CheckInPunchCorrectionResponse = StatusResponse & {  }
 /** 为打卡人员排班 */
-export type CheckInSetCheckInScheduleListParams = { "groupid": number; "items": Array<{ "userid": string; "day": number; "schedule_id": number } & Record<string,unknown>>; "yearmonth": number }
+export type CheckInSetCheckInScheduleListParams = { "groupid": number; "items": Array<{
+/** 成员账号（UserID）。 */
+"userid": string; "day": number; "schedule_id": number } & Record<string,JSONValue>>; "yearmonth": number }
+/** 为打卡人员排班的返回值。 */
 export type CheckInSetCheckInScheduleListResponse = StatusResponse & {  }
 /** 修改打卡规则 */
-export type CheckInUpdateCheckInOptionParams = { "effective_now"?: boolean; "group"?: { "groupid"?: number; "grouptype"?: number; "groupname"?: string; "checkindate"?: Array<{ "workdays"?: Array<number>; "checkintime"?: Array<{ "time_id"?: number; "work_sec"?: number; "off_work_sec"?: number; "remind_work_sec"?: number; "remind_off_work_sec"?: number; "earliest_work_sec"?: number; "latest_work_sec"?: number; "earliest_off_work_sec"?: number; "latest_off_work_sec"?: number } & Record<string,unknown>>; "flex_on_duty_time"?: number; "flex_off_duty_time"?: number } & Record<string,unknown>>; "sync_holidays"?: boolean; "need_photo"?: boolean; "note_can_use_local_pic"?: boolean; "wifimac_infos"?: Array<{ "wifiname"?: string; "wifimac"?: string } & Record<string,unknown>>; "loc_infos"?: Array<{ "lat"?: number; "lng"?: number; "loc_title"?: string; "loc_detail"?: string; "distance"?: number } & Record<string,unknown>>; "range"?: { "party_id"?: Array<number>; "userid"?: Array<string>; "tagid"?: Array<number> } & Record<string,unknown>; "white_users"?: Array<string>; "allow_checkin_offworkday"?: boolean; "allow_apply_offworkday"?: boolean; "use_face_detect"?: boolean; "checkin_method_type"?: number } & Record<string,unknown> }
+export type CheckInUpdateCheckInOptionParams = { "effective_now"?: boolean; "group"?: { "groupid"?: number; "grouptype"?: number; "groupname"?: string; "checkindate"?: Array<{ "workdays"?: Array<number>; "checkintime"?: Array<{ "time_id"?: number; "work_sec"?: number; "off_work_sec"?: number; "remind_work_sec"?: number; "remind_off_work_sec"?: number; "earliest_work_sec"?: number; "latest_work_sec"?: number; "earliest_off_work_sec"?: number; "latest_off_work_sec"?: number } & Record<string,JSONValue>>; "flex_on_duty_time"?: number; "flex_off_duty_time"?: number } & Record<string,JSONValue>>; "sync_holidays"?: boolean; "need_photo"?: boolean; "note_can_use_local_pic"?: boolean; "wifimac_infos"?: Array<{ "wifiname"?: string; "wifimac"?: string } & Record<string,JSONValue>>; "loc_infos"?: Array<{ "lat"?: number; "lng"?: number; "loc_title"?: string; "loc_detail"?: string; "distance"?: number } & Record<string,JSONValue>>; "range"?: { "party_id"?: Array<number>;
+/** 成员账号（UserID）。 */
+"userid"?: Array<string>; "tagid"?: Array<number> } & Record<string,JSONValue>; "white_users"?: Array<string>; "allow_checkin_offworkday"?: boolean; "allow_apply_offworkday"?: boolean; "use_face_detect"?: boolean; "checkin_method_type"?: number } & Record<string,JSONValue> }
+/** 修改打卡规则的返回值。 */
 export type CheckInUpdateCheckInOptionResponse = StatusResponse & {  }
-/** 禁用/启用邮箱账号。user_id 和 public_email_id 至少提供一项。 */
-export type ExmailAccountActEmailParams = AtLeastOne<{ "userid"?: string; "publicemail_id"?: number | string; "type": number }, "userid" | "publicemail_id">
+/** 禁用/启用邮箱账号。userid 和 publicemail_id 至少提供一项。 */
+export type ExmailAccountActEmailParams = AtLeastOne<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "publicemail_id"?: number | string; "type": number }, "userid" | "publicemail_id">
+/** 禁用/启用邮箱账号的返回值。 */
 export type ExmailAccountActEmailResponse = StatusResponse & {  }
 /** 发送普通邮件。to 中的 emails 和 userids 至少提供一项。 */
-export type ExmailAppComposeSendParams = { "to": { "emails"?: Array<string>; "userids"?: Array<string> } & Record<string,unknown>; "cc"?: { "emails"?: Array<string>; "userids"?: Array<string> } & Record<string,unknown>; "bcc"?: { "emails"?: Array<string>; "userids"?: Array<string> } & Record<string,unknown>; "subject": string; "content": string; "attachment_list"?: Array<{ "file_name": string; "content": string } & Record<string,unknown>>; "enable_id_trans"?: 0 | 1; "meeting"?: { "hosts"?: { "emails"?: Array<string>; "userids"?: Array<string> } & Record<string,unknown>; "meeting_admins": { "emails"?: Array<string>; "userids"?: Array<string> } & Record<string,unknown>; "option"?: { "password"?: string; "auto_record"?: 0 | 1 | 2; "enable_waiting_room"?: boolean; "allow_enter_before_host"?: boolean; "enter_restraint"?: 0 | 2; "enable_screen_watermark"?: boolean; "enable_enter_mute"?: 0 | 1 | 2; "remind_scope"?: 1 | 2 | 3 } & Record<string,unknown> } & Record<string,unknown>; "schedule"?: { "method"?: string; "location"?: string; "start_time"?: number; "end_time"?: number; "reminders"?: { "is_remind"?: 0 | 1; "remind_before_event_mins"?: number; "is_repeat"?: 0 | 1; "repeat_type"?: number; "repeat_interval"?: number; "repeat_day_of_week"?: Array<number>; "repeat_day_of_month"?: Array<number>; "repeat_until"?: number; "timezone"?: number } & Record<string,unknown> } & Record<string,unknown>; "content_type"?: "html" | "text" }
+export type ExmailAppComposeSendParams = { "to": { "emails"?: Array<string>; "userids"?: Array<string> } & Record<string,JSONValue>; "cc"?: { "emails"?: Array<string>; "userids"?: Array<string> } & Record<string,JSONValue>; "bcc"?: { "emails"?: Array<string>; "userids"?: Array<string> } & Record<string,JSONValue>; "subject": string; "content": string; "attachment_list"?: Array<{ "file_name": string; "content": string } & Record<string,JSONValue>>; "enable_id_trans"?: 0 | 1; "meeting"?: { "hosts"?: { "emails"?: Array<string>; "userids"?: Array<string> } & Record<string,JSONValue>; "meeting_admins": { "emails"?: Array<string>; "userids"?: Array<string> } & Record<string,JSONValue>; "option"?: { "password"?: string; "auto_record"?: 0 | 1 | 2; "enable_waiting_room"?: boolean; "allow_enter_before_host"?: boolean; "enter_restraint"?: 0 | 2; "enable_screen_watermark"?: boolean; "enable_enter_mute"?: 0 | 1 | 2; "remind_scope"?: 1 | 2 | 3 } & Record<string,JSONValue> } & Record<string,JSONValue>; "schedule"?: { "method"?: string; "location"?: string; "start_time"?: number; "end_time"?: number; "reminders"?: { "is_remind"?: 0 | 1; "remind_before_event_mins"?: number; "is_repeat"?: 0 | 1; "repeat_type"?: number; "repeat_interval"?: number; "repeat_day_of_week"?: Array<number>; "repeat_day_of_month"?: Array<number>; "repeat_until"?: number; "timezone"?: number } & Record<string,JSONValue> } & Record<string,JSONValue>; "content_type"?: "html" | "text" } & ({ to: { emails:string[] } | { userids:string[] } })
+/** 发送普通邮件的返回值。 */
 export type ExmailAppComposeSendResponse = StatusResponse & {  }
+/** 查询应用邮箱账号的返回值。 */
 export type ExmailAppGetEmailAliasResponse = StatusResponse & { "email"?: string | null; "alias_list"?: Array<string> | null }
 /** 获取收件箱邮件列表 */
-export type ExmailAppGetMailListParams = { "begin_time": number; "end_time": number; "cursor"?: string; "limit"?: number }
-export type ExmailAppGetMailListResponse = StatusResponse & { "next_cursor"?: string | null; "has_more"?: number | null; "mail_list"?: Array<Record<string,JSONValue>> | null }
+export type ExmailAppGetMailListParams = { "begin_time": number; "end_time": number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取收件箱邮件列表的返回值。 */
+export type ExmailAppGetMailListResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "has_more"?: number | null; "mail_list"?: Array<{ "mail_id"?: string } & Record<string,unknown>> | null }
 /** 获取邮件内容 */
 export type ExmailAppReadMailParams = { "mail_id": string }
+/** 获取邮件内容的返回值。 */
 export type ExmailAppReadMailResponse = StatusResponse & { "mail_data"?: string | null }
 /** 更新应用邮箱账号 */
 export type ExmailAppUpdateEmailAliasParams = { "new_email": string }
+/** 更新应用邮箱账号的返回值。 */
 export type ExmailAppUpdateEmailAliasResponse = StatusResponse & {  }
 /** 创建邮件群组 */
-export type ExmailGroupCreateParams = { "groupid": string; "groupname": string; "email_list"?: { "list"?: Array<string> } & Record<string,unknown>; "tag_list"?: { "list"?: Array<number> } & Record<string,unknown>; "department_list"?: { "list"?: Array<number> } & Record<string,unknown>; "group_list"?: { "list"?: Array<string> } & Record<string,unknown>; "allow_type"?: 0 | 1 | 2 | 3; "allow_emaillist"?: { "list"?: Array<string> } & Record<string,unknown>; "allow_departmentlist"?: { "list"?: Array<number> } & Record<string,unknown>; "allow_taglist"?: { "list"?: Array<number> } & Record<string,unknown> }
+export type ExmailGroupCreateParams = { "groupid": string; "groupname": string; "email_list"?: { "list"?: Array<string> } & Record<string,JSONValue>; "tag_list"?: { "list"?: Array<number> } & Record<string,JSONValue>; "department_list"?: { "list"?: Array<number> } & Record<string,JSONValue>; "group_list"?: { "list"?: Array<string> } & Record<string,JSONValue>; "allow_type"?: 0 | 1 | 2 | 3; "allow_emaillist"?: { "list"?: Array<string> } & Record<string,JSONValue>; "allow_departmentlist"?: { "list"?: Array<number> } & Record<string,JSONValue>; "allow_taglist"?: { "list"?: Array<number> } & Record<string,JSONValue> }
+/** 创建邮件群组的返回值。 */
 export type ExmailGroupCreateResponse = StatusResponse & {  }
 /** 删除邮件群组 */
 export type ExmailGroupDeleteParams = { "groupid": string }
+/** 删除邮件群组的返回值。 */
 export type ExmailGroupDeleteResponse = StatusResponse & {  }
 /** 获取邮件群组详情 */
-export type ExmailGroupGetParams = { "groupid": string }
-export type ExmailGroupGetResponse = StatusResponse & { "groupid"?: string | null; "groupname"?: string | null; "email_list"?: JSONValue; "tag_list"?: JSONValue; "department_list"?: JSONValue; "group_list"?: JSONValue; "allow_type"?: number | null; "allow_emaillist"?: JSONValue; "allow_departmentlist"?: JSONValue; "allow_taglist"?: JSONValue }
+export type ExmailGroupGetParams = {
+/** 最短 1 个字符。 */
+"groupid": string }
+/** 获取邮件群组详情的返回值。 */
+export type ExmailGroupGetResponse = StatusResponse & { "groupid"?: string | null; "groupname"?: string | null; "email_list"?: { "list"?: Array<string> } & Record<string,unknown> | null; "tag_list"?: { "list"?: Array<number> } & Record<string,unknown> | null; "department_list"?: { "list"?: Array<number> } & Record<string,unknown> | null; "group_list"?: { "list"?: Array<string> } & Record<string,unknown> | null; "allow_type"?: number | null; "allow_emaillist"?: { "list"?: Array<string> } & Record<string,unknown> | null; "allow_departmentlist"?: { "list"?: Array<number> } & Record<string,unknown> | null; "allow_taglist"?: { "list"?: Array<number> } & Record<string,unknown> | null }
 /** 模糊搜索邮件群组 */
-export type ExmailGroupSearchParams = { "fuzzy": number; "groupid"?: string }
-export type ExmailGroupSearchResponse = StatusResponse & { "count"?: JSONValue; "groups"?: JSONValue }
+export type ExmailGroupSearchParams = {
+/** 最小值 0，最大值 1。 */
+"fuzzy": number; "groupid"?: string }
+/** 模糊搜索邮件群组的返回值。 */
+export type ExmailGroupSearchResponse = StatusResponse & { "count"?: number | string | null; "groups"?: Array<{ "groupid"?: string; "groupname"?: string } & Record<string,unknown>> | null }
 /** 更新邮件群组 */
-export type ExmailGroupUpdateParams = { "groupid": string; "groupname"?: string; "email_list"?: { "list"?: Array<string> } & Record<string,unknown>; "tag_list"?: { "list"?: Array<number> } & Record<string,unknown>; "department_list"?: { "list"?: Array<number> } & Record<string,unknown>; "group_list"?: { "list"?: Array<string> } & Record<string,unknown>; "allow_type"?: 0 | 1 | 2 | 3; "allow_emaillist"?: { "list"?: Array<string> } & Record<string,unknown>; "allow_departmentlist"?: { "list"?: Array<number> } & Record<string,unknown>; "allow_taglist"?: { "list"?: Array<number> } & Record<string,unknown> }
+export type ExmailGroupUpdateParams = { "groupid": string; "groupname"?: string; "email_list"?: { "list"?: Array<string> } & Record<string,JSONValue>; "tag_list"?: { "list"?: Array<number> } & Record<string,JSONValue>; "department_list"?: { "list"?: Array<number> } & Record<string,JSONValue>; "group_list"?: { "list"?: Array<string> } & Record<string,JSONValue>; "allow_type"?: 0 | 1 | 2 | 3; "allow_emaillist"?: { "list"?: Array<string> } & Record<string,JSONValue>; "allow_departmentlist"?: { "list"?: Array<number> } & Record<string,JSONValue>; "allow_taglist"?: { "list"?: Array<number> } & Record<string,JSONValue> }
+/** 更新邮件群组的返回值。 */
 export type ExmailGroupUpdateResponse = StatusResponse & {  }
 /** 获取邮件未读数 */
-export type ExmailMailGetNewCountParams = { "userid": string }
-export type ExmailMailGetNewCountResponse = StatusResponse & { "count"?: JSONValue }
+export type ExmailMailGetNewCountParams = {
+/** 成员账号（UserID）。 */
+"userid": string }
+/** 获取邮件未读数的返回值。 */
+export type ExmailMailGetNewCountResponse = StatusResponse & { "count"?: number | null }
 /** 创建公共邮箱 */
-export type ExmailPublicMailCreateParams = { "email": string; "name": string; "userid_list"?: { "list"?: Array<string> } & Record<string,unknown>; "department_list"?: { "list"?: Array<number> } & Record<string,unknown>; "tag_list"?: { "list"?: Array<number> } & Record<string,unknown>; "create_auth_code"?: 0 | 1; "auth_code_info"?: { "remark"?: string } & Record<string,unknown> }
+export type ExmailPublicMailCreateParams = { "email": string; "name": string; "userid_list"?: { "list"?: Array<string> } & Record<string,JSONValue>; "department_list"?: { "list"?: Array<number> } & Record<string,JSONValue>; "tag_list"?: { "list"?: Array<number> } & Record<string,JSONValue>; "create_auth_code"?: 0 | 1; "auth_code_info"?: { "remark"?: string } & Record<string,JSONValue> }
+/** 创建公共邮箱的返回值。 */
 export type ExmailPublicMailCreateResponse = StatusResponse & { "id"?: number | null; "auth_code_id"?: number | null; "auth_code"?: string | null }
 /** 删除公共邮箱 */
 export type ExmailPublicMailDeleteParams = { "id": number }
+/** 删除公共邮箱的返回值。 */
 export type ExmailPublicMailDeleteResponse = StatusResponse & {  }
 /** 删除客户端专用密码 */
 export type ExmailPublicMailDeleteAuthCodeParams = { "id": number; "auth_code_id": number }
+/** 删除客户端专用密码的返回值。 */
 export type ExmailPublicMailDeleteAuthCodeResponse = StatusResponse & {  }
 /** 获取公共邮箱详情 */
 export type ExmailPublicMailGetParams = { "id_list": Array<number> }
-export type ExmailPublicMailGetResponse = StatusResponse & { "list"?: JSONValue }
+/** 获取公共邮箱详情的返回值。 */
+export type ExmailPublicMailGetResponse = StatusResponse & { "list"?: Array<{ "id"?: number; "email"?: string; "name"?: string; "userid_list"?: { "list"?: Array<string> } & Record<string,unknown>; "department_list"?: { "list"?: Array<number> } & Record<string,unknown>; "tag_list"?: { "list"?: Array<number> } & Record<string,unknown>; "alias_list"?: { "list"?: Array<string> } & Record<string,unknown> } & Record<string,unknown>> | null }
 /** 获取客户端专用密码列表 */
 export type ExmailPublicMailGetAuthCodeListParams = { "id": number }
-export type ExmailPublicMailGetAuthCodeListResponse = StatusResponse & { "auth_code_list"?: JSONValue }
+/** 获取客户端专用密码列表的返回值。 */
+export type ExmailPublicMailGetAuthCodeListResponse = StatusResponse & { "auth_code_list"?: Array<{ "auth_code_id"?: number; "create_time"?: number; "last_use_time"?: number; "remark"?: string } & Record<string,unknown>> | null }
 /** 模糊搜索公共邮箱 */
-export type ExmailPublicMailSearchParams = { "fuzzy": number; "email"?: string }
-export type ExmailPublicMailSearchResponse = StatusResponse & { "list"?: JSONValue }
+export type ExmailPublicMailSearchParams = {
+/** 最小值 0，最大值 1。 */
+"fuzzy": number; "email"?: string }
+/** 模糊搜索公共邮箱的返回值。 */
+export type ExmailPublicMailSearchResponse = StatusResponse & { "list"?: Array<{ "id"?: number; "email"?: string; "name"?: string } & Record<string,unknown>> | null }
 /** 更新公共邮箱 */
-export type ExmailPublicMailUpdateParams = { "id": number; "name"?: string; "userid_list"?: { "list"?: Array<string> } & Record<string,unknown>; "department_list"?: { "list"?: Array<number> } & Record<string,unknown>; "tag_list"?: { "list"?: Array<number> } & Record<string,unknown>; "alias_list"?: { "list"?: Array<string> } & Record<string,unknown>; "create_auth_code"?: number; "auth_code_info"?: { "remark"?: string } & Record<string,unknown> }
+export type ExmailPublicMailUpdateParams = { "id": number; "name"?: string; "userid_list"?: { "list"?: Array<string> } & Record<string,JSONValue>; "department_list"?: { "list"?: Array<number> } & Record<string,JSONValue>; "tag_list"?: { "list"?: Array<number> } & Record<string,JSONValue>; "alias_list"?: { "list"?: Array<string> } & Record<string,JSONValue>; "create_auth_code"?: number; "auth_code_info"?: { "remark"?: string } & Record<string,JSONValue> }
+/** 更新公共邮箱的返回值。 */
 export type ExmailPublicMailUpdateResponse = StatusResponse & { "auth_code_id"?: number | null; "auth_code"?: string | null }
 /** 获取用户功能属性 */
-export type ExmailUserOptionGetParams = { "userid": string; "type": Array<number> }
-export type ExmailUserOptionGetResponse = StatusResponse & { "option"?: JSONValue }
+export type ExmailUserOptionGetParams = {
+/** 成员账号（UserID）。 */
+"userid": string; "type": Array<number> }
+/** 获取用户功能属性的返回值。 */
+export type ExmailUserOptionGetResponse = StatusResponse & { "option"?: { "list"?: Array<{ "type"?: number; "value"?: string } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 更改用户功能属性 */
-export type ExmailUserOptionUpdateParams = { "userid": string; "option"?: { "list"?: Array<{ "type"?: number; "value"?: string } & Record<string,unknown>> } & Record<string,unknown> }
+export type ExmailUserOptionUpdateParams = {
+/** 成员账号（UserID）。 */
+"userid": string; "option"?: { "list"?: Array<{ "type"?: number; "value"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue> }
+/** 更改用户功能属性的返回值。 */
 export type ExmailUserOptionUpdateResponse = StatusResponse & {  }
 /** 分配高级功能账号 */
 export type ExmailVipBatchAddParams = { "userid_list": Array<string> }
-export type ExmailVipBatchAddResponse = StatusResponse & { "succ_userid_list"?: JSONValue; "fail_userid_list"?: JSONValue }
+/** 分配高级功能账号的返回值。 */
+export type ExmailVipBatchAddResponse = StatusResponse & { "succ_userid_list"?: Array<string> | null; "fail_userid_list"?: Array<string> | null }
 /** 取消高级功能账号 */
 export type ExmailVipBatchDelParams = { "userid_list": Array<string> }
-export type ExmailVipBatchDelResponse = StatusResponse & { "succ_userid_list"?: JSONValue; "fail_userid_list"?: JSONValue }
+/** 取消高级功能账号的返回值。 */
+export type ExmailVipBatchDelResponse = StatusResponse & { "succ_userid_list"?: Array<string> | null; "fail_userid_list"?: Array<string> | null }
 /** 获取高级功能账号列表 */
-export type ExmailVipListParams = { "cursor"?: string; "limit"?: number }
-export type ExmailVipListResponse = StatusResponse & { "has_more"?: JSONValue; "next_cursor"?: JSONValue; "userid_list"?: JSONValue }
+export type ExmailVipListParams = {
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取高级功能账号列表的返回值。 */
+export type ExmailVipListResponse = StatusResponse & { "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "userid_list"?: Array<string> | null }
 /** 获取健康上报使用统计 */
 export type HealthGetHealthReportStatParams = { "date": string }
-export type HealthGetHealthReportStatResponse = StatusResponse & { "pv"?: JSONValue; "uv"?: JSONValue }
+/** 获取健康上报使用统计的返回值。 */
+export type HealthGetHealthReportStatResponse = StatusResponse & { "pv"?: number | null; "uv"?: number | null }
 /** 获取用户填写答案 */
-export type HealthGetReportAnswerParams = { "jobid": string; "date": string; "offset"?: number; "limit"?: number }
-export type HealthGetReportAnswerResponse = StatusResponse & { "answers"?: JSONValue }
+export type HealthGetReportAnswerParams = { "jobid": string; "date": string; "offset"?: number;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取用户填写答案的返回值。 */
+export type HealthGetReportAnswerResponse = StatusResponse & { "answers"?: Array<{ "id_type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "report_time"?: number; "report_values"?: Array<{ "question_id"?: number | string; "single_choice"?: number; "text"?: string; "multi_choice"?: Array<number>; "fileid"?: Array<string> } & Record<string,unknown>>; "student_userid"?: string; "parent_userid"?: string } & Record<string,unknown>> | null; "creator"?: string }
 /** 获取健康上报任务详情 */
 export type HealthGetReportJobInfoParams = { "jobid": string; "date": string }
-export type HealthGetReportJobInfoResponse = StatusResponse & { "job_info"?: JSONValue }
+/** 获取健康上报任务详情的返回值。 */
+export type HealthGetReportJobInfoResponse = StatusResponse & { "job_info"?: { "title"?: string; "creator"?: string; "type"?: number; "apply_range"?: { "userids"?: Array<string>; "partyids"?: Array<number> } & Record<string,unknown>; "report_to"?: { "userids"?: Array<string> } & Record<string,unknown>; "report_type"?: number; "skip_weekend"?: number; "finish_cnt"?: number; "question_templates"?: Array<{ "question_id"?: number | string; "title"?: string; "question_type"?: number; "is_required"?: number; "option_list"?: Array<{ "option_id"?: number | string; "option_text"?: string } & Record<string,unknown>> } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 获取健康上报任务ID列表 */
-export type HealthGetReportJobIdsParams = { "offset"?: number; "limit"?: number }
-export type HealthGetReportJobIdsResponse = StatusResponse & { "ending"?: JSONValue; "jobids"?: JSONValue }
+export type HealthGetReportJobIdsParams = { "offset"?: number;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取健康上报任务ID列表的返回值。 */
+export type HealthGetReportJobIdsResponse = StatusResponse & { "ending"?: number | null; "jobids"?: Array<string> | null }
+/** 获取员工字段配置的返回值。 */
 export type HrGetFieldsResponse = StatusResponse & { "group_list": Array<{ "group_id": number; "group_name": string; "field_list": Array<{ "fieldid": number; "field_name": string; "field_type": number; "value_type": number; "is_must": boolean; "option_list"?: Array<{ "id": number; "value": string } & Record<string,unknown>> | null } & Record<string,unknown>> } & Record<string,unknown>> }
-/** 获取员工花名册信息。未选择 get_all 时，需指定 field_ids。 */
-export type HrGetStaffInfoParams = { "userid": string; "get_all"?: boolean; "fieldids"?: Array<{ "fieldid": number; "sub_idx"?: number } & Record<string,unknown>> }
-export type HrGetStaffInfoResponse = StatusResponse & { "field_info": Array<Record<string,JSONValue>> }
+/** 获取员工花名册信息。仅当 get_all 为 true 时可省略 fieldids。 */
+export type HrGetStaffInfoParams = {
+/** 成员账号（UserID）。最短 1 个字符。 */
+"userid": string; "get_all"?: boolean; "fieldids"?: Array<{ "fieldid": number; "sub_idx"?: number } & Record<string,JSONValue>> } & ({ get_all:true } | { fieldids:unknown[] })
+/** 获取员工花名册信息的返回值。 */
+export type HrGetStaffInfoResponse = StatusResponse & { "field_info": Array<{ "fieldid"?: number | string; "sub_idx"?: number; "result"?: number; "value_type"?: number; "value_mobile"?: { "value_country_code"?: string; "value_mobile"?: string } & Record<string,unknown>; "value_file"?: {
+/** 素材 ID。 */
+"media_id"?: Array<string> } & Record<string,unknown>; "value_uint32"?: number } & Record<string,unknown>> }
 /** 更新员工花名册信息。update_items、remove_items 和 insert_items 至少提供一项。 */
-export type HrUpdateStaffInfoParams = AtLeastOne<{ "userid": string; "update_items"?: Array<{ "fieldid": number; "sub_idx"?: number; "value_string"?: string; "value_uint64"?: number; "value_uint32"?: number; "value_int64"?: number; "value_mobile"?: { "value_country_code"?: string; "value_mobile"?: string } & Record<string,unknown> } & Record<string,unknown>>; "remove_items"?: Array<{ "group_type": number; "sub_idx": number } & Record<string,unknown>>; "insert_items"?: Array<{ "group_type": number; "item"?: Array<{ "fieldid": number; "sub_idx"?: number; "value_string"?: string; "value_uint64"?: number; "value_uint32"?: number; "value_int64"?: number; "value_mobile"?: { "value_country_code"?: string; "value_mobile"?: string } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown>> }, "update_items" | "remove_items" | "insert_items">
-export type HrUpdateStaffInfoResponse = StatusResponse & { "update_results"?: Array<Record<string,JSONValue>> | null; "remove_results"?: Array<Record<string,JSONValue>> | null; "insert_result"?: Array<Record<string,JSONValue>> | null }
+export type HrUpdateStaffInfoParams = AtLeastOne<{
+/** 成员账号（UserID）。最短 1 个字符。 */
+"userid": string; "update_items"?: Array<{ "fieldid": number; "sub_idx"?: number; "value_string"?: string; "value_uint64"?: number; "value_uint32"?: number; "value_int64"?: number; "value_mobile"?: { "value_country_code"?: string; "value_mobile"?: string } & Record<string,JSONValue> } & Record<string,JSONValue>>; "remove_items"?: Array<{ "group_type": number; "sub_idx": number } & Record<string,JSONValue>>; "insert_items"?: Array<{ "group_type": number; "item"?: Array<{ "fieldid": number; "sub_idx"?: number; "value_string"?: string; "value_uint64"?: number; "value_uint32"?: number; "value_int64"?: number; "value_mobile"?: { "value_country_code"?: string; "value_mobile"?: string } & Record<string,JSONValue> } & Record<string,JSONValue>> } & Record<string,JSONValue>> }, "update_items" | "remove_items" | "insert_items">
+/** 更新员工花名册信息的返回值。 */
+export type HrUpdateStaffInfoResponse = StatusResponse & { "update_results"?: Array<{ "fieldid"?: number | string; "sub_idx"?: number; "result"?: number } & Record<string,unknown>> | null; "remove_results"?: Array<{ "group_type"?: number; "sub_idx"?: number; "result"?: number } & Record<string,unknown>> | null; "insert_result"?: Array<{ "group_type"?: number; "idx"?: number; "result"?: number } & Record<string,unknown>> | null; "insert_results"?: Array<{ "group_type"?: number; "idx"?: number; "result"?: number } & Record<string,unknown>> | null }
 /** 提交审批申请。未启用模板审批人时，须指定 process。 */
-export type OaApplyEventParams = { "creator_userid": string; "template_id": string; "use_template_approver"?: 0 | 1; "choose_department"?: number; "process"?: { "process_type"?: number; "node_list"?: Array<{ "type"?: number; "apv_rel"?: number; "userid"?: Array<string> } & Record<string,unknown>> } & Record<string,unknown>; "apply_data": { "contents": Array<{ "control": string; "id": string; "value": { "text"?: string; "new_number"?: string; "new_money"?: string; "date"?: Record<string,JSONValue>; "selector"?: Record<string,JSONValue>; "files"?: Array<Record<string,JSONValue>>; "members"?: Array<Record<string,JSONValue>>; "departments"?: Array<Record<string,JSONValue>> } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown>; "summary_list": Array<{ "summary_info": Array<{ "text": string; "lang": string } & Record<string,unknown>> } & Record<string,unknown>> } & ({ use_template_approver:1 } | { process:object })
+export type OaApplyEventParams = { "creator_userid": string; "template_id": string; "choose_department"?: number; "process"?: { "process_type"?: number; "node_list"?: Array<{ "type"?: number; "apv_rel"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: Array<string> } & Record<string,JSONValue>> } & Record<string,JSONValue>; "apply_data": { "contents": Array<{ "control": string; "id": string; "value": { "text"?: string; "new_number"?: string; "new_money"?: string; "date"?: Record<string,JSONValue>; "selector"?: Record<string,JSONValue>; "files"?: Array<Record<string,JSONValue>>; "members"?: Array<Record<string,JSONValue>>; "departments"?: Array<Record<string,JSONValue>> } & Record<string,JSONValue> } & Record<string,JSONValue>> } & Record<string,JSONValue>; "summary_list": Array<{ "summary_info": Array<{ "text": string; "lang": string } & Record<string,JSONValue>> } & Record<string,JSONValue>>;
+/** 1 使用模板审批人，0 使用 process 指定审批流程。 */
+"use_template_approver": 0 | 1 } & ({ use_template_approver:1 } | { process:object })
+/** 提交审批申请的返回值。 */
 export type OaApplyEventResponse = StatusResponse & { "sp_no"?: string }
 /** 复制/更新模板到企业 */
 export type OaApprovalCopyTemplateParams = { "open_template_id": string }
-export type OaApprovalCopyTemplateResponse = StatusResponse & { "template_id"?: JSONValue }
+/** 复制/更新模板到企业的返回值。 */
+export type OaApprovalCopyTemplateResponse = StatusResponse & { "template_id"?: string | null }
 /** 创建审批模板 */
-export type OaApprovalCreateTemplateParams = { "template_name": Array<{ "text": string; "lang": string } & Record<string,unknown>>; "template_content": { "controls": Array<{ "property"?: { "control"?: string; "id"?: string; "title"?: Array<{ "text": string; "lang": string } & Record<string,unknown>>; "placeholder"?: Array<{ "text": string; "lang": string } & Record<string,unknown>>; "require"?: 0 | 1; "un_print"?: 0 | 1 } & Record<string,unknown>; "config"?: { "selector"?: { "type"?: string; "options"?: Array<{ "key"?: string; "value"?: { "text": string; "lang": string } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown> } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown> }
-export type OaApprovalCreateTemplateResponse = StatusResponse & { "template_id"?: JSONValue }
+export type OaApprovalCreateTemplateParams = { "template_name": Array<{ "text": string; "lang": string } & Record<string,JSONValue>>; "template_content": { "controls": Array<{ "property"?: { "control"?: string; "id"?: string; "title"?: Array<{ "text": string; "lang": string } & Record<string,JSONValue>>; "placeholder"?: Array<{ "text": string; "lang": string } & Record<string,JSONValue>>; "require"?: 0 | 1; "un_print"?: 0 | 1 } & Record<string,JSONValue>; "config"?: { "selector"?: { "type"?: string; "options"?: Array<{ "key"?: string; "value"?: { "text": string; "lang": string } & Record<string,JSONValue> } & Record<string,JSONValue>> } & Record<string,JSONValue> } & Record<string,JSONValue> } & Record<string,JSONValue>> } & Record<string,JSONValue> }
+/** 创建审批模板的返回值。 */
+export type OaApprovalCreateTemplateResponse = StatusResponse & { "template_id"?: string | null }
 /** 更新审批模板 */
-export type OaApprovalUpdateTemplateParams = { "template_id": string; "template_name": Array<{ "text": string; "lang": string } & Record<string,unknown>>; "template_content": { "controls": Array<{ "property"?: { "control"?: string; "id"?: string; "title"?: Array<{ "text": string; "lang": string } & Record<string,unknown>>; "placeholder"?: Array<{ "text": string; "lang": string } & Record<string,unknown>>; "require"?: 0 | 1; "un_print"?: 0 | 1 } & Record<string,unknown>; "config"?: { "selector"?: { "type"?: string; "options"?: Array<{ "key"?: string; "value"?: { "text": string; "lang": string } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown> } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown> }
+export type OaApprovalUpdateTemplateParams = { "template_id": string; "template_name": Array<{ "text": string; "lang": string } & Record<string,JSONValue>>; "template_content": { "controls": Array<{ "property"?: { "control"?: string; "id"?: string; "title"?: Array<{ "text": string; "lang": string } & Record<string,JSONValue>>; "placeholder"?: Array<{ "text": string; "lang": string } & Record<string,JSONValue>>; "require"?: 0 | 1; "un_print"?: 0 | 1 } & Record<string,JSONValue>; "config"?: { "selector"?: { "type"?: string; "options"?: Array<{ "key"?: string; "value"?: { "text": string; "lang": string } & Record<string,JSONValue> } & Record<string,JSONValue>> } & Record<string,JSONValue> } & Record<string,JSONValue> } & Record<string,JSONValue>> } & Record<string,JSONValue> }
+/** 更新审批模板的返回值。 */
 export type OaApprovalUpdateTemplateResponse = StatusResponse & {  }
 /** 创建日历 */
-export type OaCalendarAddParams = { "calendar": { "cal_id"?: string; "admins"?: Array<string>; "set_as_default"?: 0 | 1; "summary"?: string; "color"?: string; "description"?: string; "shares"?: Array<{ "userid"?: string; "permission"?: number } & Record<string,unknown>>; "is_public"?: 0 | 1; "public_range"?: { "userids"?: Array<string>; "partyids"?: Array<number> } & Record<string,unknown>; "is_corp_calendar"?: 0 | 1 } & Record<string,unknown>; "agentid"?: number }
-export type OaCalendarAddResponse = StatusResponse & { "cal_id"?: JSONValue }
+export type OaCalendarAddParams = { "calendar": { "cal_id"?: string; "admins"?: Array<string>; "set_as_default"?: 0 | 1; "summary"?: string; "color"?: string; "description"?: string; "shares"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "permission"?: number } & Record<string,JSONValue>>; "is_public"?: 0 | 1; "public_range"?: { "userids"?: Array<string>; "partyids"?: Array<number> } & Record<string,JSONValue>; "is_corp_calendar"?: 0 | 1 } & Record<string,JSONValue>;
+/** 应用 ID（AgentId）。 */
+"agentid"?: number }
+/** 创建日历的返回值。 */
+export type OaCalendarAddResponse = StatusResponse & { "cal_id"?: string | null; "fail_result"?: { "shares"?: Array<{ "errcode"?: number; "errmsg"?: string;
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>> } & Record<string,unknown> }
 /** 删除日历 */
 export type OaCalendarDelParams = { "cal_id": string }
+/** 删除日历的返回值。 */
 export type OaCalendarDelResponse = StatusResponse & {  }
 /** 获取日历 */
 export type OaCalendarGetParams = { "cal_id_list": Array<string> }
-export type OaCalendarGetResponse = StatusResponse & { "calendar_list"?: JSONValue }
+/** 获取日历的返回值。 */
+export type OaCalendarGetResponse = StatusResponse & { "calendar_list"?: Array<{ "cal_id"?: string; "organizer"?: string; "readonly"?: number; "summary"?: string; "color"?: string; "description"?: string; "shares"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "readonly"?: number; "permission"?: number } & Record<string,unknown>>; "adminis"?: Array<string>; "is_public"?: number; "public_range"?: { "userids"?: Array<string>; "partyids"?: Array<number> } & Record<string,unknown>; "is_corp_calendar"?: number } & Record<string,unknown>> | null }
 /** 更新日历 */
-export type OaCalendarUpdateParams = { "calendar": { "cal_id"?: string; "admins"?: Array<string>; "set_as_default"?: 0 | 1; "summary"?: string; "color"?: string; "description"?: string; "shares"?: Array<{ "userid"?: string; "permission"?: number } & Record<string,unknown>>; "is_public"?: 0 | 1; "public_range"?: { "userids"?: Array<string>; "partyids"?: Array<number> } & Record<string,unknown>; "is_corp_calendar"?: 0 | 1 } & Record<string,unknown>; "skip_public_range"?: number }
-export type OaCalendarUpdateResponse = StatusResponse & {  }
+export type OaCalendarUpdateParams = { "calendar": { "cal_id"?: string; "admins"?: Array<string>; "set_as_default"?: 0 | 1; "summary"?: string; "color"?: string; "description"?: string; "shares"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "permission"?: number } & Record<string,JSONValue>>; "is_public"?: 0 | 1; "public_range"?: { "userids"?: Array<string>; "partyids"?: Array<number> } & Record<string,JSONValue>; "is_corp_calendar"?: 0 | 1 } & Record<string,JSONValue>; "skip_public_range"?: number }
+/** 更新日历的返回值。 */
+export type OaCalendarUpdateResponse = StatusResponse & { "fail_result"?: { "shares"?: Array<{ "errcode"?: number; "errmsg"?: string;
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>> } & Record<string,unknown> }
 /** 获取审批申请详情 */
 export type OaGetApprovalDetailParams = { "sp_no": string }
-export type OaGetApprovalDetailResponse = StatusResponse & { "info"?: JSONValue }
+/** 获取审批申请详情的返回值。 */
+export type OaGetApprovalDetailResponse = StatusResponse & { "info"?: { "sp_no"?: string; "sp_name"?: string; "sp_status"?: number; "template_id"?: string; "apply_time"?: number; "applyer"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string; "partyid"?: string } & Record<string,unknown>; "sp_record"?: Array<{ "sp_status"?: number; "approverattr"?: number; "details"?: Array<{ "approver"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>; "speech"?: string; "sp_status"?: number; "sptime"?: number;
+/** 素材 ID。 */
+"media_id"?: Array<string> } & Record<string,unknown>> } & Record<string,unknown>>; "notifyer"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>>; "apply_data"?: { "contents"?: Array<{ "control"?: string; "id"?: string; "title"?: Array<{ "text"?: string; "lang"?: string } & Record<string,unknown>>; "value"?: { "text"?: string } & Record<string,unknown>; "hidden"?: number } & Record<string,unknown>> } & Record<string,unknown>; "comments"?: Array<{ "commentUserInfo"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>; "commenttime"?: number; "commentcontent"?: string; "commentid"?: string;
+/** 素材 ID。 */
+"media_id"?: Array<string> } & Record<string,unknown>>; "process_list"?: { "node_list"?: Array<{ "node_type"?: number; "sp_status"?: number; "apv_rel"?: number; "sub_node_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "speech"?: string; "sp_yj"?: number; "sptime"?: number; "media_ids"?: Array<string> } & Record<string,unknown>> } & Record<string,unknown>> } & Record<string,unknown>; "batch_applyer"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown> | Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 批量获取审批单号 */
-export type OaGetApprovalInfoParams = { "starttime": string | number; "endtime": string | number; "new_cursor"?: string; "size"?: number; "filters"?: Array<{ "key": string; "value": string } & Record<string,unknown>> }
-export type OaGetApprovalInfoResponse = StatusResponse & { "sp_no_list"?: JSONValue }
+export type OaGetApprovalInfoParams = { "starttime": string | number; "endtime": string | number; "new_cursor"?: string; "size"?: number; "filters"?: Array<{ "key": string; "value": string } & Record<string,JSONValue>> }
+/** 批量获取审批单号的返回值。 */
+export type OaGetApprovalInfoResponse = StatusResponse & { "sp_no_list"?: Array<string> | null;
+/** 下一页的 new_cursor，未返回时已读取完毕。 */
+"new_next_cursor"?: string }
 /** 获取审批模板详情 */
 export type OaGetTemplateDetailParams = { "template_id": string }
-export type OaGetTemplateDetailResponse = StatusResponse & { "template_names"?: JSONValue; "template_content"?: JSONValue }
+/** 获取审批模板详情的返回值。 */
+export type OaGetTemplateDetailResponse = StatusResponse & { "template_names"?: Array<{ "text"?: string; "lang"?: string } & Record<string,unknown>> | null; "template_content"?: { "controls"?: Array<{ "property"?: { "control"?: string; "id"?: string; "title"?: Array<{ "text"?: string; "lang"?: string } & Record<string,unknown>>; "placeholder"?: Array<{ "text"?: string; "lang"?: string } & Record<string,unknown>>; "require"?: number; "un_print"?: number } & Record<string,unknown>; "config"?: { "selector"?: { "type"?: string; "options"?: Array<{ "key"?: string; "value"?: Array<{ "text"?: string; "lang"?: string } & Record<string,unknown>> } & Record<string,unknown>>; "exp_type"?: number } & Record<string,unknown> } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 下载微盘文件 */
 export type OaJournalDownloadWeDriveFileParams = { "journaluuid": string; "fileid": string }
+/** 下载微盘文件的返回值。 */
 export type OaJournalDownloadWeDriveFileResponse = StatusResponse & { "download_url"?: string | null; "cookie_name"?: string | null; "cookie_value"?: string | null }
 /** 获取汇报记录详情 */
 export type OaJournalGetRecordDetailParams = { "journaluuid": string }
-export type OaJournalGetRecordDetailResponse = StatusResponse & { "info"?: Record<string,JSONValue> | null }
+/** 获取汇报记录详情的返回值。 */
+export type OaJournalGetRecordDetailResponse = StatusResponse & { "info"?: { "journal_uuid"?: string; "template_name"?: string; "report_time"?: number; "submitter"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>; "receivers"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>>; "readed_receivers"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>>; "apply_data"?: { "contents"?: Array<{ "control"?: string; "id"?: string; "title"?: Array<{ "text"?: string } & Record<string,unknown>>; "value"?: { "text"?: string } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown>; "comments"?: Array<{ "commentid"?: number | string; "tocommentid"?: number | string; "comment_userinfo"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>; "content"?: string; "comment_time"?: number } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 批量获取汇报记录单号 */
-export type OaJournalGetRecordListParams = { "starttime": number; "endtime": number; "cursor": number; "limit": number; "filters"?: Array<{ "key": string; "value": string } & Record<string,unknown>> }
-export type OaJournalGetRecordListResponse = StatusResponse & { "journaluuid_list"?: Array<string> | null; "next_cursor"?: number | null; "endflag"?: number | null }
+export type OaJournalGetRecordListParams = { "starttime": number; "endtime": number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor": number;
+/** 每页条数。 */
+"limit": number; "filters"?: Array<{ "key": string; "value": string } & Record<string,JSONValue>> }
+/** 批量获取汇报记录单号的返回值。 */
+export type OaJournalGetRecordListResponse = StatusResponse & { "journaluuid_list"?: Array<string> | null;
+/** 下一页游标。 */
+"next_cursor"?: number | null; "endflag"?: number | null }
 /** 获取汇报统计数据 */
 export type OaJournalGetStatListParams = { "template_id": string; "starttime": number; "endtime": number }
-export type OaJournalGetStatListResponse = StatusResponse & { "stat_list"?: Array<Record<string,JSONValue>> | null }
+/** 获取汇报统计数据的返回值。 */
+export type OaJournalGetStatListResponse = StatusResponse & { "stat_list"?: Array<{ "template_id"?: string; "template_name"?: string; "report_range"?: { "user_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>>; "party_list"?: Array<{ "open_partyid"?: string } & Record<string,unknown>> } & Record<string,unknown>; "receivers"?: { "user_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>> } & Record<string,unknown>; "cycle_begin_time"?: number | string; "cycle_end_time"?: number | string; "stat_begin_time"?: number | string; "stat_end_time"?: number | string; "report_list"?: Array<{ "user"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>; "itemlist"?: Array<{ "journaluuid"?: string; "reporttime"?: number; "flag"?: number } & Record<string,unknown>> } & Record<string,unknown>>; "unreport_list"?: Array<{ "user"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>; "itemlist"?: Array<{ "journaluuid"?: string; "reporttime"?: number; "flag"?: number } & Record<string,unknown>> } & Record<string,unknown>>; "report_type"?: number; "white_range"?: { "user_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>>; "party_list"?: Array<{ "open_partyid"?: string } & Record<string,unknown>>; "tag_list"?: Array<{ "open_tagid"?: string } & Record<string,unknown>> } & Record<string,unknown> } & Record<string,unknown>> | null }
 /** 添加会议室 */
-export type OaMeetingRoomAddParams = { "name": string; "capacity": number; "city"?: string; "building"?: string; "floor"?: string; "equipment"?: Array<number>; "coordinate"?: { "latitude"?: string; "longitude"?: string } & Record<string,unknown>; "range"?: { "user_list"?: Array<string>; "department_list"?: Array<number> } & Record<string,unknown> }
-export type OaMeetingRoomAddResponse = StatusResponse & { "meetingroom_id"?: JSONValue }
+export type OaMeetingRoomAddParams = { "name": string; "capacity": number; "city"?: string; "building"?: string; "floor"?: string; "equipment"?: Array<number>; "coordinate"?: { "latitude"?: string; "longitude"?: string } & Record<string,JSONValue>; "range"?: { "user_list"?: Array<string>; "department_list"?: Array<number> } & Record<string,JSONValue> }
+/** 添加会议室的返回值。 */
+export type OaMeetingRoomAddResponse = StatusResponse & { "meetingroom_id"?: number | string | null }
 /** 预定会议室 */
 export type OaMeetingRoomBookParams = { "meetingroom_id": number; "subject"?: string; "start_time": number; "end_time": number; "booker": string; "attendees"?: Array<string> }
-export type OaMeetingRoomBookResponse = StatusResponse & { "booking_id"?: JSONValue; "schedule_id"?: JSONValue }
+/** 预定会议室的返回值。 */
+export type OaMeetingRoomBookResponse = StatusResponse & { "booking_id"?: string | null; "schedule_id"?: string | null }
 /** 通过会议预定会议室 */
 export type OaMeetingRoomBookByMeetingParams = { "meetingroom_id": number; "meetingid": string; "booker": string }
-export type OaMeetingRoomBookByMeetingResponse = StatusResponse & { "booking_id"?: JSONValue; "conflict_date"?: JSONValue }
+/** 通过会议预定会议室的返回值。 */
+export type OaMeetingRoomBookByMeetingResponse = StatusResponse & { "booking_id"?: string | null; "conflict_date"?: Array<number> | null }
 /** 通过日程预定会议室 */
 export type OaMeetingRoomBookByScheduleParams = { "meetingroom_id": number; "schedule_id": string; "booker": string }
-export type OaMeetingRoomBookByScheduleResponse = StatusResponse & { "booking_id"?: JSONValue; "conflict_date"?: JSONValue }
+/** 通过日程预定会议室的返回值。 */
+export type OaMeetingRoomBookByScheduleResponse = StatusResponse & { "booking_id"?: string | null; "conflict_date"?: Array<number> | null }
 /** 根据会议室预定ID查询预定详情 */
 export type OaMeetingRoomBookInfoGetParams = { "meetingroom_id": number; "booking_id": string }
-export type OaMeetingRoomBookInfoGetResponse = StatusResponse & { "meetingroom_id"?: JSONValue; "schedule"?: JSONValue }
+/** 根据会议室预定ID查询预定详情的返回值。 */
+export type OaMeetingRoomBookInfoGetResponse = StatusResponse & { "meetingroom_id"?: number | string | null; "schedule"?: { "booking_id"?: string; "master_booking_id"?: string; "schedule_id"?: string; "start_time"?: number; "end_time"?: number; "booker"?: string; "status"?: number } & Record<string,unknown> | null }
 /** 取消预定会议室 */
 export type OaMeetingRoomCancelBookParams = { "booking_id": string; "keep_schedule"?: 0 | 1; "cancel_date"?: number }
+/** 取消预定会议室的返回值。 */
 export type OaMeetingRoomCancelBookResponse = StatusResponse & {  }
 /** 删除会议室 */
 export type OaMeetingRoomDelParams = { "meetingroom_id": number }
+/** 删除会议室的返回值。 */
 export type OaMeetingRoomDelResponse = StatusResponse & {  }
 /** 编辑会议室 */
-export type OaMeetingRoomEditParams = { "meetingroom_id": number; "name"?: string; "capacity"?: number; "city"?: string; "building"?: string; "floor"?: string; "equipment"?: Array<number>; "coordinate"?: { "latitude"?: string; "longitude"?: string } & Record<string,unknown>; "range"?: { "user_list"?: Array<string>; "department_list"?: Array<number> } & Record<string,unknown> }
+export type OaMeetingRoomEditParams = { "meetingroom_id": number; "name"?: string; "capacity"?: number; "city"?: string; "building"?: string; "floor"?: string; "equipment"?: Array<number>; "coordinate"?: { "latitude"?: string; "longitude"?: string } & Record<string,JSONValue>; "range"?: { "user_list"?: Array<string>; "department_list"?: Array<number> } & Record<string,JSONValue> }
+/** 编辑会议室的返回值。 */
 export type OaMeetingRoomEditResponse = StatusResponse & {  }
 /** 查询会议室的预定信息 */
 export type OaMeetingRoomGetBookingInfoParams = { "meetingroom_id"?: number; "start_time"?: number; "end_time"?: number; "city"?: string; "building"?: string; "floor"?: string }
-export type OaMeetingRoomGetBookingInfoResponse = StatusResponse & { "booking_list"?: JSONValue }
+/** 查询会议室的预定信息的返回值。 */
+export type OaMeetingRoomGetBookingInfoResponse = StatusResponse & { "booking_list"?: Array<{ "meetingroom_id"?: number | string; "schedule"?: Array<{ "booking_id"?: string; "schedule_id"?: string; "start_time"?: number | string; "end_time"?: number | string; "booker"?: string; "status"?: number } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 查询会议室 */
 export type OaMeetingRoomListParams = { "city"?: string; "building"?: string; "floor"?: string; "equipment"?: Array<number> }
-export type OaMeetingRoomListResponse = StatusResponse & { "meetingroom_list"?: JSONValue }
+/** 查询会议室的返回值。 */
+export type OaMeetingRoomListResponse = StatusResponse & { "meetingroom_list"?: Array<{ "meetingroom_id"?: number | string; "name"?: string; "capacity"?: number; "city"?: string; "building"?: string; "floor"?: string; "equipment"?: Array<number>; "coordinate"?: { "latitude"?: string; "longitude"?: string } & Record<string,unknown>; "need_approval"?: number; "range"?: { "user_list"?: Array<string>; "department_list"?: Array<number> } & Record<string,unknown> } & Record<string,unknown>> | null }
 /** 创建日程 */
-export type OaScheduleAddParams = { "schedule": { "schedule_id"?: string; "admins"?: Array<string>; "start_time"?: number; "end_time"?: number; "is_whole_day"?: 0 | 1; "attendees"?: Array<{ "userid": string } & Record<string,unknown>>; "summary"?: string; "description"?: string; "reminders"?: { "is_remind"?: 0 | 1; "remind_before_event_secs"?: number; "remind_time_diffs"?: Array<number>; "is_repeat"?: 0 | 1; "repeat_type"?: number; "repeat_until"?: number; "is_custom_repeat"?: 0 | 1; "repeat_interval"?: number; "repeat_day_of_week"?: Array<number>; "repeat_day_of_month"?: Array<number>; "timezone"?: number } & Record<string,unknown>; "location"?: string; "cal_id"?: string } & Record<string,unknown>; "agentid"?: number }
-export type OaScheduleAddResponse = StatusResponse & { "schedule_id"?: JSONValue }
+export type OaScheduleAddParams = { "schedule": { "schedule_id"?: string; "admins"?: Array<string>; "start_time"?: number; "end_time"?: number; "is_whole_day"?: 0 | 1; "attendees"?: Array<{
+/** 成员账号（UserID）。 */
+"userid": string } & Record<string,JSONValue>>; "summary"?: string; "description"?: string; "reminders"?: { "is_remind"?: 0 | 1; "remind_before_event_secs"?: number; "remind_time_diffs"?: Array<number>; "is_repeat"?: 0 | 1; "repeat_type"?: number; "repeat_until"?: number; "is_custom_repeat"?: 0 | 1; "repeat_interval"?: number; "repeat_day_of_week"?: Array<number>; "repeat_day_of_month"?: Array<number>; "timezone"?: number } & Record<string,JSONValue>; "location"?: string; "cal_id"?: string } & Record<string,JSONValue>;
+/** 应用 ID（AgentId）。 */
+"agentid"?: number }
+/** 创建日程的返回值。 */
+export type OaScheduleAddResponse = StatusResponse & { "schedule_id"?: string | null }
 /** 新增日程参与者 */
-export type OaScheduleAddAttendeesParams = { "schedule_id": string; "attendees"?: Array<{ "userid": string } & Record<string,unknown>> }
+export type OaScheduleAddAttendeesParams = { "schedule_id": string; "attendees"?: Array<{
+/** 成员账号（UserID）。 */
+"userid": string } & Record<string,JSONValue>> }
+/** 新增日程参与者的返回值。 */
 export type OaScheduleAddAttendeesResponse = StatusResponse & {  }
 /** 取消日程 */
 export type OaScheduleDelParams = { "schedule_id": string; "op_mode"?: number; "op_start_time"?: number }
+/** 取消日程的返回值。 */
 export type OaScheduleDelResponse = StatusResponse & {  }
 /** 删除日程参与者 */
-export type OaScheduleDelAttendeesParams = { "schedule_id": string; "attendees"?: Array<{ "userid": string } & Record<string,unknown>> }
+export type OaScheduleDelAttendeesParams = { "schedule_id": string; "attendees"?: Array<{
+/** 成员账号（UserID）。 */
+"userid": string } & Record<string,JSONValue>> }
+/** 删除日程参与者的返回值。 */
 export type OaScheduleDelAttendeesResponse = StatusResponse & {  }
 /** 获取日程 */
 export type OaScheduleGetParams = { "schedule_id_list": Array<string> }
-export type OaScheduleGetResponse = StatusResponse & { "schedule_list"?: JSONValue }
+/** 获取日程的返回值。 */
+export type OaScheduleGetResponse = StatusResponse & { "schedule_list"?: Array<{ "schedule_id"?: string; "organizer"?: string; "attendees"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "response_status"?: number; "event_time"?: number | string } & Record<string,unknown>>; "summary"?: string; "description"?: string; "reminders"?: { "is_remind"?: number; "is_repeat"?: number; "remind_before_event_secs"?: number; "repeat_type"?: number; "remind_time_diffs"?: Array<number>; "repeat_until"?: number; "is_custom_repeat"?: number; "repeat_interval"?: number; "repeat_day_of_week"?: Array<number>; "repeat_day_of_month"?: Array<number>; "timezone"?: number; "exclude_time_list"?: Array<{ "start_time"?: number | string } & Record<string,unknown>> } & Record<string,unknown>; "location"?: string; "cal_id"?: string; "start_time"?: number; "end_time"?: number; "status"?: number; "admins"?: Array<string>; "is_whole_day"?: number } & Record<string,unknown>> | null }
 /** 获取日历下的日程列表 */
-export type OaScheduleGetByCalendarParams = { "cal_id": string; "offset"?: number; "limit"?: number }
-export type OaScheduleGetByCalendarResponse = StatusResponse & { "schedule_list"?: JSONValue }
+export type OaScheduleGetByCalendarParams = { "cal_id": string; "offset"?: number;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取日历下的日程列表的返回值。 */
+export type OaScheduleGetByCalendarResponse = StatusResponse & { "schedule_list"?: Array<{ "schedule_id"?: string; "sequence"?: number | string; "attendees"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "response_status"?: number } & Record<string,unknown>>; "summary"?: string; "description"?: string; "reminders"?: { "is_remind"?: number; "is_repeat"?: number; "remind_before_event_secs"?: number; "repeat_type"?: number; "repeat_until"?: number; "is_custom_repeat"?: number; "repeat_interval"?: number; "repeat_day_of_week"?: Array<number>; "repeat_day_of_month"?: Array<number>; "timezone"?: number } & Record<string,unknown>; "location"?: string; "start_time"?: number; "end_time"?: number; "status"?: number; "cal_id"?: string; "admins"?: Array<string> } & Record<string,unknown>> | null }
 /** 更新日程 */
-export type OaScheduleUpdateParams = { "schedule": { "schedule_id"?: string; "admins"?: Array<string>; "start_time"?: number; "end_time"?: number; "is_whole_day"?: 0 | 1; "attendees"?: Array<{ "userid": string } & Record<string,unknown>>; "summary"?: string; "description"?: string; "reminders"?: { "is_remind"?: 0 | 1; "remind_before_event_secs"?: number; "remind_time_diffs"?: Array<number>; "is_repeat"?: 0 | 1; "repeat_type"?: number; "repeat_until"?: number; "is_custom_repeat"?: 0 | 1; "repeat_interval"?: number; "repeat_day_of_week"?: Array<number>; "repeat_day_of_month"?: Array<number>; "timezone"?: number } & Record<string,unknown>; "location"?: string; "cal_id"?: string } & Record<string,unknown>; "op_mode"?: number; "op_start_time"?: number; "skip_attendees"?: number }
+export type OaScheduleUpdateParams = { "schedule": { "schedule_id"?: string; "admins"?: Array<string>; "start_time"?: number; "end_time"?: number; "is_whole_day"?: 0 | 1; "attendees"?: Array<{
+/** 成员账号（UserID）。 */
+"userid": string } & Record<string,JSONValue>>; "summary"?: string; "description"?: string; "reminders"?: { "is_remind"?: 0 | 1; "remind_before_event_secs"?: number; "remind_time_diffs"?: Array<number>; "is_repeat"?: 0 | 1; "repeat_type"?: number; "repeat_until"?: number; "is_custom_repeat"?: 0 | 1; "repeat_interval"?: number; "repeat_day_of_week"?: Array<number>; "repeat_day_of_month"?: Array<number>; "timezone"?: number } & Record<string,JSONValue>; "location"?: string; "cal_id"?: string } & Record<string,JSONValue>; "op_mode"?: number; "op_start_time"?: number; "skip_attendees"?: number }
+/** 更新日程的返回值。 */
 export type OaScheduleUpdateResponse = StatusResponse & { "schedule_id"?: string | null }
-export type OaVacationGetCorpConfResponse = StatusResponse & { "lists"?: Array<Record<string,JSONValue>> | null }
+/** 获取企业假期管理配置的返回值。 */
+export type OaVacationGetCorpConfResponse = StatusResponse & { "lists"?: Array<{ "id"?: number; "name"?: string; "time_attr"?: number; "duration_type"?: number; "quota_attr"?: { "type"?: number; "autoreset_time"?: number; "autoreset_duration"?: number; "quota_rule_type"?: number; "quota_rules"?: { "list"?: Array<{ "quota"?: number; "begin"?: number; "end"?: number } & Record<string,unknown>>; "based_on_actual_work_time"?: boolean } & Record<string,unknown>; "at_entry_date"?: boolean; "auto_reset_month_day"?: number } & Record<string,unknown>; "perday_duration"?: number; "is_newovertime"?: number; "enter_comp_time_limit"?: number; "expire_rule"?: { "type"?: number; "duration"?: number | string; "date"?: { "month"?: number; "day"?: number } & Record<string,unknown>; "extern_duration_enable"?: boolean; "extern_duration"?: { "month"?: number; "day"?: number } & Record<string,unknown> } & Record<string,unknown> } & Record<string,unknown>> | null }
 /** 获取成员假期余额 */
-export type OaVacationGetUserVacationQuotaParams = { "userid": string }
-export type OaVacationGetUserVacationQuotaResponse = StatusResponse & { "lists"?: Array<Record<string,JSONValue>> | null }
+export type OaVacationGetUserVacationQuotaParams = {
+/** 成员账号（UserID）。 */
+"userid": string }
+/** 获取成员假期余额的返回值。 */
+export type OaVacationGetUserVacationQuotaResponse = StatusResponse & { "lists"?: Array<{ "id"?: number; "assignduration"?: number; "usedduration"?: number; "leftduration"?: number; "vacationname"?: string; "real_assignduration"?: number } & Record<string,unknown>> | null }
 /** 修改成员假期余额 */
-export type OaVacationSetOneUserQuotaParams = { "userid": string; "vacation_id": number; "leftduration": number; "time_attr": number; "remarks"?: string }
+export type OaVacationSetOneUserQuotaParams = {
+/** 成员账号（UserID）。 */
+"userid": string; "vacation_id": number; "leftduration": number; "time_attr": number; "remarks"?: string }
+/** 修改成员假期余额的返回值。 */
 export type OaVacationSetOneUserQuotaResponse = StatusResponse & {  }
 /** 添加网格 */
 export type ReportGridAddParams = { "grid_name": string; "grid_parent_id": string; "grid_admin": Array<string>; "grid_member"?: Array<string> }
-export type ReportGridAddResponse = StatusResponse & { "grid_id"?: JSONValue; "invalid_userids"?: JSONValue }
+/** 添加网格的返回值。 */
+export type ReportGridAddResponse = StatusResponse & { "grid_id"?: string | null; "invalid_userids"?: Array<string> | null }
 /** 添加事件类别 */
 export type ReportGridAddCataParams = { "category_name": string; "level": number; "parent_category_id"?: string }
-export type ReportGridAddCataResponse = StatusResponse & { "category_id"?: JSONValue }
+/** 添加事件类别的返回值。 */
+export type ReportGridAddCataResponse = StatusResponse & { "category_id"?: string | null }
 /** 删除网格 */
 export type ReportGridDeleteParams = { "grid_id": string }
+/** 删除网格的返回值。 */
 export type ReportGridDeleteResponse = StatusResponse & {  }
 /** 删除事件类别 */
 export type ReportGridDeleteCataParams = { "category_id": string }
+/** 删除事件类别的返回值。 */
 export type ReportGridDeleteCataResponse = StatusResponse & {  }
 /** 获取用户负责及参与的网格列表 */
-export type ReportGridGetUserGridInfoParams = { "userid": string }
-export type ReportGridGetUserGridInfoResponse = StatusResponse & { "manage_grids"?: JSONValue; "joined_grids"?: JSONValue }
+export type ReportGridGetUserGridInfoParams = {
+/** 成员账号（UserID）。 */
+"userid": string }
+/** 获取用户负责及参与的网格列表的返回值。 */
+export type ReportGridGetUserGridInfoResponse = StatusResponse & { "manage_grids"?: Array<{ "grid_id"?: string; "grid_name"?: string } & Record<string,unknown>> | null; "joined_grids"?: Array<{ "grid_id"?: string; "grid_name"?: string } & Record<string,unknown>> | null }
 /** 获取网格列表 */
 export type ReportGridListParams = { "grid_id"?: string }
-export type ReportGridListResponse = StatusResponse & { "grid_list"?: JSONValue }
-export type ReportGridListCataResponse = StatusResponse & { "category_list"?: JSONValue }
+/** 获取网格列表的返回值。 */
+export type ReportGridListResponse = StatusResponse & { "grid_list"?: Array<{ "grid_id"?: string; "grid_name"?: number; "grid_parent_id"?: string; "grid_admin"?: Array<string>; "grid_member"?: Array<string> } & Record<string,unknown>> | null }
+/** 获取事件类别列表的返回值。 */
+export type ReportGridListCataResponse = StatusResponse & { "category_list"?: Array<{ "category_id"?: string; "category_name"?: string; "level"?: number; "parent_category_id"?: string } & Record<string,unknown>> | null; "cata_list"?: Array<{ "category_id"?: string; "category_name"?: string; "level"?: number; "parent_category_id"?: string } & Record<string,unknown>> | null }
 /** 编辑网格 */
 export type ReportGridUpdateParams = { "grid_id": string; "grid_name": string; "grid_parent_id": string; "grid_admin": Array<string>; "grid_member"?: Array<string> }
-export type ReportGridUpdateResponse = StatusResponse & { "invalid_userids"?: JSONValue }
+/** 编辑网格的返回值。 */
+export type ReportGridUpdateResponse = StatusResponse & { "invalid_userids"?: Array<string> | null }
 /** 修改事件类别 */
 export type ReportGridUpdateCataParams = { "category_id": string; "category_name": string; "level": number; "parent_category_id"?: string }
+/** 修改事件类别的返回值。 */
 export type ReportGridUpdateCataResponse = StatusResponse & {  }
 /** 获取上报事件分类统计 */
 export type ReportPatrolCategoryStatisticParams = { "category_id"?: string }
-export type ReportPatrolCategoryStatisticResponse = StatusResponse & { "dashboard_list"?: JSONValue }
+/** 获取上报事件分类统计的返回值。 */
+export type ReportPatrolCategoryStatisticResponse = StatusResponse & { "dashboard_list"?: Array<{ "category_id"?: string; "category_name"?: string; "category_level"?: number; "total_case"?: number; "total_solved"?: number; "category_type"?: number } & Record<string,unknown>> | null }
 /** 获取单位巡查上报数据统计 */
 export type ReportPatrolGetCorpStatusParams = { "grid_id"?: string }
-export type ReportPatrolGetCorpStatusResponse = StatusResponse & { "processing"?: JSONValue; "added_today"?: JSONValue; "solved_today"?: JSONValue; "total_case"?: JSONValue; "to_be_assigned"?: JSONValue; "total_solved"?: JSONValue }
-export type ReportPatrolGetGridInfoResponse = StatusResponse & { "grid_list"?: JSONValue }
+/** 获取单位巡查上报数据统计的返回值。 */
+export type ReportPatrolGetCorpStatusResponse = StatusResponse & { "processing"?: number | null; "added_today"?: number | null; "solved_today"?: number | null; "total_case"?: number | null; "to_be_assigned"?: number | null; "total_solved"?: number | null }
+/** 获取配置的网格及网格负责人的返回值。 */
+export type ReportPatrolGetGridInfoResponse = StatusResponse & { "grid_list"?: Array<{ "grid_id"?: string; "grid_name"?: number; "grid_admin"?: Array<string> } & Record<string,unknown>> | null }
 /** 获取巡查上报的事件详情信息 */
 export type ReportPatrolGetOrderInfoParams = { "order_id": string }
-export type ReportPatrolGetOrderInfoResponse = StatusResponse & { "order_info"?: JSONValue }
+/** 获取巡查上报的事件详情信息的返回值。 */
+export type ReportPatrolGetOrderInfoResponse = StatusResponse & { "order_info"?: { "order_id"?: string; "desc"?: string; "urge_type"?: number; "case_name"?: string; "grid_name"?: string; "grid_id"?: string; "create_time"?: number; "image_urls"?: Array<string>; "video_media_ids"?: Array<string>; "location"?: { "name"?: string; "address"?: string; "latitude"?: number; "longitude"?: number } & Record<string,unknown>; "processor_userids"?: Array<string>; "process_list"?: Array<{ "process_type"?: number; "solve_userid"?: string; "process_desc"?: string; "status"?: number; "solved_time"?: number; "image_urls"?: Array<string>; "video_media_ids"?: Array<string> } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 获取巡查上报事件列表 */
-export type ReportPatrolGetOrderListParams = { "begin_create_time"?: number; "begin_modify_time"?: number; "cursor"?: string; "limit"?: number }
-export type ReportPatrolGetOrderListResponse = StatusResponse & { "next_cursor"?: JSONValue; "order_list"?: JSONValue }
+export type ReportPatrolGetOrderListParams = { "begin_create_time"?: number; "begin_modify_time"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取巡查上报事件列表的返回值。 */
+export type ReportPatrolGetOrderListResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "order_list"?: Array<{ "order_id"?: string; "desc"?: string; "urge_type"?: number; "case_name"?: string; "grid_name"?: string; "grid_id"?: string; "create_time"?: number; "image_urls"?: Array<string>; "video_media_ids"?: Array<string>; "location"?: { "name"?: string; "address"?: string; "latitude"?: number; "longitude"?: number } & Record<string,unknown>; "processor_userids"?: Array<string>; "process_list"?: Array<{ "process_type"?: number; "solve_userid"?: string; "process_desc"?: string; "status"?: number; "solved_time"?: number; "image_urls"?: Array<string>; "video_media_ids"?: Array<string> } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 获取个人巡查上报数据统计 */
-export type ReportPatrolGetUserStatusParams = { "userid": string }
-export type ReportPatrolGetUserStatusResponse = StatusResponse & { "processing"?: JSONValue; "added_today"?: JSONValue; "solved_today"?: JSONValue }
+export type ReportPatrolGetUserStatusParams = {
+/** 成员账号（UserID）。 */
+"userid": string }
+/** 获取个人巡查上报数据统计的返回值。 */
+export type ReportPatrolGetUserStatusResponse = StatusResponse & { "processing"?: number | null; "added_today"?: number | null; "solved_today"?: number | null }
 /** 获取上报事件分类统计 */
 export type ReportResidentCategoryStatisticParams = { "category_id"?: string }
-export type ReportResidentCategoryStatisticResponse = StatusResponse & { "dashboard_list"?: JSONValue }
+/** 获取上报事件分类统计的返回值。 */
+export type ReportResidentCategoryStatisticResponse = StatusResponse & { "dashboard_list"?: Array<{ "category_id"?: string; "category_name"?: string; "category_level"?: number; "total_case"?: number; "total_solved"?: number; "category_type"?: number } & Record<string,unknown>> | null }
 /** 获取单位居民上报数据统计 */
 export type ReportResidentGetCorpStatusParams = { "grid_id"?: string }
-export type ReportResidentGetCorpStatusResponse = StatusResponse & { "processing"?: JSONValue; "added_today"?: JSONValue; "solved_today"?: JSONValue; "pending"?: JSONValue; "total_case"?: JSONValue; "total_accepted"?: JSONValue; "total_solved"?: JSONValue }
-export type ReportResidentGetGridInfoResponse = StatusResponse & { "grid_list"?: JSONValue }
+/** 获取单位居民上报数据统计的返回值。 */
+export type ReportResidentGetCorpStatusResponse = StatusResponse & { "processing"?: number | null; "added_today"?: number | null; "solved_today"?: number | null; "pending"?: number | null; "total_case"?: number | null; "total_accepted"?: number | null; "total_solved"?: number | null }
+/** 获取配置的网格及网格负责人的返回值。 */
+export type ReportResidentGetGridInfoResponse = StatusResponse & { "grid_list"?: Array<{ "grid_id"?: string; "grid_name"?: number; "grid_admin"?: Array<string> } & Record<string,unknown>> | null }
 /** 获取居民上报的事件详情信息 */
 export type ReportResidentGetOrderInfoParams = { "order_id": string }
-export type ReportResidentGetOrderInfoResponse = StatusResponse & { "order_info"?: JSONValue }
+/** 获取居民上报的事件详情信息的返回值。 */
+export type ReportResidentGetOrderInfoResponse = StatusResponse & { "order_info"?: { "order_id"?: string; "desc"?: string; "urge_type"?: number; "case_name"?: string; "grid_name"?: string; "grid_id"?: string; "reporter_name"?: string; "reporter_mobile"?: string; "unionid"?: string; "image_urls"?: Array<string>; "video_media_ids"?: Array<string>; "create_time"?: number; "location"?: { "name"?: string; "address"?: string; "latitude"?: number; "longitude"?: number } & Record<string,unknown>; "processor_userids"?: Array<string>; "process_list"?: Array<{ "process_type"?: number; "solve_userid"?: string; "process_desc"?: string; "status"?: number; "solved_time"?: number; "image_urls"?: Array<string>; "video_media_ids"?: Array<string> } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 获取居民上报事件列表 */
-export type ReportResidentGetOrderListParams = { "begin_create_time"?: number; "begin_modify_time"?: number; "cursor"?: string; "limit"?: number }
-export type ReportResidentGetOrderListResponse = StatusResponse & { "next_cursor"?: JSONValue; "order_list"?: JSONValue }
+export type ReportResidentGetOrderListParams = { "begin_create_time"?: number; "begin_modify_time"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取居民上报事件列表的返回值。 */
+export type ReportResidentGetOrderListResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "order_list"?: Array<{ "order_id"?: string; "desc"?: string; "urge_type"?: number; "case_name"?: string; "grid_name"?: string; "grid_id"?: string; "create_time"?: number; "reporter_name"?: string; "reporter_mobile"?: string; "unionid"?: string; "image_urls"?: Array<string>; "video_media_ids"?: Array<string>; "location"?: { "name"?: string; "address"?: string; "latitude"?: number; "longitude"?: number } & Record<string,unknown>; "processor_userids"?: Array<string>; "process_list"?: Array<{ "process_type"?: number; "solve_userid"?: string; "process_desc"?: string; "status"?: number; "solved_time"?: number; "image_urls"?: Array<string>; "video_media_ids"?: Array<string> } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 获取个人居民上报数据统计 */
-export type ReportResidentGetUserStatusParams = { "userid": string }
-export type ReportResidentGetUserStatusResponse = StatusResponse & { "processing"?: JSONValue; "added_today"?: JSONValue; "solved_today"?: JSONValue; "pending"?: JSONValue }
+export type ReportResidentGetUserStatusParams = {
+/** 成员账号（UserID）。 */
+"userid": string }
+/** 获取个人居民上报数据统计的返回值。 */
+export type ReportResidentGetUserStatusResponse = StatusResponse & { "processing"?: number | null; "added_today"?: number | null; "solved_today"?: number | null; "pending"?: number | null }
 /** 获取可使用的家长范围 */
-export type SchoolAgentGetAllowScopeParams = { "agentid": number }
-export type SchoolAgentGetAllowScopeResponse = StatusResponse & { "allow_scope"?: JSONValue }
+export type SchoolAgentGetAllowScopeParams = {
+/** 应用 ID（AgentId）。 */
+"agentid": number }
+/** 获取可使用的家长范围的返回值。 */
+export type SchoolAgentGetAllowScopeResponse = StatusResponse & { "allow_scope"?: { "students"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string> } & Record<string,unknown>; "departments"?: { "partyid"?: Array<number | string> } & Record<string,unknown> } & Record<string,unknown> | null }
 /** 创建部门 */
-export type SchoolDepartmentCreateParams = { "name"?: string; "parentid": number; "id"?: number; "type": 1 | 2 | 3 | 4; "register_year"?: number; "standard_grade"?: number; "order"?: number; "department_admins"?: Array<{ "op"?: number; "userid"?: string; "type"?: 1 | 2 | 3 | 4 | 5; "subject"?: string } & Record<string,unknown>> }
-export type SchoolDepartmentCreateResponse = StatusResponse & { "id"?: JSONValue }
+export type SchoolDepartmentCreateParams = { "name"?: string; "parentid": number; "id"?: number; "type": 1 | 2 | 3 | 4; "register_year"?: number; "standard_grade"?: number; "order"?: number; "department_admins"?: Array<{ "op"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "type"?: 1 | 2 | 3 | 4 | 5; "subject"?: string } & Record<string,JSONValue>> }
+/** 创建部门的返回值。 */
+export type SchoolDepartmentCreateResponse = StatusResponse & { "id"?: number | string | null }
 /** 删除部门 */
 export type SchoolDepartmentDeleteParams = { "id"?: number }
+/** 删除部门的返回值。 */
 export type SchoolDepartmentDeleteResponse = StatusResponse & {  }
 /** 获取部门列表 */
 export type SchoolDepartmentListParams = { "id"?: number }
-export type SchoolDepartmentListResponse = StatusResponse & { "departments"?: JSONValue }
+/** 获取部门列表的返回值。 */
+export type SchoolDepartmentListResponse = StatusResponse & { "departments"?: Array<{ "name"?: string; "parentid"?: number | string; "id"?: number | string; "type"?: number; "register_year"?: number; "standard_grade"?: number; "order"?: number; "department_admins"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "type"?: number; "subject"?: string } & Record<string,unknown>>; "is_graduated"?: number; "open_group_chat"?: number; "group_chat_id"?: string } & Record<string,unknown>> | null }
 /** 更新部门 */
-export type SchoolDepartmentUpdateParams = { "name"?: string; "parentid"?: number; "id": number; "register_year"?: number; "standard_grade"?: number; "order"?: number; "new_id"?: number; "department_admins"?: Array<{ "op"?: number; "userid"?: string; "type"?: 1 | 2 | 3 | 4 | 5; "subject"?: string } & Record<string,unknown>> }
+export type SchoolDepartmentUpdateParams = { "name"?: string; "parentid"?: number; "id": number; "register_year"?: number; "standard_grade"?: number; "order"?: number; "new_id"?: number; "department_admins"?: Array<{ "op"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "type"?: 1 | 2 | 3 | 4 | 5; "subject"?: string } & Record<string,JSONValue>> }
+/** 更新部门的返回值。 */
 export type SchoolDepartmentUpdateResponse = StatusResponse & {  }
-export type SchoolGetChatCreateModeResponse = StatusResponse & { "create_mode"?: JSONValue }
+/** 获取创建方式的返回值。 */
+export type SchoolGetChatCreateModeResponse = StatusResponse & { "create_mode"?: number | null }
 /** 获取学生付款结果 */
 export type SchoolGetPaymentResultParams = { "payment_id": string }
-export type SchoolGetPaymentResultResponse = StatusResponse & { "project_name"?: JSONValue; "amount"?: JSONValue; "payment_result"?: JSONValue }
-export type SchoolGetTeacherViewModeResponse = StatusResponse & { "view_mode"?: JSONValue }
+/** 获取学生付款结果的返回值。 */
+export type SchoolGetPaymentResultResponse = StatusResponse & { "project_name"?: string | null; "amount"?: number | null; "payment_result"?: Array<{ "student_userid"?: string; "trade_state"?: number; "trade_no"?: string; "payer_parent_userid"?: string } & Record<string,unknown>> | null }
+/** 获取「老师可查看班级」的模式的返回值。 */
+export type SchoolGetTeacherViewModeResponse = StatusResponse & { "view_mode"?: number | null }
 /** 获取订单详情 */
 export type SchoolGetTradeParams = { "payment_id": string; "trade_no": string }
-export type SchoolGetTradeResponse = StatusResponse & { "transaction_id"?: JSONValue; "pay_time"?: JSONValue }
+/** 获取订单详情的返回值。 */
+export type SchoolGetTradeResponse = StatusResponse & { "transaction_id"?: string | null; "pay_time"?: number | null }
 /** 获取家校访问用户身份 */
-export type SchoolGetUserInfoParams = { "code": string }
-export type SchoolGetUserInfoResponse = StatusResponse & { "DeviceId"?: JSONValue; "parent_userid"?: JSONValue; "student_userid"?: string | null }
+export type SchoolGetUserInfoParams = {
+/** 最短 1 个字符。 */
+"code": string }
+/** 获取家校访问用户身份的返回值。 */
+export type SchoolGetUserInfoResponse = StatusResponse & { "DeviceId"?: string | null; "parent_userid"?: string | null; "student_userid"?: string | null }
 /** 获取直播详情 */
-export type SchoolLivingGetLivingInfoParams = { "livingid": string }
-export type SchoolLivingGetLivingInfoResponse = StatusResponse & { "living_info"?: JSONValue }
+export type SchoolLivingGetLivingInfoParams = {
+/** 最短 1 个字符。 */
+"livingid": string }
+/** 获取直播详情的返回值。 */
+export type SchoolLivingGetLivingInfoResponse = StatusResponse & { "living_info"?: { "theme"?: string; "living_start"?: number; "living_duration"?: number; "anchor_userid"?: string; "living_range"?: { "partyids"?: Array<number>; "group_names"?: Array<string> } & Record<string,unknown>; "viewer_num"?: number; "comment_num"?: number; "open_replay"?: number; "push_stream_url"?: string; "online_count"?: number; "subscribe_count"?: number } & Record<string,unknown> | null }
 /** 获取未观看直播统计 */
 export type SchoolLivingGetUnwatchStatParams = { "livingid": string; "next_key"?: string }
-export type SchoolLivingGetUnwatchStatResponse = StatusResponse & { "ending"?: JSONValue; "next_key"?: JSONValue; "stat_info"?: JSONValue }
+/** 获取未观看直播统计的返回值。 */
+export type SchoolLivingGetUnwatchStatResponse = StatusResponse & { "ending"?: number | null; "next_key"?: string | null; "stat_info"?: { "students"?: Array<{ "student_userid"?: string; "parent_userid"?: string; "partyids"?: Array<number> } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 获取未观看直播统计V2 */
-export type SchoolLivingGetUnwatchStatV2Params = { "livingid": string; "next_cursor"?: string }
-export type SchoolLivingGetUnwatchStatV2Response = StatusResponse & { "has_more"?: JSONValue; "next_cursor"?: JSONValue; "stat_info"?: JSONValue }
+export type SchoolLivingGetUnwatchStatV2Params = { "livingid": string;
+/** 下一页游标。 */
+"next_cursor"?: string }
+/** 获取未观看直播统计V2的返回值。 */
+export type SchoolLivingGetUnwatchStatV2Response = StatusResponse & { "has_more"?: number | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "stat_info"?: { "students"?: Array<{ "student_userid"?: string; "partyids"?: Array<number> } & Record<string,unknown>>; "parents"?: Array<{ "parent_userid"?: string; "student_userid"?: string; "partyids"?: Array<number> } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 获取观看直播统计 */
 export type SchoolLivingGetWatchStatParams = { "livingid": string; "next_key"?: string }
-export type SchoolLivingGetWatchStatResponse = StatusResponse & { "ending"?: JSONValue; "next_key"?: JSONValue; "stat_infoes"?: JSONValue }
+/** 获取观看直播统计的返回值。 */
+export type SchoolLivingGetWatchStatResponse = StatusResponse & { "ending"?: number | null; "next_key"?: string | null; "stat_infoes"?: { "students"?: Array<{ "student_userid"?: string; "parent_userid"?: string; "partyids"?: Array<number>; "watch_time"?: number; "enter_time"?: number; "leave_time"?: number; "is_comment"?: number } & Record<string,unknown>>; "visitors"?: Array<{ "nickname"?: string; "watch_time"?: number; "enter_time"?: number; "leave_time"?: number; "is_comment"?: number } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 获取观看直播统计V2 */
-export type SchoolLivingGetWatchStatV2Params = { "livingid": string; "next_cursor"?: string }
-export type SchoolLivingGetWatchStatV2Response = StatusResponse & { "has_more"?: JSONValue; "next_cursor"?: JSONValue; "stat_info"?: JSONValue }
+export type SchoolLivingGetWatchStatV2Params = { "livingid": string;
+/** 下一页游标。 */
+"next_cursor"?: string }
+/** 获取观看直播统计V2的返回值。 */
+export type SchoolLivingGetWatchStatV2Response = StatusResponse & { "has_more"?: number | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "stat_info"?: { "students"?: Array<{ "student_userid"?: string; "partyids"?: Array<number>; "watch_time"?: number; "enter_time"?: number; "leave_time"?: number; "is_comment"?: number } & Record<string,unknown>>; "parents"?: Array<{ "parent_userid"?: string; "student_userid"?: string; "partyids"?: Array<number>; "watch_time"?: number; "enter_time"?: number; "leave_time"?: number; "is_comment"?: number } & Record<string,unknown>>; "visitors"?: Array<{ "nickname"?: string; "watch_time"?: number; "enter_time"?: number; "leave_time"?: number; "is_comment"?: number } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 设置家校通讯录自动同步模式 */
 export type SchoolSetArchSyncModeParams = { "arch_sync_mode": 1 | 2 | 3 }
+/** 设置家校通讯录自动同步模式的返回值。 */
 export type SchoolSetArchSyncModeResponse = StatusResponse & {  }
 /** 设置创建方式 */
 export type SchoolSetChatCreateModeParams = { "create_mode": number }
+/** 设置创建方式的返回值。 */
 export type SchoolSetChatCreateModeResponse = StatusResponse & {  }
 /** 设置家长可使用的应用 */
 export type SchoolSetParentVisibleAgentParams = { "agentids": Array<number>; "parent_visible": boolean }
-export type SchoolSetParentVisibleAgentResponse = StatusResponse & { "invalid_agentids"?: JSONValue }
+/** 设置家长可使用的应用的返回值。 */
+export type SchoolSetParentVisibleAgentResponse = StatusResponse & { "invalid_agentids"?: Array<number> | null }
 /** 设置「老师可查看班级」的模式 */
 export type SchoolSetTeacherViewModeParams = { "view_mode": 1 | 2 }
+/** 设置「老师可查看班级」的模式的返回值。 */
 export type SchoolSetTeacherViewModeResponse = StatusResponse & {  }
 /** 修改自动升年级的配置 */
 export type SchoolSetUpgradeInfoParams = { "upgrade_time"?: number; "upgrade_switch"?: number }
-export type SchoolSetUpgradeInfoResponse = StatusResponse & { "next_upgrade_time"?: JSONValue }
+/** 修改自动升年级的配置的返回值。 */
+export type SchoolSetUpgradeInfoResponse = StatusResponse & { "next_upgrade_time"?: number | null }
 /** 批量创建家长 */
-export type SchoolUserBatchCreateParentParams = { "parents": Array<{ "parent_userid": string; "new_parent_userid"?: string; "mobile"?: string; "to_invite"?: boolean; "children"?: Array<{ "student_userid": string; "relation"?: string } & Record<string,unknown>> } & Record<string,unknown>> }
-export type SchoolUserBatchCreateParentResponse = StatusResponse & { "result_list"?: JSONValue }
+export type SchoolUserBatchCreateParentParams = { "parents": Array<{ "parent_userid": string; "new_parent_userid"?: string; "mobile"?: string; "to_invite"?: boolean; "children"?: Array<{ "student_userid": string; "relation"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue>> }
+/** 批量创建家长的返回值。 */
+export type SchoolUserBatchCreateParentResponse = StatusResponse & { "result_list"?: Array<{ "parent_userid"?: string; "errcode"?: number; "errmsg"?: string } & Record<string,unknown>> | null }
 /** 批量创建学生 */
-export type SchoolUserBatchCreateStudentParams = { "students": Array<{ "student_userid": string; "new_student_userid"?: string; "mobile"?: string; "to_invite"?: boolean; "name"?: string; "department"?: Array<number> } & Record<string,unknown>> }
-export type SchoolUserBatchCreateStudentResponse = StatusResponse & { "result_list"?: JSONValue }
+export type SchoolUserBatchCreateStudentParams = { "students": Array<{ "student_userid": string; "new_student_userid"?: string; "mobile"?: string; "to_invite"?: boolean; "name"?: string; "department"?: Array<number> } & Record<string,JSONValue>> }
+/** 批量创建学生的返回值。 */
+export type SchoolUserBatchCreateStudentResponse = StatusResponse & { "result_list"?: Array<{ "student_userid"?: string; "errcode"?: number; "errmsg"?: string } & Record<string,unknown>> | null }
 /** 批量删除家长 */
 export type SchoolUserBatchDeleteParentParams = { "useridlist": Array<string> }
-export type SchoolUserBatchDeleteParentResponse = StatusResponse & { "result_list"?: JSONValue }
+/** 批量删除家长的返回值。 */
+export type SchoolUserBatchDeleteParentResponse = StatusResponse & { "result_list"?: Array<{ "parent_userid"?: string; "errcode"?: number; "errmsg"?: string } & Record<string,unknown>> | null }
 /** 批量删除学生 */
 export type SchoolUserBatchDeleteStudentParams = { "useridlist": Array<string> }
-export type SchoolUserBatchDeleteStudentResponse = StatusResponse & { "result_list"?: JSONValue }
+/** 批量删除学生的返回值。 */
+export type SchoolUserBatchDeleteStudentResponse = StatusResponse & { "result_list"?: Array<{ "student_userid"?: string; "errcode"?: number; "errmsg"?: string } & Record<string,unknown>> | null }
 /** 批量更新家长 */
-export type SchoolUserBatchUpdateParentParams = { "parents": Array<{ "parent_userid": string; "new_parent_userid"?: string; "mobile"?: string; "to_invite"?: boolean; "children"?: Array<{ "student_userid": string; "relation"?: string } & Record<string,unknown>> } & Record<string,unknown>> }
-export type SchoolUserBatchUpdateParentResponse = StatusResponse & { "result_list"?: JSONValue }
+export type SchoolUserBatchUpdateParentParams = { "parents": Array<{ "parent_userid": string; "new_parent_userid"?: string; "mobile"?: string; "to_invite"?: boolean; "children"?: Array<{ "student_userid": string; "relation"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue>> }
+/** 批量更新家长的返回值。 */
+export type SchoolUserBatchUpdateParentResponse = StatusResponse & { "result_list"?: Array<{ "parent_userid"?: string; "errcode"?: number; "errmsg"?: string } & Record<string,unknown>> | null }
 /** 批量更新学生 */
-export type SchoolUserBatchUpdateStudentParams = { "students": Array<{ "student_userid": string; "new_student_userid"?: string; "mobile"?: string; "to_invite"?: boolean; "name"?: string; "department"?: Array<number> } & Record<string,unknown>> }
-export type SchoolUserBatchUpdateStudentResponse = StatusResponse & { "result_list"?: JSONValue }
+export type SchoolUserBatchUpdateStudentParams = { "students": Array<{ "student_userid": string; "new_student_userid"?: string; "mobile"?: string; "to_invite"?: boolean; "name"?: string; "department"?: Array<number> } & Record<string,JSONValue>> }
+/** 批量更新学生的返回值。 */
+export type SchoolUserBatchUpdateStudentResponse = StatusResponse & { "result_list"?: Array<{ "student_userid"?: string; "errcode"?: number; "errmsg"?: string } & Record<string,unknown>> | null }
 /** 创建家长 */
-export type SchoolUserCreateParentParams = { "parent_userid": string; "mobile": string; "to_invite"?: boolean; "children": Array<{ "student_userid": string; "relation"?: string } & Record<string,unknown>> }
+export type SchoolUserCreateParentParams = { "parent_userid": string; "mobile": string; "to_invite"?: boolean; "children": Array<{ "student_userid": string; "relation"?: string } & Record<string,JSONValue>> }
+/** 创建家长的返回值。 */
 export type SchoolUserCreateParentResponse = StatusResponse & {  }
 /** 创建学生 */
 export type SchoolUserCreateStudentParams = { "student_userid": string; "mobile"?: string; "to_invite"?: boolean; "name": string; "department": Array<number> }
+/** 创建学生的返回值。 */
 export type SchoolUserCreateStudentResponse = StatusResponse & {  }
 /** 删除家长 */
-export type SchoolUserDeleteParentParams = { "userid": string }
+export type SchoolUserDeleteParentParams = {
+/** 成员账号（UserID）。最短 1 个字符。 */
+"userid": string }
+/** 删除家长的返回值。 */
 export type SchoolUserDeleteParentResponse = StatusResponse & {  }
 /** 删除学生 */
-export type SchoolUserDeleteStudentParams = { "userid": string }
+export type SchoolUserDeleteStudentParams = {
+/** 成员账号（UserID）。最短 1 个字符。 */
+"userid": string }
+/** 删除学生的返回值。 */
 export type SchoolUserDeleteStudentResponse = StatusResponse & {  }
 /** 读取学生或家长 */
-export type SchoolUserGetParams = { "userid": string }
-export type SchoolUserGetResponse = StatusResponse & { "user_type"?: JSONValue; "student"?: JSONValue; "parent"?: JSONValue }
+export type SchoolUserGetParams = {
+/** 成员账号（UserID）。最短 1 个字符。 */
+"userid": string }
+/** 读取学生或家长的返回值。 */
+export type SchoolUserGetResponse = StatusResponse & { "user_type"?: number | null; "student"?: { "student_userid"?: string; "name"?: string; "department"?: Array<number>; "parents"?: Array<{ "parent_userid"?: string; "relation"?: string; "mobile"?: string; "is_subscribe"?: number; "external_userid"?: string } & Record<string,unknown>> } & Record<string,unknown> | null; "parent"?: { "parent_userid"?: string; "mobile"?: string; "is_subscribe"?: number; "external_userid"?: string; "children"?: Array<{ "student_userid"?: string; "relation"?: string } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 获取企业成员健康码 */
 export type SchoolUserGetHealthQrCodeParams = { "type": number; "userids": Array<string> }
-export type SchoolUserGetHealthQrCodeResponse = StatusResponse & { "result_list"?: JSONValue }
+/** 获取企业成员健康码的返回值。 */
+export type SchoolUserGetHealthQrCodeResponse = StatusResponse & { "result_list"?: Array<{ "errcode"?: number; "errmsg"?: string;
+/** 成员账号（UserID）。 */
+"userid"?: string; "qrcode_data"?: string } & Record<string,unknown>> | null }
 /** 获取企业成员健康信息 */
-export type SchoolUserGetTeacherCustomizeHealthInfoParams = { "date": string; "next_key"?: string; "limit"?: number }
-export type SchoolUserGetTeacherCustomizeHealthInfoResponse = StatusResponse & { "health_infos"?: JSONValue; "question_templates"?: JSONValue; "template_id"?: JSONValue; "ending"?: JSONValue; "next_key"?: JSONValue }
+export type SchoolUserGetTeacherCustomizeHealthInfoParams = { "date": string; "next_key"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取企业成员健康信息的返回值。 */
+export type SchoolUserGetTeacherCustomizeHealthInfoResponse = StatusResponse & { "health_infos"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "health_qrcode_status"?: number; "self_submit"?: number; "report_values"?: Array<{ "question_id"?: number | string; "single_chose"?: number; "text"?: string } & Record<string,unknown>> } & Record<string,unknown>> | null; "question_templates"?: Array<{ "question_id"?: number | string; "title"?: string; "question_type"?: number; "is_must_fill"?: number; "is_not_display"?: number; "option_list"?: Array<{ "option_id"?: number | string; "option_text"?: string } & Record<string,unknown>> } & Record<string,unknown>> | null; "template_id"?: string | null; "ending"?: number | null; "next_key"?: string | null }
 /** 获取部门学生详情 */
 export type SchoolUserListParams = { "department_id": number }
-export type SchoolUserListResponse = StatusResponse & { "students"?: JSONValue }
+/** 获取部门学生详情的返回值。 */
+export type SchoolUserListResponse = StatusResponse & { "students"?: Array<{ "student_userid"?: string; "name"?: string; "department"?: Array<number>; "parents"?: Array<{ "parent_userid"?: string; "relation"?: string; "mobile"?: string; "is_subscribe"?: number; "external_userid"?: string } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 获取部门家长详情 */
 export type SchoolUserListParentParams = { "department_id": number }
-export type SchoolUserListParentResponse = StatusResponse & { "parents"?: JSONValue }
+/** 获取部门家长详情的返回值。 */
+export type SchoolUserListParentResponse = StatusResponse & { "parents"?: Array<{ "parent_userid"?: string; "mobile"?: string; "is_subscribe"?: number; "external_userid"?: string; "children"?: Array<{ "student_userid"?: string; "relation"?: string; "name"?: string } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 更新家长 */
-export type SchoolUserUpdateParentParams = { "parent_userid": string; "new_parent_userid"?: string; "mobile"?: string; "children"?: Array<{ "student_userid": string; "relation"?: string } & Record<string,unknown>> }
+export type SchoolUserUpdateParentParams = { "parent_userid": string; "new_parent_userid"?: string; "mobile"?: string; "children"?: Array<{ "student_userid": string; "relation"?: string } & Record<string,JSONValue>> }
+/** 更新家长的返回值。 */
 export type SchoolUserUpdateParentResponse = StatusResponse & {  }
 /** 更新学生 */
 export type SchoolUserUpdateStudentParams = { "student_userid": string; "mobile"?: string; "new_student_userid"?: string; "name"?: string; "department"?: Array<number> }
+/** 更新学生的返回值。 */
 export type SchoolUserUpdateStudentResponse = StatusResponse & {  }
 /** 获取待办详情 */
 export type TodoGetParams = { "todo_id": string }
-export type TodoGetResponse = StatusResponse & { "content"?: string | null; "creator"?: string | null; "status"?: number | null; "create_time"?: number | null; "attendees"?: JSONValue; "end_time"?: number | null; "reminders"?: JSONValue }
+/** 获取待办详情的返回值。 */
+export type TodoGetResponse = StatusResponse & { "content"?: string | null; "creator"?: string | null; "status"?: number | null; "create_time"?: number | null; "attendees"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "status"?: number } & Record<string,unknown>> | null; "end_time"?: number | null; "reminders"?: Array<{ "remind_time"?: number } & Record<string,unknown>> | null }
 /** 更新待办状态 */
-export type TodoUpdateParams = { "todo_id": string; "status"?: 0 | 1; "attendees"?: Array<{ "userid": string; "status"?: number } & Record<string,unknown>> }
+export type TodoUpdateParams = { "todo_id": string; "status"?: 0 | 1; "attendees"?: Array<{
+/** 成员账号（UserID）。 */
+"userid": string; "status"?: number } & Record<string,JSONValue>> }
+/** 更新待办状态的返回值。 */
 export type TodoUpdateResponse = StatusResponse & {  }
-export type DocDataGetAuthInfoResponse = StatusResponse & { "status"?: JSONValue; "auth_scope"?: JSONValue; "begin_time"?: JSONValue; "end_time"?: JSONValue; "auth_user_count"?: JSONValue }
+/** 获取文件内容存档授权信息的返回值。 */
+export type DocDataGetAuthInfoResponse = StatusResponse & { "status"?: number | null; "auth_scope"?: { "userid_list"?: Array<string>; "department_id_list"?: Array<number>; "tag_id_list"?: Array<number> } & Record<string,unknown> | null; "begin_time"?: number | null; "end_time"?: number | null; "auth_user_count"?: number | null }
 /** 获取文件内容存档授权成员列表 */
-export type DocDataGetAuthUserListParams = { "cursor"?: string; "limit"?: number }
-export type DocDataGetAuthUserListResponse = StatusResponse & { "auth_user_list"?: JSONValue; "next_cursor"?: string | null; "has_more"?: JSONValue }
+export type DocDataGetAuthUserListParams = {
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取文件内容存档授权成员列表的返回值。 */
+export type DocDataGetAuthUserListResponse = StatusResponse & { "auth_user_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>> | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "has_more"?: boolean | number | null }
 /** 新建文档 */
 export type WeDocCreateDocParams = { "spaceid"?: string; "fatherid"?: string; "doc_type": 3 | 4 | 10 | 11; "doc_name": string; "admin_users"?: Array<string> }
+/** 新建文档的返回值。 */
 export type WeDocCreateDocResponse = StatusResponse & { "url"?: string | null; "docid"?: string | null }
 /** 创建收集表 */
-export type WeDocCreateFormParams = { "spaceid"?: string; "fatherid"?: string; "form_info": { "form_title"?: string; "form_desc"?: string; "form_header"?: string; "form_question"?: { "items": Array<{ "question_id"?: number; "title"?: string; "pos"?: number; "status"?: number; "reply_type"?: number; "must_reply"?: boolean; "note"?: string; "option_item"?: Array<{ "key"?: number; "value"?: string; "status"?: number } & Record<string,unknown>>; "question_extend_setting"?: Record<string,JSONValue> } & Record<string,unknown>> } & Record<string,unknown>; "form_setting"?: { "fill_out_auth"?: 0 | 1 | 4; "fill_in_range"?: { "userids"?: Array<string>; "departmentids"?: Array<number> } & Record<string,unknown>; "setting_manager_range"?: { "userids"?: Array<string>; "departmentids"?: Array<number> } & Record<string,unknown>; "timed_repeat_info"?: { "enable"?: boolean; "week_flag"?: number; "remind_time"?: number; "repeat_type"?: number; "skip_holiday"?: boolean; "day_of_month"?: number; "fork_finish_type"?: number } & Record<string,unknown>; "allow_multi_fill"?: boolean; "timed_finish"?: number; "can_anonymous"?: boolean; "can_notify_submit"?: boolean } & Record<string,unknown> } & Record<string,unknown> }
+export type WeDocCreateFormParams = { "spaceid"?: string; "fatherid"?: string; "form_info": { "form_title"?: string; "form_desc"?: string; "form_header"?: string; "form_question"?: { "items": Array<{ "question_id"?: number; "title"?: string; "pos"?: number; "status"?: number; "reply_type"?: number; "must_reply"?: boolean; "note"?: string; "option_item"?: Array<{ "key"?: number; "value"?: string; "status"?: number } & Record<string,JSONValue>>; "question_extend_setting"?: Record<string,JSONValue> } & Record<string,JSONValue>> } & Record<string,JSONValue>; "form_setting"?: { "fill_out_auth"?: 0 | 1 | 4; "fill_in_range"?: { "userids"?: Array<string>; "departmentids"?: Array<number> } & Record<string,JSONValue>; "setting_manager_range"?: { "userids"?: Array<string>; "departmentids"?: Array<number> } & Record<string,JSONValue>; "timed_repeat_info"?: { "enable"?: boolean; "week_flag"?: number; "remind_time"?: number; "repeat_type"?: number; "skip_holiday"?: boolean; "day_of_month"?: number; "fork_finish_type"?: number } & Record<string,JSONValue>; "allow_multi_fill"?: boolean; "timed_finish"?: number; "can_anonymous"?: boolean; "can_notify_submit"?: boolean } & Record<string,JSONValue> } & Record<string,JSONValue> }
+/** 创建收集表的返回值。 */
 export type WeDocCreateFormResponse = StatusResponse & { "formid"?: string | null }
-/** 删除文档。doc_id 和 form_id 必须且只能提供一项。 */
+/** 删除文档。docid 和 formid 必须且只能提供一项。 */
 export type WeDocDelDocParams = ExactlyOne<{ "docid"?: string; "formid"?: string }, "docid" | "formid">
+/** 删除文档的返回值。 */
 export type WeDocDelDocResponse = StatusResponse & {  }
 /** 获取文档权限信息 */
 export type WeDocDocGetAuthParams = { "docid": string }
-export type WeDocDocGetAuthResponse = StatusResponse & { "access_rule"?: Record<string,JSONValue> | null; "secure_setting"?: JSONValue; "doc_member_list"?: Array<Record<string,JSONValue>> | null; "co_auth_list"?: JSONValue }
-/** 分享文档。doc_id 和 form_id 必须且只能提供一项。 */
+/** 获取文档权限信息的返回值。 */
+export type WeDocDocGetAuthResponse = StatusResponse & { "access_rule"?: { "enable_corp_internal"?: boolean; "corp_internal_auth"?: number; "enable_corp_external"?: boolean; "corp_external_auth"?: number; "corp_internal_approve_only_by_admin"?: boolean; "corp_external_approve_only_by_admin"?: boolean; "ban_share_external"?: boolean } & Record<string,unknown> | null; "secure_setting"?: { "enable_readonly_copy"?: boolean; "watermark"?: { "margin_type"?: number; "show_visitor_name"?: boolean; "show_text"?: boolean; "text"?: string } & Record<string,unknown>; "enable_readonly_comment"?: boolean } & Record<string,unknown> | null; "doc_member_list"?: Array<{ "type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "auth"?: number; "tmp_external_userid"?: string } & Record<string,unknown>> | null; "co_auth_list"?: Array<{ "type"?: number; "departmentid"?: number | string; "auth"?: number } & Record<string,unknown>> | null }
+/** 分享文档。docid 和 formid 必须且只能提供一项。 */
 export type WeDocDocShareParams = ExactlyOne<{ "docid"?: string; "formid"?: string }, "docid" | "formid">
+/** 分享文档的返回值。 */
 export type WeDocDocShareResponse = StatusResponse & { "share_url"?: string | null }
 /** 编辑文档内容。使用 version 指定所编辑的文档版本。 */
-export type WeDocDocumentBatchUpdateParams = { "docid": string; "version"?: number; "requests": Array<{ "replace_text"?: { "text"?: string; "location"?: { "index": number } & Record<string,unknown>; "range"?: { "start_index": number; "length": number } & Record<string,unknown>; "ranges"?: Array<{ "start_index": number; "length": number } & Record<string,unknown>>; "image_id"?: string; "width"?: number; "height"?: number; "rows"?: number; "cols"?: number; "text_property"?: { "blod"?: boolean; "color"?: string; "background_color"?: string } & Record<string,unknown> } & Record<string,unknown>; "insert_text"?: { "text"?: string; "location"?: { "index": number } & Record<string,unknown>; "range"?: { "start_index": number; "length": number } & Record<string,unknown>; "ranges"?: Array<{ "start_index": number; "length": number } & Record<string,unknown>>; "image_id"?: string; "width"?: number; "height"?: number; "rows"?: number; "cols"?: number; "text_property"?: { "blod"?: boolean; "color"?: string; "background_color"?: string } & Record<string,unknown> } & Record<string,unknown>; "delete_content"?: { "text"?: string; "location"?: { "index": number } & Record<string,unknown>; "range"?: { "start_index": number; "length": number } & Record<string,unknown>; "ranges"?: Array<{ "start_index": number; "length": number } & Record<string,unknown>>; "image_id"?: string; "width"?: number; "height"?: number; "rows"?: number; "cols"?: number; "text_property"?: { "blod"?: boolean; "color"?: string; "background_color"?: string } & Record<string,unknown> } & Record<string,unknown>; "insert_image"?: { "text"?: string; "location"?: { "index": number } & Record<string,unknown>; "range"?: { "start_index": number; "length": number } & Record<string,unknown>; "ranges"?: Array<{ "start_index": number; "length": number } & Record<string,unknown>>; "image_id"?: string; "width"?: number; "height"?: number; "rows"?: number; "cols"?: number; "text_property"?: { "blod"?: boolean; "color"?: string; "background_color"?: string } & Record<string,unknown> } & Record<string,unknown>; "insert_page_break"?: { "text"?: string; "location"?: { "index": number } & Record<string,unknown>; "range"?: { "start_index": number; "length": number } & Record<string,unknown>; "ranges"?: Array<{ "start_index": number; "length": number } & Record<string,unknown>>; "image_id"?: string; "width"?: number; "height"?: number; "rows"?: number; "cols"?: number; "text_property"?: { "blod"?: boolean; "color"?: string; "background_color"?: string } & Record<string,unknown> } & Record<string,unknown>; "insert_table"?: { "text"?: string; "location"?: { "index": number } & Record<string,unknown>; "range"?: { "start_index": number; "length": number } & Record<string,unknown>; "ranges"?: Array<{ "start_index": number; "length": number } & Record<string,unknown>>; "image_id"?: string; "width"?: number; "height"?: number; "rows"?: number; "cols"?: number; "text_property"?: { "blod"?: boolean; "color"?: string; "background_color"?: string } & Record<string,unknown> } & Record<string,unknown>; "insert_paragraph"?: { "text"?: string; "location"?: { "index": number } & Record<string,unknown>; "range"?: { "start_index": number; "length": number } & Record<string,unknown>; "ranges"?: Array<{ "start_index": number; "length": number } & Record<string,unknown>>; "image_id"?: string; "width"?: number; "height"?: number; "rows"?: number; "cols"?: number; "text_property"?: { "blod"?: boolean; "color"?: string; "background_color"?: string } & Record<string,unknown> } & Record<string,unknown>; "update_text_property"?: { "text"?: string; "location"?: { "index": number } & Record<string,unknown>; "range"?: { "start_index": number; "length": number } & Record<string,unknown>; "ranges"?: Array<{ "start_index": number; "length": number } & Record<string,unknown>>; "image_id"?: string; "width"?: number; "height"?: number; "rows"?: number; "cols"?: number; "text_property"?: { "blod"?: boolean; "color"?: string; "background_color"?: string } & Record<string,unknown> } & Record<string,unknown> } & Record<string,unknown>> }
+export type WeDocDocumentBatchUpdateParams = { "docid": string; "version"?: number; "requests": Array<{ "replace_text"?: { "text"?: string; "location"?: { "index": number } & Record<string,JSONValue>; "range"?: { "start_index": number; "length": number } & Record<string,JSONValue>; "ranges"?: Array<{ "start_index": number; "length": number } & Record<string,JSONValue>>; "image_id"?: string; "width"?: number; "height"?: number; "rows"?: number; "cols"?: number; "text_property"?: { "blod"?: boolean; "color"?: string; "background_color"?: string } & Record<string,JSONValue> } & Record<string,JSONValue>; "insert_text"?: { "text"?: string; "location"?: { "index": number } & Record<string,JSONValue>; "range"?: { "start_index": number; "length": number } & Record<string,JSONValue>; "ranges"?: Array<{ "start_index": number; "length": number } & Record<string,JSONValue>>; "image_id"?: string; "width"?: number; "height"?: number; "rows"?: number; "cols"?: number; "text_property"?: { "blod"?: boolean; "color"?: string; "background_color"?: string } & Record<string,JSONValue> } & Record<string,JSONValue>; "delete_content"?: { "text"?: string; "location"?: { "index": number } & Record<string,JSONValue>; "range"?: { "start_index": number; "length": number } & Record<string,JSONValue>; "ranges"?: Array<{ "start_index": number; "length": number } & Record<string,JSONValue>>; "image_id"?: string; "width"?: number; "height"?: number; "rows"?: number; "cols"?: number; "text_property"?: { "blod"?: boolean; "color"?: string; "background_color"?: string } & Record<string,JSONValue> } & Record<string,JSONValue>; "insert_image"?: { "text"?: string; "location"?: { "index": number } & Record<string,JSONValue>; "range"?: { "start_index": number; "length": number } & Record<string,JSONValue>; "ranges"?: Array<{ "start_index": number; "length": number } & Record<string,JSONValue>>; "image_id"?: string; "width"?: number; "height"?: number; "rows"?: number; "cols"?: number; "text_property"?: { "blod"?: boolean; "color"?: string; "background_color"?: string } & Record<string,JSONValue> } & Record<string,JSONValue>; "insert_page_break"?: { "text"?: string; "location"?: { "index": number } & Record<string,JSONValue>; "range"?: { "start_index": number; "length": number } & Record<string,JSONValue>; "ranges"?: Array<{ "start_index": number; "length": number } & Record<string,JSONValue>>; "image_id"?: string; "width"?: number; "height"?: number; "rows"?: number; "cols"?: number; "text_property"?: { "blod"?: boolean; "color"?: string; "background_color"?: string } & Record<string,JSONValue> } & Record<string,JSONValue>; "insert_table"?: { "text"?: string; "location"?: { "index": number } & Record<string,JSONValue>; "range"?: { "start_index": number; "length": number } & Record<string,JSONValue>; "ranges"?: Array<{ "start_index": number; "length": number } & Record<string,JSONValue>>; "image_id"?: string; "width"?: number; "height"?: number; "rows"?: number; "cols"?: number; "text_property"?: { "blod"?: boolean; "color"?: string; "background_color"?: string } & Record<string,JSONValue> } & Record<string,JSONValue>; "insert_paragraph"?: { "text"?: string; "location"?: { "index": number } & Record<string,JSONValue>; "range"?: { "start_index": number; "length": number } & Record<string,JSONValue>; "ranges"?: Array<{ "start_index": number; "length": number } & Record<string,JSONValue>>; "image_id"?: string; "width"?: number; "height"?: number; "rows"?: number; "cols"?: number; "text_property"?: { "blod"?: boolean; "color"?: string; "background_color"?: string } & Record<string,JSONValue> } & Record<string,JSONValue>; "update_text_property"?: { "text"?: string; "location"?: { "index": number } & Record<string,JSONValue>; "range"?: { "start_index": number; "length": number } & Record<string,JSONValue>; "ranges"?: Array<{ "start_index": number; "length": number } & Record<string,JSONValue>>; "image_id"?: string; "width"?: number; "height"?: number; "rows"?: number; "cols"?: number; "text_property"?: { "blod"?: boolean; "color"?: string; "background_color"?: string } & Record<string,JSONValue> } & Record<string,JSONValue> } & Record<string,JSONValue>> }
+/** 编辑文档内容的返回值。 */
 export type WeDocDocumentBatchUpdateResponse = StatusResponse & {  }
 /** 获取文档数据 */
 export type WeDocDocumentGetParams = { "docid": string }
-export type WeDocDocumentGetResponse = StatusResponse & { "version"?: number | null; "document"?: JSONValue }
+/** 获取文档数据的返回值。 */
+export type WeDocDocumentGetResponse = StatusResponse & { "version"?: number | null; "document"?: { "begin"?: number; "end"?: number; "type"?: string; "text"?: string; "property"?: Record<string,JSONValue>; "children"?: Array<{ "begin"?: number; "end"?: number; "type"?: string; "text"?: string; "property"?: Record<string,JSONValue> } & Record<string,unknown>> | { "begin"?: number; "end"?: number; "type"?: string; "text"?: string; "property"?: Record<string,JSONValue> } & Record<string,unknown> } & Record<string,unknown> | null }
 /** 上传文档文件 */
 export type WeDocFileUploadParams = { "docid": string; "file_name": string; "file_base64_content": string }
+/** 上传文档文件的返回值。 */
 export type WeDocFileUploadResponse = StatusResponse & { "file_url"?: string | null }
 /** 分块上传完成 */
 export type WeDocFileUploadFinishParams = { "upload_key": string }
+/** 分块上传完成的返回值。 */
 export type WeDocFileUploadFinishResponse = StatusResponse & { "file_url"?: string | null }
 /** 分块上传初始化 */
 export type WeDocFileUploadInitParams = { "docid": string; "file_name": string; "size": number; "block_sha": Array<string> }
+/** 分块上传初始化的返回值。 */
 export type WeDocFileUploadInitResponse = StatusResponse & { "hit_exist"?: boolean | null; "upload_key"?: string | null; "file_url"?: string | null }
 /** 分块上传文件 */
 export type WeDocFileUploadPartParams = { "upload_key": string; "index": number; "file_base64_content": string }
+/** 分块上传文件的返回值。 */
 export type WeDocFileUploadPartResponse = StatusResponse & {  }
 /** 获取文档基础信息 */
 export type WeDocGetDocBaseInfoParams = { "docid": string }
-export type WeDocGetDocBaseInfoResponse = StatusResponse & { "doc_base_info"?: JSONValue }
+/** 获取文档基础信息的返回值。 */
+export type WeDocGetDocBaseInfoResponse = StatusResponse & { "doc_base_info"?: { "docid"?: string; "doc_name"?: string; "create_time"?: number | string; "modify_time"?: number | string; "doc_type"?: number } & Record<string,unknown> | null }
 /** 读取收集表答案 */
 export type WeDocGetFormAnswerParams = { "repeated_id": string; "answer_ids": Array<number> }
-export type WeDocGetFormAnswerResponse = StatusResponse & { "answer"?: Record<string,JSONValue> | null }
+/** 读取收集表答案的返回值。 */
+export type WeDocGetFormAnswerResponse = StatusResponse & { "answer"?: { "answer_list"?: Array<{ "answer_id"?: number | string; "user_name"?: string; "ctime"?: number | string; "mtime"?: number | string; "reply"?: { "items"?: Array<{ "question_id"?: number | string; "text_reply"?: string; "option_reply"?: Array<number>; "file_extend_reply"?: Array<{ "name"?: string; "fileid"?: string } & Record<string,unknown>>; "option_extend_reply"?: Array<{ "extend_text"?: string; "option_reply"?: number } & Record<string,unknown>>; "duration_reply"?: { "begin_time"?: number; "end_time"?: number; "time_scale"?: number; "day_range"?: number; "days"?: number; "hours"?: number } & Record<string,unknown>; "department_reply"?: { "list"?: Array<{ "department_id"?: number | string } & Record<string,unknown>> } & Record<string,unknown>; "member_reply"?: { "list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>> } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown>; "answer_status"?: number; "tmp_external_userid"?: string;
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 获取收集表信息 */
 export type WeDocGetFormInfoParams = { "formid": string }
-export type WeDocGetFormInfoResponse = StatusResponse & { "form_info"?: Record<string,JSONValue> | null }
+/** 获取收集表信息的返回值。 */
+export type WeDocGetFormInfoResponse = StatusResponse & { "form_info"?: { "formid"?: string; "form_title"?: string; "form_desc"?: string; "form_header"?: string; "repeated_id"?: Array<string>; "form_question"?: { "items"?: Array<{ "question_id"?: number | string; "title"?: string; "pos"?: number; "status"?: number; "reply_type"?: number; "must_reply"?: boolean; "note"?: string; "placeholder"?: string; "option_item"?: Array<{ "key"?: number; "value"?: string; "status"?: number } & Record<string,unknown>> } & Record<string,unknown>> } & Record<string,unknown>; "form_setting"?: { "fill_out_auth"?: number; "fill_in_range"?: { "departmentids"?: Array<number>; "userids"?: Array<string> } & Record<string,unknown>; "setting_manager_range"?: { "userids"?: Array<string> } & Record<string,unknown>; "timed_repeat_info"?: { "enable"?: boolean; "remind_time"?: number | string; "rule_ctime"?: number | string; "rule_mtime"?: number | string; "repeat_type"?: number; "skip_holiday"?: boolean } & Record<string,unknown>; "allow_multi_fill"?: boolean; "timed_finish"?: number; "can_anonymous"?: boolean; "can_notify_submit"?: boolean } & Record<string,unknown> } & Record<string,unknown> | null }
 /** 收集表的统计信息查询。req_type 为 2 时，须同时提供 start_time 和 end_time。 */
-export type WeDocGetFormStatisticParams = { "repeated_id": string; "req_type": 1 | 2 | 3; "start_time"?: number; "end_time"?: number; "limit"?: number; "cursor"?: number } & ({ req_type:1|3 } | { req_type:2; start_time:number; end_time:number })
-export type WeDocGetFormStatisticResponse = StatusResponse & { "fill_cnt"?: number | null; "fill_user_cnt"?: number | null; "unfill_user_cnt"?: number | null; "submit_users"?: Array<Record<string,JSONValue>> | null; "unfill_users"?: Array<Record<string,JSONValue>> | null; "has_more"?: boolean | null; "cursor"?: number | null }
+export type WeDocGetFormStatisticParams = { "repeated_id": string; "req_type": 1 | 2 | 3; "start_time"?: number; "end_time"?: number;
+/** 每页条数。 */
+"limit"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: number } & ({ req_type:1|3 } | { req_type:2; start_time:number; end_time:number })
+/** 收集表的统计信息查询的返回值。 */
+export type WeDocGetFormStatisticResponse = StatusResponse & { "fill_cnt"?: number | null; "fill_user_cnt"?: number | null; "unfill_user_cnt"?: number | null; "submit_users"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "submit_time"?: number | string; "answer_id"?: number | string; "user_name"?: string; "tmp_external_userid"?: string } & Record<string,unknown>> | null; "unfill_users"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "user_name"?: string } & Record<string,unknown>> | null; "has_more"?: boolean | null;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: number | null }
 /** 上传文档图片 */
 export type WeDocImageUploadParams = { "docid": string; "base64_content": string }
-export type WeDocImageUploadResponse = StatusResponse & { "url"?: string | null; "height"?: JSONValue; "width"?: JSONValue; "size"?: JSONValue }
+/** 上传文档图片的返回值。 */
+export type WeDocImageUploadResponse = StatusResponse & { "url"?: string | null; "height"?: number | string | null; "width"?: number | string | null; "size"?: number | string | null }
 /** 修改文档加入规则 */
-export type WeDocModDocJoinRuleParams = { "docid": string; "enable_corp_internal"?: boolean; "corp_internal_auth"?: 1 | 2; "enable_corp_external"?: boolean; "corp_external_auth"?: 1 | 2; "corp_internal_approve_only_by_admin"?: boolean; "corp_external_approve_only_by_admin"?: boolean; "ban_share_external"?: boolean; "update_co_auth_list"?: boolean; "co_auth_list"?: Array<{ "type"?: number; "userid"?: string; "departmentid"?: number; "tmp_external_userid"?: string; "auth"?: number } & Record<string,unknown>> }
+export type WeDocModDocJoinRuleParams = { "docid": string; "enable_corp_internal"?: boolean; "corp_internal_auth"?: 1 | 2; "enable_corp_external"?: boolean; "corp_external_auth"?: 1 | 2; "corp_internal_approve_only_by_admin"?: boolean; "corp_external_approve_only_by_admin"?: boolean; "ban_share_external"?: boolean; "update_co_auth_list"?: boolean; "co_auth_list"?: Array<{ "type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "departmentid"?: number; "tmp_external_userid"?: string; "auth"?: number } & Record<string,JSONValue>> }
+/** 修改文档加入规则的返回值。 */
 export type WeDocModDocJoinRuleResponse = StatusResponse & {  }
 /** 修改文档成员与权限 */
-export type WeDocModDocMemberParams = { "docid": string; "update_file_member_list"?: Array<{ "type"?: number; "userid"?: string; "departmentid"?: number; "tmp_external_userid"?: string; "auth"?: number } & Record<string,unknown>>; "del_file_member_list"?: Array<{ "type"?: number; "userid"?: string; "departmentid"?: number; "tmp_external_userid"?: string; "auth"?: number } & Record<string,unknown>> }
+export type WeDocModDocMemberParams = { "docid": string; "update_file_member_list"?: Array<{ "type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "departmentid"?: number; "tmp_external_userid"?: string; "auth"?: number } & Record<string,JSONValue>>; "del_file_member_list"?: Array<{ "type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "departmentid"?: number; "tmp_external_userid"?: string; "auth"?: number } & Record<string,JSONValue>> }
+/** 修改文档成员与权限的返回值。 */
 export type WeDocModDocMemberResponse = StatusResponse & {  }
 /** 修改文档安全设置 */
-export type WeDocModDocSaftySettingParams = { "docid": string; "enable_readonly_copy"?: boolean; "watermark"?: { "margin_type"?: number; "show_visitor_name"?: boolean; "show_text"?: boolean; "text"?: string } & Record<string,unknown> }
+export type WeDocModDocSaftySettingParams = { "docid": string; "enable_readonly_copy"?: boolean; "watermark"?: { "margin_type"?: number; "show_visitor_name"?: boolean; "show_text"?: boolean; "text"?: string } & Record<string,JSONValue> }
+/** 修改文档安全设置的返回值。 */
 export type WeDocModDocSaftySettingResponse = StatusResponse & {  }
 /** 编辑收集表 */
-export type WeDocModifyFormParams = { "oper": 1 | 2; "formid": string; "form_info"?: { "form_title"?: string; "form_desc"?: string; "form_header"?: string; "form_question"?: { "items": Array<{ "question_id"?: number; "title"?: string; "pos"?: number; "status"?: number; "reply_type"?: number; "must_reply"?: boolean; "note"?: string; "option_item"?: Array<{ "key"?: number; "value"?: string; "status"?: number } & Record<string,unknown>>; "question_extend_setting"?: Record<string,JSONValue> } & Record<string,unknown>> } & Record<string,unknown>; "form_setting"?: { "fill_out_auth"?: 0 | 1 | 4; "fill_in_range"?: { "userids"?: Array<string>; "departmentids"?: Array<number> } & Record<string,unknown>; "setting_manager_range"?: { "userids"?: Array<string>; "departmentids"?: Array<number> } & Record<string,unknown>; "timed_repeat_info"?: { "enable"?: boolean; "week_flag"?: number; "remind_time"?: number; "repeat_type"?: number; "skip_holiday"?: boolean; "day_of_month"?: number; "fork_finish_type"?: number } & Record<string,unknown>; "allow_multi_fill"?: boolean; "timed_finish"?: number; "can_anonymous"?: boolean; "can_notify_submit"?: boolean } & Record<string,unknown> } & Record<string,unknown> }
+export type WeDocModifyFormParams = { "oper": 1 | 2; "formid": string; "form_info"?: { "form_title"?: string; "form_desc"?: string; "form_header"?: string; "form_question"?: { "items": Array<{ "question_id"?: number; "title"?: string; "pos"?: number; "status"?: number; "reply_type"?: number; "must_reply"?: boolean; "note"?: string; "option_item"?: Array<{ "key"?: number; "value"?: string; "status"?: number } & Record<string,JSONValue>>; "question_extend_setting"?: Record<string,JSONValue> } & Record<string,JSONValue>> } & Record<string,JSONValue>; "form_setting"?: { "fill_out_auth"?: 0 | 1 | 4; "fill_in_range"?: { "userids"?: Array<string>; "departmentids"?: Array<number> } & Record<string,JSONValue>; "setting_manager_range"?: { "userids"?: Array<string>; "departmentids"?: Array<number> } & Record<string,JSONValue>; "timed_repeat_info"?: { "enable"?: boolean; "week_flag"?: number; "remind_time"?: number; "repeat_type"?: number; "skip_holiday"?: boolean; "day_of_month"?: number; "fork_finish_type"?: number } & Record<string,JSONValue>; "allow_multi_fill"?: boolean; "timed_finish"?: number; "can_anonymous"?: boolean; "can_notify_submit"?: boolean } & Record<string,JSONValue> } & Record<string,JSONValue> }
+/** 编辑收集表的返回值。 */
 export type WeDocModifyFormResponse = StatusResponse & {  }
-/** 重命名文档。doc_id 和 form_id 必须且只能提供一项。 */
+/** 重命名文档。docid 和 formid 必须且只能提供一项。 */
 export type WeDocRenameDocParams = ExactlyOne<{ "docid"?: string; "formid"?: string; "new_name": string }, "docid" | "formid">
+/** 重命名文档的返回值。 */
 export type WeDocRenameDocResponse = StatusResponse & {  }
 /** 添加内容块 */
-export type WeDocSmartDocAddBlocksParams = { "docid": string; "page_id": string; "blocks": Array<{ "id"?: string; "type"?: string; "title"?: string; "content"?: string; "parent_id"?: string; "after_id"?: string; "props"?: { "text_props"?: { "align"?: number; "text_align"?: number; "block_color"?: string } & Record<string,unknown>; "image_props"?: { "url"?: string; "width"?: number; "height"?: number; "stroke"?: boolean } & Record<string,unknown>; "link_props"?: { "link_url"?: string; "link_name"?: string; "link_description"?: string } & Record<string,unknown>; "todo_props"?: { "checked"?: boolean } & Record<string,unknown>; "view_props"?: { "doc_id"?: string; "table_id"?: string; "view_id"?: string; "table_block_id"?: string; "enable_table_title"?: boolean; "enable_add_row"?: boolean } & Record<string,unknown>; "file_props"?: Record<string,JSONValue>; "table_props"?: Record<string,JSONValue>; "code_props"?: Record<string,JSONValue>; "column_props"?: Record<string,JSONValue>; "highlight_props"?: Record<string,JSONValue> } & Record<string,unknown> } & Record<string,unknown>> }
-export type WeDocSmartDocAddBlocksResponse = StatusResponse & { "blocks"?: JSONValue }
+export type WeDocSmartDocAddBlocksParams = { "docid": string; "page_id": string; "blocks": Array<{ "id"?: string; "type"?: string; "title"?: string; "content"?: string; "parent_id"?: string; "after_id"?: string; "props"?: { "text_props"?: { "align"?: number; "text_align"?: number; "block_color"?: string } & Record<string,JSONValue>; "image_props"?: { "url"?: string; "width"?: number; "height"?: number; "stroke"?: boolean } & Record<string,JSONValue>; "link_props"?: { "link_url"?: string; "link_name"?: string; "link_description"?: string } & Record<string,JSONValue>; "todo_props"?: { "checked"?: boolean } & Record<string,JSONValue>; "view_props"?: { "doc_id"?: string; "table_id"?: string; "view_id"?: string; "table_block_id"?: string; "enable_table_title"?: boolean; "enable_add_row"?: boolean } & Record<string,JSONValue>; "file_props"?: Record<string,JSONValue>; "table_props"?: Record<string,JSONValue>; "code_props"?: Record<string,JSONValue>; "column_props"?: Record<string,JSONValue>; "highlight_props"?: Record<string,JSONValue> } & Record<string,JSONValue> } & Record<string,JSONValue>> }
+/** 添加内容块的返回值。 */
+export type WeDocSmartDocAddBlocksResponse = StatusResponse & { "blocks"?: Array<{ "id"?: string; "type"?: string; "title"?: string; "content"?: string; "parent_id"?: string; "after_id"?: string; "children"?: Array<string>; "props"?: Record<string,JSONValue> } & Record<string,unknown>> | null }
 /** 添加页面 */
-export type WeDocSmartDocAddPageParams = { "docid": string; "info": { "page_id"?: string; "title"?: string; "parent_id"?: string; "after_id"?: string; "layout_mode"?: number } & Record<string,unknown> }
-export type WeDocSmartDocAddPageResponse = StatusResponse & { "info"?: JSONValue }
+export type WeDocSmartDocAddPageParams = { "docid": string; "info": { "page_id"?: string; "title"?: string; "parent_id"?: string; "after_id"?: string; "layout_mode"?: number } & Record<string,JSONValue> }
+/** 添加页面的返回值。 */
+export type WeDocSmartDocAddPageResponse = StatusResponse & { "info"?: { "page_id"?: string; "title"?: string; "parent_id"?: string; "after_id"?: string; "layout_mode"?: number } & Record<string,unknown> | null }
 /** 添加数据表 */
-export type WeDocSmartDocAddSmartSheetParams = { "docid": string; "info": { "block_id"?: string; "title"?: string; "after_id"?: string } & Record<string,unknown> }
-export type WeDocSmartDocAddSmartSheetResponse = StatusResponse & { "info"?: Record<string,JSONValue> | null }
+export type WeDocSmartDocAddSmartSheetParams = { "docid": string; "info": { "block_id"?: string; "title"?: string; "after_id"?: string } & Record<string,JSONValue> }
+/** 添加数据表的返回值。 */
+export type WeDocSmartDocAddSmartSheetResponse = StatusResponse & { "info"?: { "block_id"?: string; "title"?: string; "sheet_id"?: string; "ss_docid"?: string; "after_id"?: string } & Record<string,unknown> | null }
 /** 取消发布智能文档 */
 export type WeDocSmartDocCancelPublishParams = { "docid": string }
+/** 取消发布智能文档的返回值。 */
 export type WeDocSmartDocCancelPublishResponse = StatusResponse & {  }
 /** 删除内容块 */
 export type WeDocSmartDocDeleteBlocksParams = { "docid": string; "page_id": string; "ids": Array<string> }
+/** 删除内容块的返回值。 */
 export type WeDocSmartDocDeleteBlocksResponse = StatusResponse & {  }
 /** 删除页面 */
 export type WeDocSmartDocDeletePageParams = { "docid": string; "page_id": string }
+/** 删除页面的返回值。 */
 export type WeDocSmartDocDeletePageResponse = StatusResponse & {  }
 /** 删除数据表 */
 export type WeDocSmartDocDeleteSmartSheetParams = { "docid": string; "block_id": string }
+/** 删除数据表的返回值。 */
 export type WeDocSmartDocDeleteSmartSheetResponse = StatusResponse & {  }
 /** 提交导出任务 */
 export type WeDocSmartDocExportTaskParams = { "docid": string; "content_type": 1; "url"?: string; "page_id"?: string }
+/** 提交导出任务的返回值。 */
 export type WeDocSmartDocExportTaskResponse = StatusResponse & { "task_id"?: string | null }
 /** 获取内容块列表 */
-export type WeDocSmartDocGetBlockListParams = { "docid": string; "page_id": string; "ids"?: Array<string>; "start"?: number; "limit"?: number }
-export type WeDocSmartDocGetBlockListResponse = StatusResponse & { "blocks"?: JSONValue; "has_more"?: string | null; "next_start"?: number | null }
+export type WeDocSmartDocGetBlockListParams = { "docid": string; "page_id": string; "ids"?: Array<string>; "start"?: number;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取内容块列表的返回值。 */
+export type WeDocSmartDocGetBlockListResponse = StatusResponse & { "blocks"?: Array<{ "id"?: string; "type"?: string; "title"?: string; "content"?: string; "parent_id"?: string; "after_id"?: string; "children"?: Array<string>; "props"?: Record<string,JSONValue> } & Record<string,unknown>> | null; "has_more"?: string | null; "next_start"?: number | null }
 /** 查询任务结果 */
 export type WeDocSmartDocGetExportResultParams = { "task_id": string }
+/** 查询任务结果的返回值。 */
 export type WeDocSmartDocGetExportResultResponse = StatusResponse & { "task_done"?: boolean | null; "content"?: string | null }
 /** 获取页面结构 */
 export type WeDocSmartDocGetPageHierarchyParams = { "docid": string }
-export type WeDocSmartDocGetPageHierarchyResponse = StatusResponse & { "pages"?: Array<Record<string,JSONValue>> | null }
+/** 获取页面结构的返回值。 */
+export type WeDocSmartDocGetPageHierarchyResponse = StatusResponse & { "pages"?: Array<{ "page_id"?: string; "parent_id"?: string; "title"?: string } & Record<string,unknown>> | null }
 /** 获取数据源 */
 export type WeDocSmartDocGetSmartSheetInfoParams = { "docid": string }
+/** 获取数据源的返回值。 */
 export type WeDocSmartDocGetSmartSheetInfoResponse = StatusResponse & { "ss_docid"?: string | null }
 /** 发布智能文档 */
-export type WeDocSmartDocPublishParams = { "docid": string; "publish_range"?: 1 | 3 | 4; "auth_list"?: Array<{ "type": 1 | 2; "userid"?: string; "departmentid"?: number } & Record<string,unknown>> }
+export type WeDocSmartDocPublishParams = { "docid": string; "publish_range"?: 1 | 3 | 4; "auth_list"?: Array<{ "type": 1 | 2;
+/** 成员账号（UserID）。 */
+"userid"?: string; "departmentid"?: number } & Record<string,JSONValue>> }
+/** 发布智能文档的返回值。 */
 export type WeDocSmartDocPublishResponse = StatusResponse & { "share_code"?: string | null; "publish_url"?: string | null; "version"?: number | null; "publish_time"?: number | null; "publish_doc_title"?: string | null }
 /** 修改发布页可查看范围 */
-export type WeDocSmartDocPublishSettingParams = { "docid": string; "publish_range"?: 1 | 3 | 4; "auth_list"?: Array<{ "type": 1 | 2; "userid"?: string; "departmentid"?: number } & Record<string,unknown>> }
+export type WeDocSmartDocPublishSettingParams = { "docid": string; "publish_range"?: 1 | 3 | 4; "auth_list"?: Array<{ "type": 1 | 2;
+/** 成员账号（UserID）。 */
+"userid"?: string; "departmentid"?: number } & Record<string,JSONValue>> }
+/** 修改发布页可查看范围的返回值。 */
 export type WeDocSmartDocPublishSettingResponse = StatusResponse & {  }
 /** 更新内容块 */
-export type WeDocSmartDocUpdateBlocksParams = { "docid": string; "page_id": string; "blocks": Array<{ "id"?: string; "type"?: string; "title"?: string; "content"?: string; "parent_id"?: string; "after_id"?: string; "props"?: { "text_props"?: { "align"?: number; "text_align"?: number; "block_color"?: string } & Record<string,unknown>; "image_props"?: { "url"?: string; "width"?: number; "height"?: number; "stroke"?: boolean } & Record<string,unknown>; "link_props"?: { "link_url"?: string; "link_name"?: string; "link_description"?: string } & Record<string,unknown>; "todo_props"?: { "checked"?: boolean } & Record<string,unknown>; "view_props"?: { "doc_id"?: string; "table_id"?: string; "view_id"?: string; "table_block_id"?: string; "enable_table_title"?: boolean; "enable_add_row"?: boolean } & Record<string,unknown>; "file_props"?: Record<string,JSONValue>; "table_props"?: Record<string,JSONValue>; "code_props"?: Record<string,JSONValue>; "column_props"?: Record<string,JSONValue>; "highlight_props"?: Record<string,JSONValue> } & Record<string,unknown> } & Record<string,unknown>> }
-export type WeDocSmartDocUpdateBlocksResponse = StatusResponse & { "blocks"?: JSONValue }
+export type WeDocSmartDocUpdateBlocksParams = { "docid": string; "page_id": string; "blocks": Array<{ "id"?: string; "type"?: string; "title"?: string; "content"?: string; "parent_id"?: string; "after_id"?: string; "props"?: { "text_props"?: { "align"?: number; "text_align"?: number; "block_color"?: string } & Record<string,JSONValue>; "image_props"?: { "url"?: string; "width"?: number; "height"?: number; "stroke"?: boolean } & Record<string,JSONValue>; "link_props"?: { "link_url"?: string; "link_name"?: string; "link_description"?: string } & Record<string,JSONValue>; "todo_props"?: { "checked"?: boolean } & Record<string,JSONValue>; "view_props"?: { "doc_id"?: string; "table_id"?: string; "view_id"?: string; "table_block_id"?: string; "enable_table_title"?: boolean; "enable_add_row"?: boolean } & Record<string,JSONValue>; "file_props"?: Record<string,JSONValue>; "table_props"?: Record<string,JSONValue>; "code_props"?: Record<string,JSONValue>; "column_props"?: Record<string,JSONValue>; "highlight_props"?: Record<string,JSONValue> } & Record<string,JSONValue> } & Record<string,JSONValue>> }
+/** 更新内容块的返回值。 */
+export type WeDocSmartDocUpdateBlocksResponse = StatusResponse & { "blocks"?: Array<{ "id"?: string; "type"?: string; "title"?: string; "content"?: string; "parent_id"?: string; "after_id"?: string; "children"?: Array<string>; "props"?: Record<string,JSONValue> } & Record<string,unknown>> | null }
 /** 更新页面 */
-export type WeDocSmartDocUpdatePageParams = { "docid": string; "info": { "page_id"?: string; "title"?: string; "parent_id"?: string; "after_id"?: string; "layout_mode"?: number } & Record<string,unknown> }
-export type WeDocSmartDocUpdatePageResponse = StatusResponse & { "info"?: JSONValue }
+export type WeDocSmartDocUpdatePageParams = { "docid": string; "info": { "page_id"?: string; "title"?: string; "parent_id"?: string; "after_id"?: string; "layout_mode"?: number } & Record<string,JSONValue> }
+/** 更新页面的返回值。 */
+export type WeDocSmartDocUpdatePageResponse = StatusResponse & { "info"?: { "page_id"?: string; "title"?: string; "layout_mode"?: number; "after_id"?: string; "parent_id"?: string } & Record<string,unknown> | null }
 /** 更新数据表 */
-export type WeDocSmartDocUpdateSmartSheetParams = { "docid": string; "info": { "block_id"?: string; "title"?: string; "after_id"?: string } & Record<string,unknown> }
-export type WeDocSmartDocUpdateSmartSheetResponse = StatusResponse & { "info"?: Record<string,JSONValue> | null }
+export type WeDocSmartDocUpdateSmartSheetParams = { "docid": string; "info": { "block_id"?: string; "title"?: string; "after_id"?: string } & Record<string,JSONValue> }
+/** 更新数据表的返回值。 */
+export type WeDocSmartDocUpdateSmartSheetResponse = StatusResponse & { "info"?: { "block_id"?: string; "title"?: string; "sheet_id"?: string; "ss_docid"?: string; "after_id"?: string } & Record<string,unknown> | null }
 /** 添加编组 */
-export type WeDocSmartSheetAddFieldGroupParams = { "docid": string; "sheet_id": string; "name": string; "children"?: Array<{ "field_id"?: string } & Record<string,unknown>> }
-export type WeDocSmartSheetAddFieldGroupResponse = StatusResponse & { "field_group"?: Record<string,JSONValue> | null }
+export type WeDocSmartSheetAddFieldGroupParams = { "docid": string; "sheet_id": string; "name": string; "children"?: Array<{ "field_id"?: string } & Record<string,JSONValue>> }
+/** 添加编组的返回值。 */
+export type WeDocSmartSheetAddFieldGroupResponse = StatusResponse & { "field_group"?: { "field_group_id"?: string; "name"?: string; "children"?: Array<{ "field_id"?: string } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 添加字段 */
-export type WeDocSmartSheetAddFieldsParams = { "docid": string; "sheet_id": string; "fields": Array<{ "field_id"?: string; "field_title"?: string; "field_type"?: string } & Record<string,unknown>> }
-export type WeDocSmartSheetAddFieldsResponse = StatusResponse & { "fields"?: JSONValue }
+export type WeDocSmartSheetAddFieldsParams = { "docid": string; "sheet_id": string; "fields": Array<{ "field_id"?: string; "field_title"?: string; "field_type"?: string } & Record<string,JSONValue>> }
+/** 添加字段的返回值。 */
+export type WeDocSmartSheetAddFieldsResponse = StatusResponse & { "fields"?: Array<{ "field_id"?: string; "field_title"?: string; "field_type"?: string } & Record<string,unknown>> | null }
 /** 添加记录 */
-export type WeDocSmartSheetAddRecordsParams = { "docid": string; "sheet_id": string; "key_type"?: "CELL_VALUE_KEY_TYPE_FIELD_TITLE" | "CELL_VALUE_KEY_TYPE_FIELD_ID"; "records": Array<{ "record_id"?: string; "values": Record<string,JSONValue> } & Record<string,unknown>> }
-export type WeDocSmartSheetAddRecordsResponse = StatusResponse & { "records"?: JSONValue }
+export type WeDocSmartSheetAddRecordsParams = { "docid": string; "sheet_id": string; "key_type"?: "CELL_VALUE_KEY_TYPE_FIELD_TITLE" | "CELL_VALUE_KEY_TYPE_FIELD_ID"; "records": Array<{ "record_id"?: string; "values": Record<string,JSONValue> } & Record<string,JSONValue>> }
+/** 添加记录的返回值。 */
+export type WeDocSmartSheetAddRecordsResponse = StatusResponse & { "records"?: Array<{ "record_id"?: string; "values"?: Record<string,JSONValue> } & Record<string,unknown>> | null }
 /** 添加子表 */
-export type WeDocSmartSheetAddSheetParams = { "docid": string; "properties"?: { "sheet_id"?: string; "title"?: string; "index"?: number } & Record<string,unknown> }
-export type WeDocSmartSheetAddSheetResponse = StatusResponse & { "properties"?: Record<string,JSONValue> | null }
+export type WeDocSmartSheetAddSheetParams = { "docid": string; "properties"?: { "sheet_id"?: string; "title"?: string; "index"?: number } & Record<string,JSONValue> }
+/** 添加子表的返回值。 */
+export type WeDocSmartSheetAddSheetResponse = StatusResponse & { "properties"?: { "title"?: string; "index"?: number; "sheet_id"?: string } & Record<string,unknown> | null }
 /** 添加视图 */
-export type WeDocSmartSheetAddViewParams = { "docid": string; "sheet_id": string; "view_title": string; "view_type": "VIEW_TYPE_GRID" | "VIEW_TYPE_KANBAN" | "VIEW_TYPE_GALLERY" | "VIEW_TYPE_GANTT" | "VIEW_TYPE_CALENDAR"; "property_gantt"?: { "start_date_field_id": string; "end_date_field_id": string } & Record<string,unknown>; "property_calendar"?: { "start_date_field_id": string; "end_date_field_id": string } & Record<string,unknown> }
-export type WeDocSmartSheetAddViewResponse = StatusResponse & { "view"?: JSONValue }
+export type WeDocSmartSheetAddViewParams = { "docid": string; "sheet_id": string; "view_title": string; "view_type": "VIEW_TYPE_GRID" | "VIEW_TYPE_KANBAN" | "VIEW_TYPE_GALLERY" | "VIEW_TYPE_GANTT" | "VIEW_TYPE_CALENDAR"; "property_gantt"?: { "start_date_field_id": string; "end_date_field_id": string } & Record<string,JSONValue>; "property_calendar"?: { "start_date_field_id": string; "end_date_field_id": string } & Record<string,JSONValue> }
+/** 添加视图的返回值。 */
+export type WeDocSmartSheetAddViewResponse = StatusResponse & { "view"?: { "view_id"?: string; "view_title"?: string; "view_type"?: string; "property"?: { "auto_sort"?: boolean; "is_field_stat_enabled"?: boolean; "frozen_field_count"?: number; "field_visibility"?: Record<string,JSONValue>; "sort_spec"?: { "sort_infos"?: Array<{ "field_id"?: string; "desc"?: boolean } & Record<string,unknown>> } & Record<string,unknown> } & Record<string,unknown> } & Record<string,unknown> | null }
 /** 新增智能表格指定成员额外权限 */
 export type WeDocSmartSheetContentPrivCreateRuleParams = { "docid": string; "name": string }
+/** 新增智能表格指定成员额外权限的返回值。 */
 export type WeDocSmartSheetContentPrivCreateRuleResponse = StatusResponse & { "rule_id"?: number | null }
 /** 删除智能表格指定成员额外权限 */
 export type WeDocSmartSheetContentPrivDeleteRuleParams = { "docid": string; "rule_id_list": Array<number> }
+/** 删除智能表格指定成员额外权限的返回值。 */
 export type WeDocSmartSheetContentPrivDeleteRuleResponse = StatusResponse & {  }
 /** 查询智能表格子表权限 */
 export type WeDocSmartSheetContentPrivGetSheetPrivParams = { "docid": string; "type": 1 | 2; "rule_id_list"?: Array<number> }
-export type WeDocSmartSheetContentPrivGetSheetPrivResponse = StatusResponse & { "rule_list"?: JSONValue }
+/** 查询智能表格子表权限的返回值。 */
+export type WeDocSmartSheetContentPrivGetSheetPrivResponse = StatusResponse & { "rule_list"?: Array<{ "rule_id"?: number; "type"?: number; "name"?: string; "priv_list"?: Array<{ "sheet_id"?: string; "priv"?: number | string; "can_insert_record"?: boolean; "can_delete_record"?: boolean; "record_priv"?: { "record_range_type"?: number } & Record<string,unknown>; "field_priv"?: { "field_range_type"?: number; "field_rule_list"?: Array<{ "field_id"?: string; "field_type"?: string; "can_edit"?: boolean; "can_insert"?: boolean; "can_view"?: boolean } & Record<string,unknown>>; "field_default_rule"?: { "can_edit"?: boolean; "can_insert"?: boolean; "can_view"?: boolean } & Record<string,unknown> } & Record<string,unknown>; "can_create_modify_delete_view"?: boolean } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 更新智能表格指定成员额外权限 */
-export type WeDocSmartSheetContentPrivModRuleMemberParams = { "docid": string; "rule_id": number; "add_member_range"?: { "userid_list"?: Array<string> } & Record<string,unknown>; "del_member_range"?: { "userid_list"?: Array<string> } & Record<string,unknown> }
+export type WeDocSmartSheetContentPrivModRuleMemberParams = { "docid": string; "rule_id": number; "add_member_range"?: { "userid_list"?: Array<string> } & Record<string,JSONValue>; "del_member_range"?: { "userid_list"?: Array<string> } & Record<string,JSONValue> }
+/** 更新智能表格指定成员额外权限的返回值。 */
 export type WeDocSmartSheetContentPrivModRuleMemberResponse = StatusResponse & {  }
 /** 更新智能表格子表权限 */
-export type WeDocSmartSheetContentPrivUpdateSheetPrivParams = { "docid": string; "type": 1 | 2; "rule_id"?: number; "name"?: string; "priv_list"?: Array<{ "sheet_id"?: string; "priv"?: number; "can_insert_record"?: boolean; "can_delete_record"?: boolean; "can_create_modify_delete_view"?: boolean; "field_priv"?: { "field_range_type"?: number; "field_rule_list"?: Array<{ "field_id"?: string; "can_edit"?: boolean; "can_insert"?: boolean; "can_view"?: boolean } & Record<string,unknown>> } & Record<string,unknown>; "record_priv"?: { "record_range_type"?: number; "record_rule_list"?: Array<{ "field_id"?: string; "field_type"?: string; "oper_type"?: number; "value"?: Array<JSONValue> } & Record<string,unknown>> } & Record<string,unknown>; "clear"?: boolean } & Record<string,unknown>> }
+export type WeDocSmartSheetContentPrivUpdateSheetPrivParams = { "docid": string; "type": 1 | 2; "rule_id"?: number; "name"?: string; "priv_list"?: Array<{ "sheet_id"?: string; "priv"?: number; "can_insert_record"?: boolean; "can_delete_record"?: boolean; "can_create_modify_delete_view"?: boolean; "field_priv"?: { "field_range_type"?: number; "field_rule_list"?: Array<{ "field_id"?: string; "can_edit"?: boolean; "can_insert"?: boolean; "can_view"?: boolean } & Record<string,JSONValue>> } & Record<string,JSONValue>; "record_priv"?: { "record_range_type"?: number; "record_rule_list"?: Array<{ "field_id"?: string; "field_type"?: string; "oper_type"?: number; "value"?: Array<JSONValue> } & Record<string,JSONValue>> } & Record<string,JSONValue>; "clear"?: boolean } & Record<string,JSONValue>> }
+/** 更新智能表格子表权限的返回值。 */
 export type WeDocSmartSheetContentPrivUpdateSheetPrivResponse = StatusResponse & {  }
 /** 删除编组 */
 export type WeDocSmartSheetDeleteFieldGroupsParams = { "docid": string; "sheet_id": string; "field_group_ids": Array<string> }
+/** 删除编组的返回值。 */
 export type WeDocSmartSheetDeleteFieldGroupsResponse = StatusResponse & {  }
 /** 删除字段 */
 export type WeDocSmartSheetDeleteFieldsParams = { "docid": string; "sheet_id": string; "field_ids": Array<string> }
+/** 删除字段的返回值。 */
 export type WeDocSmartSheetDeleteFieldsResponse = StatusResponse & {  }
 /** 删除记录 */
 export type WeDocSmartSheetDeleteRecordsParams = { "docid": string; "sheet_id": string; "record_ids": Array<string> }
+/** 删除记录的返回值。 */
 export type WeDocSmartSheetDeleteRecordsResponse = StatusResponse & {  }
 /** 删除子表 */
 export type WeDocSmartSheetDeleteSheetParams = { "docid": string; "sheet_id": string }
+/** 删除子表的返回值。 */
 export type WeDocSmartSheetDeleteSheetResponse = StatusResponse & {  }
 /** 删除视图 */
 export type WeDocSmartSheetDeleteViewsParams = { "docid": string; "sheet_id": string; "view_ids": Array<string> }
+/** 删除视图的返回值。 */
 export type WeDocSmartSheetDeleteViewsResponse = StatusResponse & {  }
 /** 获取编组 */
-export type WeDocSmartSheetGetFieldGroupsParams = { "docid": string; "sheet_id": string; "offset"?: number; "limit"?: number }
-export type WeDocSmartSheetGetFieldGroupsResponse = StatusResponse & { "total"?: number | null; "has_more"?: boolean | null; "next"?: number | null; "field_groups"?: Array<Record<string,JSONValue>> | null }
+export type WeDocSmartSheetGetFieldGroupsParams = { "docid": string; "sheet_id": string; "offset"?: number;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取编组的返回值。 */
+export type WeDocSmartSheetGetFieldGroupsResponse = StatusResponse & { "total"?: number | null; "has_more"?: boolean | null; "next"?: number | null; "field_groups"?: Array<{ "field_group_id"?: string; "name"?: string; "children"?: Array<{ "field_id"?: string } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 查询字段 */
-export type WeDocSmartSheetGetFieldsParams = { "docid": string; "sheet_id": string; "offset"?: number; "limit"?: number; "view_id"?: string; "field_ids"?: Array<string>; "field_titles"?: Array<string> }
-export type WeDocSmartSheetGetFieldsResponse = StatusResponse & { "total"?: JSONValue; "fields"?: JSONValue }
+export type WeDocSmartSheetGetFieldsParams = { "docid": string; "sheet_id": string; "offset"?: number;
+/** 每页条数。 */
+"limit"?: number; "view_id"?: string; "field_ids"?: Array<string>; "field_titles"?: Array<string> }
+/** 查询字段的返回值。 */
+export type WeDocSmartSheetGetFieldsResponse = StatusResponse & { "total"?: number | null; "fields"?: Array<{ "field_id"?: string; "field_title"?: string; "field_type"?: string } & Record<string,unknown>> | null }
 /** 查询记录 */
-export type WeDocSmartSheetGetRecordsParams = { "docid": string; "sheet_id": string; "view_id"?: string; "record_ids"?: Array<string>; "key_type"?: "CELL_VALUE_KEY_TYPE_FIELD_TITLE" | "CELL_VALUE_KEY_TYPE_FIELD_ID"; "field_titles"?: Array<string>; "field_ids"?: Array<string>; "sort"?: Array<{ "field_title": string; "desc"?: boolean } & Record<string,unknown>>; "offset"?: number; "limit"?: number; "ver"?: number; "filter_spec"?: { "conjunction"?: "CONJUNCTION_AND" | "CONJUNCTION_OR"; "conditions"?: Array<{ "field_id"?: string; "field_type"?: string; "operator"?: string; "string_value"?: { "value"?: Array<string> } & Record<string,unknown>; "date_time_value"?: Record<string,JSONValue> } & Record<string,unknown>> } & Record<string,unknown>; "need_formula_result"?: boolean }
-export type WeDocSmartSheetGetRecordsResponse = StatusResponse & { "ver"?: number | null }
+export type WeDocSmartSheetGetRecordsParams = { "docid": string; "sheet_id": string; "view_id"?: string; "record_ids"?: Array<string>; "key_type"?: "CELL_VALUE_KEY_TYPE_FIELD_TITLE" | "CELL_VALUE_KEY_TYPE_FIELD_ID"; "field_titles"?: Array<string>; "field_ids"?: Array<string>; "sort"?: Array<{ "field_title": string; "desc"?: boolean } & Record<string,JSONValue>>; "offset"?: number;
+/** 每页条数。 */
+"limit"?: number; "ver"?: number; "filter_spec"?: { "conjunction"?: "CONJUNCTION_AND" | "CONJUNCTION_OR"; "conditions"?: Array<{ "field_id"?: string; "field_type"?: string; "operator"?: string; "string_value"?: { "value"?: Array<string> } & Record<string,JSONValue>; "date_time_value"?: Record<string,JSONValue> } & Record<string,JSONValue>> } & Record<string,JSONValue>; "need_formula_result"?: boolean }
+/** 查询记录的返回值。 */
+export type WeDocSmartSheetGetRecordsResponse = StatusResponse & { "ver"?: number | null; "total"?: number; "has_more"?: boolean; "next"?: number;
+/** 本页记录，单元格内容位于每条记录的 values 中。 */
+"records"?: Array<{ "record_id"?: string;
+/** 以字段标题或字段 ID 为键，取决于 key_type。 */
+"values"?: Record<string,JSONValue>; "create_time"?: string; "update_time"?: string; "creator_name"?: string; "updater_name"?: string } & Record<string,unknown>> }
 /** 查询子表 */
 export type WeDocSmartSheetGetSheetParams = { "docid": string; "sheet_id"?: string; "need_all_type_sheet"?: boolean }
-export type WeDocSmartSheetGetSheetResponse = StatusResponse & { "sheet_list"?: JSONValue }
+/** 查询子表的返回值。 */
+export type WeDocSmartSheetGetSheetResponse = StatusResponse & { "sheet_list"?: Array<{ "sheet_id"?: string; "title"?: string; "is_visible"?: boolean; "type"?: string } & Record<string,unknown>> | null }
 /** 查询视图 */
-export type WeDocSmartSheetGetViewsParams = { "docid": string; "sheet_id": string; "view_ids"?: Array<string>; "offset"?: number; "limit"?: number }
-export type WeDocSmartSheetGetViewsResponse = StatusResponse & { "total"?: number | null; "has_more"?: boolean | null; "next"?: number | null; "views"?: JSONValue }
+export type WeDocSmartSheetGetViewsParams = { "docid": string; "sheet_id": string; "view_ids"?: Array<string>; "offset"?: number;
+/** 每页条数。 */
+"limit"?: number }
+/** 查询视图的返回值。 */
+export type WeDocSmartSheetGetViewsResponse = StatusResponse & { "total"?: number | null; "has_more"?: boolean | null; "next"?: number | null; "views"?: Array<{ "view_id"?: string; "view_title"?: string; "view_type"?: string; "property"?: { "auto_sort"?: boolean; "is_field_stat_enabled"?: boolean; "frozen_field_count"?: number; "field_visibility"?: Record<string,JSONValue>; "sort_spec"?: { "sort_infos"?: Array<{ "field_id"?: string; "desc"?: boolean } & Record<string,unknown>> } & Record<string,unknown> } & Record<string,unknown> } & Record<string,unknown>> | null }
 /** 获取群聊会话 */
 export type WeDocSmartSheetGroupChatGetParams = { "docid": string; "chat_id": string }
-export type WeDocSmartSheetGroupChatGetResponse = StatusResponse & { "name"?: JSONValue; "owner"?: JSONValue; "user_list"?: JSONValue }
+/** 获取群聊会话的返回值。 */
+export type WeDocSmartSheetGroupChatGetResponse = StatusResponse & { "name"?: string | null; "owner"?: string | null; "user_list"?: Array<string> | null }
 /** 获取群聊列表 */
-export type WeDocSmartSheetGroupChatListParams = { "docid": string; "cursor"?: string; "limit"?: number }
-export type WeDocSmartSheetGroupChatListResponse = StatusResponse & { "has_more"?: JSONValue; "next_cursor"?: JSONValue; "chat_id_list"?: JSONValue }
+export type WeDocSmartSheetGroupChatListParams = { "docid": string;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取群聊列表的返回值。 */
+export type WeDocSmartSheetGroupChatListResponse = StatusResponse & { "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "chat_id_list"?: Array<string> | null }
 /** 修改群聊会话 */
 export type WeDocSmartSheetGroupChatUpdateParams = { "docid": string; "chat_id": string; "owner"?: string; "add_user_list"?: Array<string>; "del_user_list"?: Array<string> }
+/** 修改群聊会话的返回值。 */
 export type WeDocSmartSheetGroupChatUpdateResponse = StatusResponse & {  }
 /** 更新编组 */
-export type WeDocSmartSheetUpdateFieldGroupParams = { "docid": string; "sheet_id": string; "field_group_id": string; "name"?: string; "children"?: Array<{ "field_id"?: string } & Record<string,unknown>> }
-export type WeDocSmartSheetUpdateFieldGroupResponse = StatusResponse & { "field_group"?: JSONValue }
+export type WeDocSmartSheetUpdateFieldGroupParams = { "docid": string; "sheet_id": string; "field_group_id": string; "name"?: string; "children"?: Array<{ "field_id"?: string } & Record<string,JSONValue>> }
+/** 更新编组的返回值。 */
+export type WeDocSmartSheetUpdateFieldGroupResponse = StatusResponse & { "field_group"?: { "field_group_id"?: string; "name"?: string; "children"?: Array<{ "field_id"?: string } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 更新字段 */
-export type WeDocSmartSheetUpdateFieldsParams = { "docid": string; "sheet_id": string; "fields": Array<{ "field_id"?: string; "field_title"?: string; "field_type"?: string } & Record<string,unknown>> }
-export type WeDocSmartSheetUpdateFieldsResponse = StatusResponse & { "fields"?: JSONValue }
+export type WeDocSmartSheetUpdateFieldsParams = { "docid": string; "sheet_id": string; "fields": Array<{ "field_id"?: string; "field_title"?: string; "field_type"?: string } & Record<string,JSONValue>> }
+/** 更新字段的返回值。 */
+export type WeDocSmartSheetUpdateFieldsResponse = StatusResponse & { "fields"?: Array<{ "field_id"?: string; "field_title"?: string; "field_type"?: string } & Record<string,unknown>> | null }
 /** 更新记录 */
-export type WeDocSmartSheetUpdateRecordsParams = { "docid": string; "sheet_id": string; "key_type"?: "CELL_VALUE_KEY_TYPE_FIELD_TITLE" | "CELL_VALUE_KEY_TYPE_FIELD_ID"; "records": Array<{ "record_id"?: string; "values": Record<string,JSONValue> } & Record<string,unknown>> }
-export type WeDocSmartSheetUpdateRecordsResponse = StatusResponse & { "records"?: JSONValue }
+export type WeDocSmartSheetUpdateRecordsParams = { "docid": string; "sheet_id": string; "key_type"?: "CELL_VALUE_KEY_TYPE_FIELD_TITLE" | "CELL_VALUE_KEY_TYPE_FIELD_ID"; "records": Array<{ "record_id"?: string; "values": Record<string,JSONValue> } & Record<string,JSONValue>> }
+/** 更新记录的返回值。 */
+export type WeDocSmartSheetUpdateRecordsResponse = StatusResponse & { "records"?: Array<{ "record_id"?: string; "values"?: Record<string,JSONValue> } & Record<string,unknown>> | null }
 /** 更新子表 */
-export type WeDocSmartSheetUpdateSheetParams = { "docid": string; "properties"?: { "sheet_id"?: string; "title"?: string; "index"?: number } & Record<string,unknown> }
+export type WeDocSmartSheetUpdateSheetParams = { "docid": string; "properties"?: { "sheet_id"?: string; "title"?: string; "index"?: number } & Record<string,JSONValue> }
+/** 更新子表的返回值。 */
 export type WeDocSmartSheetUpdateSheetResponse = StatusResponse & {  }
 /** 更新视图 */
-export type WeDocSmartSheetUpdateViewParams = { "docid": string; "sheet_id": string; "view_id": string; "view_title"?: string; "property"?: { "auto_sort"?: boolean; "sort_spec"?: { "sort_infos"?: Array<{ "field_id": string; "desc"?: boolean } & Record<string,unknown>> } & Record<string,unknown>; "group_spec"?: { "groups"?: Array<{ "field_id": string; "desc"?: boolean } & Record<string,unknown>> } & Record<string,unknown>; "filter_spec"?: { "conjunction"?: "CONJUNCTION_AND" | "CONJUNCTION_OR"; "conditions"?: Array<{ "field_id"?: string; "field_type"?: string; "operator"?: string; "string_value"?: { "value"?: Array<string> } & Record<string,unknown>; "date_time_value"?: Record<string,JSONValue> } & Record<string,unknown>> } & Record<string,unknown>; "is_field_stat_enabled"?: boolean; "field_visibility"?: Record<string,JSONValue>; "frozen_field_count"?: number; "color_config"?: Record<string,JSONValue> } & Record<string,unknown> }
-export type WeDocSmartSheetUpdateViewResponse = StatusResponse & { "view"?: JSONValue }
+export type WeDocSmartSheetUpdateViewParams = { "docid": string; "sheet_id": string; "view_id": string; "view_title"?: string; "property"?: { "auto_sort"?: boolean; "sort_spec"?: { "sort_infos"?: Array<{ "field_id": string; "desc"?: boolean } & Record<string,JSONValue>> } & Record<string,JSONValue>; "group_spec"?: { "groups"?: Array<{ "field_id": string; "desc"?: boolean } & Record<string,JSONValue>> } & Record<string,JSONValue>; "filter_spec"?: { "conjunction"?: "CONJUNCTION_AND" | "CONJUNCTION_OR"; "conditions"?: Array<{ "field_id"?: string; "field_type"?: string; "operator"?: string; "string_value"?: { "value"?: Array<string> } & Record<string,JSONValue>; "date_time_value"?: Record<string,JSONValue> } & Record<string,JSONValue>> } & Record<string,JSONValue>; "is_field_stat_enabled"?: boolean; "field_visibility"?: Record<string,JSONValue>; "frozen_field_count"?: number; "color_config"?: Record<string,JSONValue> } & Record<string,JSONValue> }
+/** 更新视图的返回值。 */
+export type WeDocSmartSheetUpdateViewResponse = StatusResponse & { "view"?: { "view_id"?: string; "view_title"?: string; "view_type"?: string; "property"?: { "auto_sort"?: boolean; "is_field_stat_enabled"?: boolean; "frozen_field_count"?: number; "field_visibility"?: Record<string,JSONValue>; "sort_spec"?: { "sort_infos"?: Array<{ "field_id"?: string; "desc"?: boolean } & Record<string,unknown>> } & Record<string,unknown> } & Record<string,unknown> } & Record<string,unknown> | null }
 /** 通过 Webhook 添加或更新智能表格记录。add_records 和 update_records 至少提供一项。 */
-export type WeDocSmartSheetWebhookParams = AtLeastOne<{ "add_records"?: Array<{ "values": Record<string,JSONValue> } & Record<string,unknown>>; "update_records"?: Array<{ "values": Record<string,JSONValue>; "record_id": string } & Record<string,unknown>> }, "add_records" | "update_records">
-export type WeDocSmartSheetWebhookResponse = StatusResponse & { "add_records"?: JSONValue; "update_records"?: Array<Record<string,JSONValue>> | null }
+export type WeDocSmartSheetWebhookParams = AtLeastOne<{ "add_records"?: Array<{ "values": Record<string,JSONValue> } & Record<string,JSONValue>>; "update_records"?: Array<{ "values": Record<string,JSONValue>; "record_id": string } & Record<string,JSONValue>> }, "add_records" | "update_records">
+/** 通过 Webhook 添加或更新智能表格记录的返回值。 */
+export type WeDocSmartSheetWebhookResponse = StatusResponse & { "add_records"?: Array<{ "record_id"?: string; "values"?: Record<string,JSONValue> } & Record<string,unknown>> | null; "update_records"?: Array<{ "record_id"?: string; "values"?: Record<string,JSONValue> } & Record<string,unknown>> | null }
 /** 编辑表格内容 */
-export type WeDocSpreadsheetBatchUpdateParams = { "docid": string; "requests": Array<{ "add_sheet_request"?: { "title"?: string; "row_count"?: number; "column_count"?: number } & Record<string,unknown>; "delete_sheet_request"?: { "sheet_id": string } & Record<string,unknown>; "update_range_request"?: { "sheet_id": string; "grid_data": { "start_row"?: number; "start_column"?: number; "rows"?: Array<{ "values"?: Array<{ "cell_value"?: Record<string,JSONValue>; "cell_format"?: Record<string,JSONValue> } & Record<string,unknown>> } & Record<string,unknown>> } & Record<string,unknown> } & Record<string,unknown>; "delete_dimension_request"?: { "sheet_id"?: string; "dimension"?: string; "start_index"?: number; "end_index"?: number } & Record<string,unknown> } & Record<string,unknown>> }
-export type WeDocSpreadsheetBatchUpdateResponse = StatusResponse & { "data"?: JSONValue }
+export type WeDocSpreadsheetBatchUpdateParams = { "docid": string; "requests": Array<{ "add_sheet_request"?: { "title"?: string; "row_count"?: number; "column_count"?: number } & Record<string,JSONValue>; "delete_sheet_request"?: { "sheet_id": string } & Record<string,JSONValue>; "update_range_request"?: { "sheet_id": string; "grid_data": { "start_row"?: number; "start_column"?: number; "rows"?: Array<{ "values"?: Array<{ "cell_value"?: Record<string,JSONValue>; "cell_format"?: Record<string,JSONValue> } & Record<string,JSONValue>> } & Record<string,JSONValue>> } & Record<string,JSONValue> } & Record<string,JSONValue>; "delete_dimension_request"?: { "sheet_id"?: string; "dimension"?: string; "start_index"?: number; "end_index"?: number } & Record<string,JSONValue> } & Record<string,JSONValue>> }
+/** 编辑表格内容的返回值。 */
+export type WeDocSpreadsheetBatchUpdateResponse = StatusResponse & { "data"?: { "responses"?: Array<{ "add_sheet_response"?: { "properties"?: { "sheet_id"?: string; "title"?: string; "row_count"?: number; "column_count"?: number } & Record<string,unknown> } & Record<string,unknown>; "delete_sheet_response"?: { "sheet_id"?: string } & Record<string,unknown>; "update_range_response"?: { "updated_cells"?: number } & Record<string,unknown>; "delete_dimension_response"?: { "deleted"?: number } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 获取表格行列信息 */
 export type WeDocSpreadsheetGetSheetPropertiesParams = { "docid": string }
-export type WeDocSpreadsheetGetSheetPropertiesResponse = StatusResponse & { "properties"?: JSONValue }
+/** 获取表格行列信息的返回值。 */
+export type WeDocSpreadsheetGetSheetPropertiesResponse = StatusResponse & { "properties"?: Array<{ "sheet_id"?: string; "title"?: string; "row_count"?: number; "column_count"?: number } & Record<string,unknown>> | null }
 /** 获取表格数据 */
 export type WeDocSpreadsheetGetSheetRangeDataParams = { "docid": string; "sheet_id": string; "range": string }
-export type WeDocSpreadsheetGetSheetRangeDataResponse = StatusResponse & { "data"?: JSONValue }
+/** 获取表格数据的返回值。 */
+export type WeDocSpreadsheetGetSheetRangeDataResponse = StatusResponse & { "data"?: { "result"?: { "start_row"?: number; "start_column"?: number; "row_metadata"?: Array<{ "size_in_pixel"?: number; "dimension"?: string; "column_data_type"?: string } & Record<string,unknown>>; "column_metadata"?: Array<{ "size_in_pixel"?: number; "dimension"?: string; "column_data_type"?: string } & Record<string,unknown>>; "rows"?: Array<{ "values"?: Array<{ "data_type"?: string; "cell_format"?: Record<string,JSONValue>; "cell_value"?: { "text"?: string; "number"?: number; "link"?: string | Record<string,JSONValue>; "time"?: Record<string,JSONValue>; "location"?: Record<string,JSONValue>; "select"?: Record<string,JSONValue> } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown>> } & Record<string,unknown> } & Record<string,unknown> | null }
 /** 分配高级功能账号 */
 export type WeDocVipBatchAddParams = { "userid_list": Array<string> }
-export type WeDocVipBatchAddResponse = StatusResponse & { "succ_userid_list"?: JSONValue; "fail_userid_list"?: JSONValue }
+/** 分配高级功能账号的返回值。 */
+export type WeDocVipBatchAddResponse = StatusResponse & { "succ_userid_list"?: Array<string> | null; "fail_userid_list"?: Array<string> | null }
 /** 取消高级功能账号 */
 export type WeDocVipBatchDelParams = { "userid_list": Array<string> }
-export type WeDocVipBatchDelResponse = StatusResponse & { "succ_userid_list"?: JSONValue; "fail_userid_list"?: JSONValue }
+/** 取消高级功能账号的返回值。 */
+export type WeDocVipBatchDelResponse = StatusResponse & { "succ_userid_list"?: Array<string> | null; "fail_userid_list"?: Array<string> | null }
 /** 获取高级功能账号列表 */
-export type WeDocVipListParams = { "cursor"?: string; "limit"?: number }
-export type WeDocVipListResponse = StatusResponse & { "has_more"?: JSONValue; "next_cursor"?: JSONValue; "userid_list"?: JSONValue }
+export type WeDocVipListParams = {
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取高级功能账号列表的返回值。 */
+export type WeDocVipListResponse = StatusResponse & { "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "userid_list"?: Array<string> | null }
 /** 新增指定人 */
-export type WeDriveFileAclAddParams = { "userid"?: string; "fileid": string; "auth_info": Array<{ "type"?: 1 | 2; "userid"?: string; "departmentid"?: number; "auth"?: number } & Record<string,unknown>> }
+export type WeDriveFileAclAddParams = {
+/** 成员账号（UserID）。 */
+"userid"?: string; "fileid": string; "auth_info": Array<{ "type"?: 1 | 2;
+/** 成员账号（UserID）。 */
+"userid"?: string; "departmentid"?: number; "auth"?: number } & Record<string,JSONValue>> }
+/** 新增指定人的返回值。 */
 export type WeDriveFileAclAddResponse = StatusResponse & {  }
 /** 删除指定人 */
-export type WeDriveFileAclDelParams = { "userid"?: string; "fileid": string; "auth_info": Array<{ "type"?: 1 | 2; "userid"?: string; "departmentid"?: number; "auth"?: number } & Record<string,unknown>> }
+export type WeDriveFileAclDelParams = {
+/** 成员账号（UserID）。 */
+"userid"?: string; "fileid": string; "auth_info": Array<{ "type"?: 1 | 2;
+/** 成员账号（UserID）。 */
+"userid"?: string; "departmentid"?: number; "auth"?: number } & Record<string,JSONValue>> }
+/** 删除指定人的返回值。 */
 export type WeDriveFileAclDelResponse = StatusResponse & {  }
 /** 新建文件/微文档 */
-export type WeDriveFileCreateParams = { "userid"?: string; "spaceid": string; "fatherid": string; "file_type": 1 | 3 | 4; "file_name": string }
+export type WeDriveFileCreateParams = {
+/** 成员账号（UserID）。 */
+"userid"?: string; "spaceid": string; "fatherid": string; "file_type": 1 | 3 | 4; "file_name": string }
+/** 新建文件/微文档的返回值。 */
 export type WeDriveFileCreateResponse = StatusResponse & { "fileid"?: string | null; "url"?: string | null }
 /** 删除文件 */
-export type WeDriveFileDeleteParams = { "userid"?: string; "fileid": Array<string> }
+export type WeDriveFileDeleteParams = {
+/** 成员账号（UserID）。 */
+"userid"?: string; "fileid": Array<string> }
+/** 删除文件的返回值。 */
 export type WeDriveFileDeleteResponse = StatusResponse & {  }
-/** 下载文件。file_id 和 selected_ticket 至少提供一项。 */
-export type WeDriveFileDownloadParams = AtLeastOne<{ "userid"?: string; "fileid"?: string; "selected_ticket"?: string }, "fileid" | "selected_ticket">
-export type WeDriveFileDownloadResponse = StatusResponse & { "download_url"?: JSONValue; "cookie_name"?: JSONValue; "cookie_value"?: JSONValue }
+/** 下载文件。fileid 和 selected_ticket 至少提供一项。 */
+export type WeDriveFileDownloadParams = AtLeastOne<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "fileid"?: string; "selected_ticket"?: string }, "fileid" | "selected_ticket">
+/** 下载文件的返回值。 */
+export type WeDriveFileDownloadResponse = StatusResponse & { "download_url"?: string | null; "cookie_name"?: string | null; "cookie_value"?: string | null }
 /** 获取微盘文件信息 */
-export type WeDriveFileInfoParams = { "userid"?: string; "fileid": string }
-export type WeDriveFileInfoResponse = StatusResponse & { "file_info"?: JSONValue }
+export type WeDriveFileInfoParams = {
+/** 成员账号（UserID）。 */
+"userid"?: string; "fileid": string }
+/** 获取微盘文件信息的返回值。 */
+export type WeDriveFileInfoResponse = StatusResponse & { "file_info"?: { "fileid"?: string; "file_name"?: string; "spaceid"?: string; "fatherid"?: string; "file_size"?: number | string; "ctime"?: number | string; "mtime"?: number | string; "file_type"?: number; "file_status"?: number; "create_userid"?: string; "update_userid"?: string; "sha"?: string; "md5"?: string; "url"?: string } & Record<string,unknown> | null }
 /** 获取文件列表 */
-export type WeDriveFileListParams = { "userid"?: string; "spaceid": string; "fatherid": string; "sort_type": 1 | 2 | 3 | 4 | 5 | 6; "start": number; "limit": number }
-export type WeDriveFileListResponse = StatusResponse & { "has_more"?: boolean | null; "next_start"?: JSONValue; "file_list"?: JSONValue }
+export type WeDriveFileListParams = {
+/** 成员账号（UserID）。 */
+"userid"?: string; "spaceid": string; "fatherid": string; "sort_type": 1 | 2 | 3 | 4 | 5 | 6;
+/** 最小值 0。 */
+"start": number;
+/** 每页条数。最小值 0，最大值 1000。 */
+"limit": number }
+/** 获取文件列表的返回值。 */
+export type WeDriveFileListResponse = StatusResponse & { "has_more"?: boolean | null; "next_start"?: number | null; "file_list"?: { "item"?: Array<{ "fileid"?: string; "file_name"?: string; "spaceid"?: string; "fatherid"?: string;
+/** 文件大小，单位为字节。超出安全整数范围时返回字符串。 */
+"file_size"?: number | string; "ctime"?: number | string; "mtime"?: number | string; "file_type"?: number; "file_status"?: number; "create_userid"?: string; "update_userid"?: string; "sha"?: string; "md5"?: string; "url"?: string } & Record<string,unknown>> } & Record<string,unknown> | Array<{ "fileid"?: string; "file_name"?: string; "spaceid"?: string; "fatherid"?: string; "file_size"?: number | string; "ctime"?: number | string; "mtime"?: number | string; "file_type"?: number; "file_status"?: number; "create_userid"?: string; "update_userid"?: string; "sha"?: string; "md5"?: string; "url"?: string } & Record<string,unknown>> | null }
 /** 移动文件 */
-export type WeDriveFileMoveParams = { "userid"?: string; "fatherid": string; "replace"?: boolean; "fileid": Array<string> }
-export type WeDriveFileMoveResponse = StatusResponse & { "file_list"?: JSONValue }
+export type WeDriveFileMoveParams = {
+/** 成员账号（UserID）。 */
+"userid"?: string; "fatherid": string; "replace"?: boolean; "fileid": Array<string> }
+/** 移动文件的返回值。 */
+export type WeDriveFileMoveResponse = StatusResponse & { "file_list"?: { "item"?: Array<{ "fileid"?: string; "file_name"?: string; "spaceid"?: string; "fatherid"?: string; "file_size"?: number | string; "ctime"?: number | string; "mtime"?: number | string; "file_type"?: number; "file_status"?: number; "create_userid"?: string; "update_userid"?: string; "sha"?: string; "md5"?: string } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 重命名文件 */
-export type WeDriveFileRenameParams = { "userid"?: string; "fileid": string; "new_name": string }
-export type WeDriveFileRenameResponse = StatusResponse & { "file"?: JSONValue }
+export type WeDriveFileRenameParams = {
+/** 成员账号（UserID）。 */
+"userid"?: string; "fileid": string; "new_name": string }
+/** 重命名文件的返回值。 */
+export type WeDriveFileRenameResponse = StatusResponse & { "file"?: { "fileid"?: string; "file_name"?: string; "spaceid"?: string; "fatherid"?: string; "file_size"?: number | string; "ctime"?: number | string; "mtime"?: number | string; "file_type"?: number; "file_status"?: number; "create_userid"?: string; "update_userid"?: string; "sha"?: string; "md5"?: string } & Record<string,unknown> | null }
 /** 修改文件安全设置 */
-export type WeDriveFileSecureSettingParams = { "fileid": string; "watermark"?: { "margin_type"?: number; "show_visitor_name"?: boolean; "show_text"?: boolean; "text"?: string } & Record<string,unknown> }
+export type WeDriveFileSecureSettingParams = { "fileid": string; "watermark"?: { "margin_type"?: number; "show_visitor_name"?: boolean; "show_text"?: boolean; "text"?: string } & Record<string,JSONValue> }
+/** 修改文件安全设置的返回值。 */
 export type WeDriveFileSecureSettingResponse = StatusResponse & {  }
 /** 设置微盘文件的分享权限 */
-export type WeDriveFileSettingParams = { "userid"?: string; "fileid": string; "auth_scope": 1 | 2 | 3; "auth"?: 1 | 4 }
+export type WeDriveFileSettingParams = {
+/** 成员账号（UserID）。 */
+"userid"?: string; "fileid": string; "auth_scope": 1 | 2 | 3; "auth"?: 1 | 4 }
+/** 设置微盘文件的分享权限的返回值。 */
 export type WeDriveFileSettingResponse = StatusResponse & {  }
 /** 获取分享链接 */
-export type WeDriveFileShareParams = { "userid"?: string; "fileid": string }
+export type WeDriveFileShareParams = {
+/** 成员账号（UserID）。 */
+"userid"?: string; "fileid": string }
+/** 获取分享链接的返回值。 */
 export type WeDriveFileShareResponse = StatusResponse & { "share_url"?: string | null }
-/** 上传文件。未使用 selected_ticket 时，须提供 space_id 和 father_id。 */
-export type WeDriveFileUploadParams = { "userid"?: string; "spaceid"?: string; "fatherid"?: string; "file_name": string; "file_base64_content": string; "selected_ticket"?: string } & ({ selected_ticket:string } | { spaceid:string; fatherid:string })
+/** 上传文件。未使用 selected_ticket 时，须提供 spaceid 和 fatherid。 */
+export type WeDriveFileUploadParams = {
+/** 成员账号（UserID）。 */
+"userid"?: string; "spaceid"?: string; "fatherid"?: string; "file_name": string; "file_base64_content": string; "selected_ticket"?: string } & ({ selected_ticket:string } | { spaceid:string; fatherid:string })
+/** 上传文件的返回值。 */
 export type WeDriveFileUploadResponse = StatusResponse & { "fileid"?: string | null }
 /** 分块上传完成 */
 export type WeDriveFileUploadFinishParams = { "upload_key": string }
+/** 分块上传完成的返回值。 */
 export type WeDriveFileUploadFinishResponse = StatusResponse & { "fileid"?: string | null }
 /** 分块上传初始化 */
 export type WeDriveFileUploadInitParams = { "spaceid"?: string; "fatherid"?: string; "selected_ticket"?: string; "file_name": string; "size": number; "block_sha": Array<string>; "skip_push_card"?: boolean }
+/** 分块上传初始化的返回值。 */
 export type WeDriveFileUploadInitResponse = StatusResponse & { "hit_exist"?: boolean | null; "upload_key"?: string | null; "fileid"?: string | null }
 /** 分块上传文件 */
 export type WeDriveFileUploadPartParams = { "upload_key": string; "index": number; "file_base64_content": string }
+/** 分块上传文件的返回值。 */
 export type WeDriveFileUploadPartResponse = StatusResponse & {  }
 /** 获取文件权限信息 */
 export type WeDriveGetFilePermissionParams = { "fileid": string }
-export type WeDriveGetFilePermissionResponse = StatusResponse & { "share_range"?: Record<string,JSONValue> | null; "secure_setting"?: Record<string,JSONValue> | null; "inherit_father_auth"?: Record<string,JSONValue> | null; "file_member_list"?: JSONValue; "watermark"?: Record<string,JSONValue> | null }
+/** 获取文件权限信息的返回值。 */
+export type WeDriveGetFilePermissionResponse = StatusResponse & { "share_range"?: { "enable_corp_internal"?: boolean; "corp_internal_auth"?: number; "enable_corp_external"?: boolean; "corp_external_auth"?: number; "corp_internal_approve_only_by_admin"?: boolean; "corp_external_approve_only_by_admin"?: boolean } & Record<string,unknown> | null; "secure_setting"?: { "enable_readonly_copy"?: boolean; "modify_only_by_admin"?: boolean; "enable_readonly_comment"?: boolean; "ban_share_external"?: boolean } & Record<string,unknown> | null; "inherit_father_auth"?: { "auth_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "type"?: number; "auth"?: number } & Record<string,unknown>>; "inherit"?: boolean } & Record<string,unknown> | null; "file_member_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "type"?: number; "auth"?: number } & Record<string,unknown>> | null; "watermark"?: { "text"?: string; "margin_type"?: number; "show_visitor_name"?: boolean; "force_by_admin"?: boolean; "show_text"?: boolean; "force_by_space_admin"?: boolean } & Record<string,unknown> | null }
+/** 获取盘容量信息的返回值。 */
 export type WeDriveMngCapacityResponse = StatusResponse & { "total_capacity_for_all"?: number | null; "total_capacity_for_vip"?: number | null }
+/** 获取盘专业版信息的返回值。 */
 export type WeDriveMngProInfoResponse = StatusResponse & { "is_pro"?: boolean | null; "total_vip_acct_num"?: number | null; "use_vip_acct_num"?: number | null; "pro_expire_time"?: number | null }
 /** 获取空间信息 */
 export type WeDriveNewSpaceInfoParams = { "spaceid": string }
-export type WeDriveNewSpaceInfoResponse = StatusResponse & { "space_info"?: Record<string,JSONValue> | null }
+/** 获取空间信息的返回值。 */
+export type WeDriveNewSpaceInfoResponse = StatusResponse & { "space_info"?: { "spaceid"?: string; "space_name"?: string; "auth_list"?: { "auth_info"?: Array<{ "type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "auth"?: number; "departmentid"?: number | string } & Record<string,unknown>>; "quit_userid"?: Array<string> } & Record<string,unknown>; "space_sub_type"?: number; "secure_setting"?: { "enable_watermark"?: boolean; "add_member_only_admin"?: boolean; "enable_share_url"?: boolean; "share_url_no_approve"?: boolean; "share_url_no_approve_default_auth"?: number; "enable_share_external"?: boolean; "enable_share_external_admin"?: boolean; "enable_space_add_external_member"?: boolean; "enable_space_add_external_member_admin"?: boolean; "enable_confidential_mode"?: boolean; "default_file_scope"?: number; "create_file_only_admin"?: boolean } & Record<string,unknown> } & Record<string,unknown> | null }
 /** 添加成员/部门 */
-export type WeDriveSpaceAclAddParams = { "userid"?: string; "spaceid": string; "auth_info": Array<{ "type"?: 1 | 2; "userid"?: string; "departmentid"?: number; "auth"?: number } & Record<string,unknown>> }
+export type WeDriveSpaceAclAddParams = {
+/** 成员账号（UserID）。 */
+"userid"?: string; "spaceid": string; "auth_info": Array<{ "type"?: 1 | 2;
+/** 成员账号（UserID）。 */
+"userid"?: string; "departmentid"?: number; "auth"?: number } & Record<string,JSONValue>> }
+/** 添加成员/部门的返回值。 */
 export type WeDriveSpaceAclAddResponse = StatusResponse & {  }
 /** 移除成员/部门 */
-export type WeDriveSpaceAclDelParams = { "userid"?: string; "spaceid": string; "auth_info": Array<{ "type"?: 1 | 2; "userid"?: string; "departmentid"?: number; "auth"?: number } & Record<string,unknown>> }
+export type WeDriveSpaceAclDelParams = {
+/** 成员账号（UserID）。 */
+"userid"?: string; "spaceid": string; "auth_info": Array<{ "type"?: 1 | 2;
+/** 成员账号（UserID）。 */
+"userid"?: string; "departmentid"?: number; "auth"?: number } & Record<string,JSONValue>> }
+/** 移除成员/部门的返回值。 */
 export type WeDriveSpaceAclDelResponse = StatusResponse & {  }
 /** 新建空间 */
-export type WeDriveSpaceCreateParams = { "userid"?: string; "space_name": string; "auth_info"?: Array<{ "type"?: 1 | 2; "userid"?: string; "departmentid"?: number; "auth"?: number } & Record<string,unknown>>; "space_sub_type"?: number }
-export type WeDriveSpaceCreateResponse = StatusResponse & { "spaceid"?: JSONValue }
+export type WeDriveSpaceCreateParams = {
+/** 成员账号（UserID）。 */
+"userid"?: string; "space_name": string; "auth_info"?: Array<{ "type"?: 1 | 2;
+/** 成员账号（UserID）。 */
+"userid"?: string; "departmentid"?: number; "auth"?: number } & Record<string,JSONValue>>; "space_sub_type"?: number }
+/** 新建空间的返回值。 */
+export type WeDriveSpaceCreateResponse = StatusResponse & { "spaceid"?: string | null }
 /** 解散空间 */
-export type WeDriveSpaceDismissParams = { "userid"?: string; "spaceid": string }
+export type WeDriveSpaceDismissParams = {
+/** 成员账号（UserID）。 */
+"userid"?: string; "spaceid": string }
+/** 解散空间的返回值。 */
 export type WeDriveSpaceDismissResponse = StatusResponse & {  }
 /** 获取空间信息 */
-export type WeDriveSpaceInfoParams = { "userid"?: string; "spaceid": string }
-export type WeDriveSpaceInfoResponse = StatusResponse & { "space_info"?: JSONValue }
+export type WeDriveSpaceInfoParams = {
+/** 成员账号（UserID）。 */
+"userid"?: string; "spaceid": string }
+/** 获取空间信息的返回值。 */
+export type WeDriveSpaceInfoResponse = StatusResponse & { "space_info"?: { "spaceid"?: string; "space_name"?: string; "auth_list"?: { "auth_info"?: Array<{ "type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "auth"?: number; "departmentid"?: number | string } & Record<string,unknown>>; "quit_userid"?: Array<string> } & Record<string,unknown>; "space_sub_type"?: number } & Record<string,unknown> | null }
 /** 重命名空间 */
-export type WeDriveSpaceRenameParams = { "userid"?: string; "spaceid": string; "space_name": string }
+export type WeDriveSpaceRenameParams = {
+/** 成员账号（UserID）。 */
+"userid"?: string; "spaceid": string; "space_name": string }
+/** 重命名空间的返回值。 */
 export type WeDriveSpaceRenameResponse = StatusResponse & {  }
 /** 修改微盘空间权限 */
-export type WeDriveSpaceSettingParams = { "userid"?: string; "spaceid": string; "enable_watermark"?: boolean; "add_member_only_admin"?: boolean; "enable_share_url"?: boolean; "share_url_no_approve"?: boolean; "share_url_no_approve_default_auth"?: 1 | 2 | 4; "ban_share_external"?: boolean; "default_file_scope"?: number; "enable_confidential_mode"?: boolean }
+export type WeDriveSpaceSettingParams = {
+/** 成员账号（UserID）。 */
+"userid"?: string; "spaceid": string; "enable_watermark"?: boolean; "add_member_only_admin"?: boolean; "enable_share_url"?: boolean; "share_url_no_approve"?: boolean; "share_url_no_approve_default_auth"?: 1 | 2 | 4; "ban_share_external"?: boolean; "default_file_scope"?: number; "enable_confidential_mode"?: boolean }
+/** 修改微盘空间权限的返回值。 */
 export type WeDriveSpaceSettingResponse = StatusResponse & {  }
 /** 获取邀请链接 */
-export type WeDriveSpaceShareParams = { "userid"?: string; "spaceid": string }
-export type WeDriveSpaceShareResponse = StatusResponse & { "space_share_url"?: JSONValue }
+export type WeDriveSpaceShareParams = {
+/** 成员账号（UserID）。 */
+"userid"?: string; "spaceid": string }
+/** 获取邀请链接的返回值。 */
+export type WeDriveSpaceShareResponse = StatusResponse & { "space_share_url"?: string | null }
 /** 分配高级功能账号 */
 export type WeDriveVipBatchAddParams = { "userid_list": Array<string> }
-export type WeDriveVipBatchAddResponse = StatusResponse & { "succ_userid_list"?: JSONValue; "fail_userid_list"?: JSONValue }
+/** 分配高级功能账号的返回值。 */
+export type WeDriveVipBatchAddResponse = StatusResponse & { "succ_userid_list"?: Array<string> | null; "fail_userid_list"?: Array<string> | null }
 /** 取消高级功能账号 */
 export type WeDriveVipBatchDelParams = { "userid_list": Array<string> }
-export type WeDriveVipBatchDelResponse = StatusResponse & { "succ_userid_list"?: JSONValue; "fail_userid_list"?: JSONValue }
+/** 取消高级功能账号的返回值。 */
+export type WeDriveVipBatchDelResponse = StatusResponse & { "succ_userid_list"?: Array<string> | null; "fail_userid_list"?: Array<string> | null }
 /** 获取高级功能账号列表 */
-export type WeDriveVipListParams = { "cursor"?: string; "limit"?: number }
-export type WeDriveVipListResponse = StatusResponse & { "has_more"?: JSONValue; "next_cursor"?: JSONValue; "userid_list"?: JSONValue }
+export type WeDriveVipListParams = {
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取高级功能账号列表的返回值。 */
+export type WeDriveVipListResponse = StatusResponse & { "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "userid_list"?: Array<string> | null }
 /** 获取公费电话拨打记录 */
-export type DialGetDialRecordParams = { "start_time"?: number; "end_time"?: number; "offset"?: number; "limit"?: number }
-export type DialGetDialRecordResponse = StatusResponse & { "record"?: JSONValue }
+export type DialGetDialRecordParams = { "start_time"?: number; "end_time"?: number; "offset"?: number;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取公费电话拨打记录的返回值。 */
+export type DialGetDialRecordResponse = StatusResponse & { "record"?: Array<{ "call_time"?: number; "total_duration"?: number; "call_type"?: number; "caller"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string; "duration"?: number } & Record<string,unknown>; "callee"?: Array<{ "phone"?: number; "duration"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 取消预约直播 */
 export type LivingCancelParams = { "livingid": string }
+/** 取消预约直播的返回值。 */
 export type LivingCancelResponse = StatusResponse & {  }
 /** 创建预约直播 */
-export type LivingCreateParams = { "anchor_userid": string; "theme": string; "living_start": number; "living_duration": number; "description"?: string; "type"?: 0 | 1 | 2 | 3 | 4; "agentid"?: number; "remind_time"?: number; "activity_cover_mediaid"?: string; "activity_share_mediaid"?: string; "activity_detail"?: { "description"?: string; "image_list"?: Array<string> } & Record<string,unknown> }
-export type LivingCreateResponse = StatusResponse & { "livingid"?: JSONValue }
+export type LivingCreateParams = { "anchor_userid": string; "theme": string; "living_start": number; "living_duration": number; "description"?: string; "type"?: 0 | 1 | 2 | 3 | 4;
+/** 应用 ID（AgentId）。 */
+"agentid"?: number; "remind_time"?: number; "activity_cover_mediaid"?: string; "activity_share_mediaid"?: string; "activity_detail"?: { "description"?: string; "image_list"?: Array<string> } & Record<string,JSONValue> }
+/** 创建预约直播的返回值。 */
+export type LivingCreateResponse = StatusResponse & { "livingid"?: string | null }
 /** 删除直播回放 */
 export type LivingDeleteReplayDataParams = { "livingid": string }
+/** 删除直播回放的返回值。 */
 export type LivingDeleteReplayDataResponse = StatusResponse & {  }
 /** 获取在微信中观看直播及回放的凭证 */
 export type LivingGetLivingCodeParams = { "livingid": string; "openid": string }
-export type LivingGetLivingCodeResponse = StatusResponse & { "living_code"?: JSONValue }
+/** 获取在微信中观看直播及回放的凭证的返回值。 */
+export type LivingGetLivingCodeResponse = StatusResponse & { "living_code"?: string | null }
 /** 获取直播详情 */
-export type LivingGetLivingInfoParams = { "livingid": string }
-export type LivingGetLivingInfoResponse = StatusResponse & { "living_info"?: JSONValue }
+export type LivingGetLivingInfoParams = {
+/** 最短 1 个字符。 */
+"livingid": string }
+/** 获取直播详情的返回值。 */
+export type LivingGetLivingInfoResponse = StatusResponse & { "living_info"?: { "theme"?: string; "living_start"?: number; "living_duration"?: number; "reserve_start"?: number; "reserve_living_duration"?: number; "description"?: string; "anchor_userid"?: string; "main_department"?: number; "viewer_num"?: number; "comment_num"?: number; "mic_num"?: number; "open_replay"?: number; "replay_status"?: number; "type"?: number; "push_stream_url"?: string; "online_count"?: number; "subscribe_count"?: number } & Record<string,unknown> | null }
 /** 获取跳转小程序商城的直播观众信息 */
 export type LivingGetLivingShareInfoParams = { "ww_share_code": string }
-export type LivingGetLivingShareInfoResponse = StatusResponse & { "livingid"?: JSONValue; "viewer_userid"?: JSONValue; "viewer_external_userid"?: JSONValue; "invitor_userid"?: JSONValue; "invitor_external_userid"?: JSONValue }
+/** 获取跳转小程序商城的直播观众信息的返回值。 */
+export type LivingGetLivingShareInfoResponse = StatusResponse & { "livingid"?: string | null; "viewer_userid"?: string | null; "viewer_external_userid"?: string | null; "invitor_userid"?: string | null; "invitor_external_userid"?: string | null }
 /** 获取老师直播ID列表 */
-export type LivingGetUserAllLivingIdParams = { "userid": string; "cursor"?: string; "limit"?: number }
-export type LivingGetUserAllLivingIdResponse = StatusResponse & { "next_cursor"?: JSONValue; "livingid_list"?: JSONValue }
+export type LivingGetUserAllLivingIdParams = {
+/** 成员账号（UserID）。 */
+"userid": string;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取老师直播ID列表的返回值。 */
+export type LivingGetUserAllLivingIdResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "livingid_list"?: Array<string> | null }
 /** 获取成员直播ID列表 */
-export type LivingGetUserLivingIdParams = { "userid": string; "begin_time": number; "end_time": number; "next_key"?: string; "limit"?: number }
-export type LivingGetUserLivingIdResponse = StatusResponse & { "ending"?: JSONValue; "next_key"?: JSONValue; "livingid_list"?: JSONValue }
+export type LivingGetUserLivingIdParams = {
+/** 成员账号（UserID）。 */
+"userid": string; "begin_time": number; "end_time": number; "next_key"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取成员直播ID列表的返回值。 */
+export type LivingGetUserLivingIdResponse = StatusResponse & { "ending"?: number | null; "next_key"?: string | null; "livingid_list"?: Array<string> | null }
 /** 获取直播观看明细 */
 export type LivingGetWatchStatParams = { "livingid": string; "next_key"?: string }
-export type LivingGetWatchStatResponse = StatusResponse & { "ending"?: JSONValue; "next_key"?: JSONValue; "stat_info"?: JSONValue }
+/** 获取直播观看明细的返回值。 */
+export type LivingGetWatchStatResponse = StatusResponse & { "ending"?: number | null; "next_key"?: string | null; "stat_info"?: { "users"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "watch_time"?: number; "is_comment"?: number; "is_mic"?: number } & Record<string,unknown>>; "external_users"?: Array<{ "external_userid"?: string; "type"?: number; "name"?: string; "watch_time"?: number; "is_comment"?: number; "is_mic"?: number } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 修改预约直播 */
 export type LivingModifyParams = { "livingid": string; "theme"?: string; "living_start"?: number; "living_duration"?: number; "description"?: string; "type"?: 0 | 1 | 2 | 3 | 4; "remind_time"?: number }
+/** 修改预约直播的返回值。 */
 export type LivingModifyResponse = StatusResponse & {  }
 /** 添加会议高级布局 */
-export type MeetingAdvancedLayoutAddParams = { "meetingid": string; "layout_list": Array<{ "layout_name"?: string; "page_list"?: Array<{ "layout_template_id"?: string; "user_seat_list"?: Array<{ "grid_id"?: string; "grid_type"?: number; "userid"?: string; "tmp_openid"?: string; "nick_name"?: string; "tool_sdkid"?: string; "video_type"?: number; "user_list"?: Array<{ "userid"?: string; "tmp_openid"?: string; "nick_name"?: string } & Record<string,unknown>> } & Record<string,unknown>>; "enable_polling"?: boolean; "polling_setting"?: { "polling_interval_unit"?: number; "polling_interval"?: number; "ignore_user_novideo"?: boolean; "ignore_user_absence"?: boolean } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown>> }
-export type MeetingAdvancedLayoutAddResponse = StatusResponse & { "layout_list"?: Array<Record<string,JSONValue>> | null }
+export type MeetingAdvancedLayoutAddParams = { "meetingid": string; "layout_list": Array<{ "layout_name"?: string; "page_list"?: Array<{ "layout_template_id"?: string; "user_seat_list"?: Array<{ "grid_id"?: string; "grid_type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "tmp_openid"?: string; "nick_name"?: string; "tool_sdkid"?: string; "video_type"?: number; "user_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "tmp_openid"?: string; "nick_name"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue>>; "enable_polling"?: boolean; "polling_setting"?: { "polling_interval_unit"?: number; "polling_interval"?: number; "ignore_user_novideo"?: boolean; "ignore_user_absence"?: boolean } & Record<string,JSONValue> } & Record<string,JSONValue>> } & Record<string,JSONValue>> }
+/** 添加会议高级布局的返回值。 */
+export type MeetingAdvancedLayoutAddResponse = StatusResponse & { "layout_list"?: Array<{ "layout_id"?: string; "layout_name"?: string; "page_list"?: Array<{ "layout_template_id"?: string; "enable_polling"?: boolean; "polling_setting"?: { "polling_interval_unit"?: number; "polling_interval"?: number; "ignore_user_absence"?: boolean; "ignore_user_novideo"?: boolean } & Record<string,unknown>; "user_seat_list"?: Array<{ "grid_id"?: string; "grid_type"?: number; "video_type"?: number; "user_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "tmp_openid"?: string; "nick_name"?: string } & Record<string,unknown>> } & Record<string,unknown>> } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 设置高级布局 */
-export type MeetingAdvancedLayoutApplyParams = { "meetingid": string; "layout_id": string; "user_list"?: Array<{ "tmp_openid": string } & Record<string,unknown>> }
+export type MeetingAdvancedLayoutApplyParams = { "meetingid": string; "layout_id": string; "user_list"?: Array<{ "tmp_openid": string } & Record<string,JSONValue>> }
+/** 设置高级布局的返回值。 */
 export type MeetingAdvancedLayoutApplyResponse = StatusResponse & {  }
 /** 批量删除布局 */
 export type MeetingAdvancedLayoutBatchDeleteParams = { "meetingid": string; "layout_id_list": Array<string> }
+/** 批量删除布局的返回值。 */
 export type MeetingAdvancedLayoutBatchDeleteResponse = StatusResponse & {  }
 /** 获取用户布局 */
 export type MeetingAdvancedLayoutGetUserLayoutParams = { "meetingid": string; "tmp_openid": string; "instance_id": number }
-export type MeetingAdvancedLayoutGetUserLayoutResponse = StatusResponse & { "selected_layout_id"?: string | null; "layout_name"?: string | null; "layout_type"?: number | null; "page_list"?: Array<Record<string,JSONValue>> | null }
+/** 获取用户布局的返回值。 */
+export type MeetingAdvancedLayoutGetUserLayoutResponse = StatusResponse & { "selected_layout_id"?: string | null; "layout_name"?: string | null; "layout_type"?: number | null; "page_list"?: Array<{ "layout_template_id"?: string; "enable_polling"?: boolean; "polling_setting"?: { "polling_interval_unit"?: number; "polling_interval"?: number; "ignore_user_absence"?: boolean; "ignore_user_novideo"?: boolean } & Record<string,unknown>; "user_seat_list"?: Array<{ "grid_id"?: string; "grid_type"?: number; "video_type"?: number; "user_list"?: Array<{ "tmp_openid"?: string } & Record<string,unknown>> } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 获取会议布局列表 */
 export type MeetingAdvancedLayoutListParams = { "meetingid": string }
-export type MeetingAdvancedLayoutListResponse = StatusResponse & { "selected_layout_id"?: string | null; "layout_list"?: Array<Record<string,JSONValue>> | null }
+/** 获取会议布局列表的返回值。 */
+export type MeetingAdvancedLayoutListResponse = StatusResponse & { "selected_layout_id"?: string | null; "layout_list"?: Array<{ "layout_id"?: string; "layout_name"?: string; "page_list"?: Array<{ "layout_template_id"?: string; "enable_polling"?: boolean; "polling_setting"?: { "polling_interval_unit"?: number; "polling_interval"?: number; "ignore_user_absence"?: boolean; "ignore_user_novideo"?: boolean } & Record<string,unknown>; "user_seat_list"?: Array<{ "grid_id"?: string; "grid_type"?: number; "video_type"?: number; "user_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "tmp_openid"?: string; "nick_name"?: string } & Record<string,unknown>> } & Record<string,unknown>> } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 修改会议高级布局 */
-export type MeetingAdvancedLayoutUpdateParams = { "meetingid": string; "layout_id": string; "layout_name"?: string; "page_list": Array<{ "layout_template_id"?: string; "user_seat_list"?: Array<{ "grid_id"?: string; "grid_type"?: number; "userid"?: string; "tmp_openid"?: string; "nick_name"?: string; "tool_sdkid"?: string; "video_type"?: number; "user_list"?: Array<{ "userid"?: string; "tmp_openid"?: string; "nick_name"?: string } & Record<string,unknown>> } & Record<string,unknown>>; "enable_polling"?: boolean; "polling_setting"?: { "polling_interval_unit"?: number; "polling_interval"?: number; "ignore_user_novideo"?: boolean; "ignore_user_absence"?: boolean } & Record<string,unknown> } & Record<string,unknown>> }
+export type MeetingAdvancedLayoutUpdateParams = { "meetingid": string; "layout_id": string; "layout_name"?: string; "page_list": Array<{ "layout_template_id"?: string; "user_seat_list"?: Array<{ "grid_id"?: string; "grid_type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "tmp_openid"?: string; "nick_name"?: string; "tool_sdkid"?: string; "video_type"?: number; "user_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "tmp_openid"?: string; "nick_name"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue>>; "enable_polling"?: boolean; "polling_setting"?: { "polling_interval_unit"?: number; "polling_interval"?: number; "ignore_user_novideo"?: boolean; "ignore_user_absence"?: boolean } & Record<string,JSONValue> } & Record<string,JSONValue>> }
+/** 修改会议高级布局的返回值。 */
 export type MeetingAdvancedLayoutUpdateResponse = StatusResponse & {  }
 /** 取消预约会议 */
 export type MeetingCancelParams = { "meetingid": string; "sub_meetingid"?: string }
+/** 取消预约会议的返回值。 */
 export type MeetingCancelResponse = StatusResponse & {  }
 /** 获取成员设备是否入会 */
-export type MeetingCheckDeviceInMeetingParams = { "userid": string; "instance_id_list"?: Array<number>; "meetingid_list": Array<string> }
-export type MeetingCheckDeviceInMeetingResponse = StatusResponse & { "result_list"?: JSONValue }
+export type MeetingCheckDeviceInMeetingParams = {
+/** 成员账号（UserID）。 */
+"userid": string; "instance_id_list"?: Array<number>; "meetingid_list": Array<string> }
+/** 获取成员设备是否入会的返回值。 */
+export type MeetingCheckDeviceInMeetingResponse = StatusResponse & { "result_list"?: Array<{ "meetingid"?: string; "instance_id"?: number | string } & Record<string,unknown>> | null }
 /** 创建预约会议。第三方应用须额外提供 cal_id。 */
-export type MeetingCreateParams = { "admin_userid": string; "title": string; "meeting_start"?: number; "meeting_duration"?: number; "description"?: string; "location"?: string; "agentid"?: number; "invitees"?: { "userid"?: Array<string> } & Record<string,unknown>; "settings"?: { "password"?: string; "enable_waiting_room"?: boolean; "allow_enter_before_host"?: boolean; "enable_enter_mute"?: 0 | 1 | 2; "allow_unmute_self"?: boolean; "mute_all"?: boolean; "allow_external_user"?: boolean; "enable_screen_watermark"?: boolean; "watermark_type"?: number; "auto_record_type"?: "none" | "local" | "cloud"; "attendee_join_auto_record"?: boolean; "enable_host_pause_auto_record"?: boolean; "enable_interpreter"?: boolean; "enable_enroll"?: boolean; "enable_host_key"?: boolean; "host_key"?: string; "hosts"?: { "userid"?: Array<string> } & Record<string,unknown>; "remind_scope"?: number; "ring_users"?: { "userid"?: Array<string> } & Record<string,unknown> } & Record<string,unknown>; "cal_id"?: string; "reminders"?: { "is_repeat"?: 0 | 1; "repeat_type"?: 0 | 1 | 2 | 7; "is_custom_repeat"?: 0 | 1; "repeat_until_type"?: number; "repeat_until_count"?: number; "repeat_until"?: number; "repeat_interval"?: number; "repeat_day_of_week"?: Array<number>; "repeat_day_of_month"?: Array<number>; "remind_before"?: Array<number> } & Record<string,unknown>; "guests"?: Array<{ "area": string; "phone_number": string; "guest_name"?: string } & Record<string,unknown>> }
-export type MeetingCreateResponse = StatusResponse & { "meetingid"?: string; "excess_users"?: JSONValue; "meeting_code"?: string | null; "meeting_link"?: string | null }
+export type MeetingCreateParams = { "admin_userid": string; "title": string; "meeting_start"?: number; "meeting_duration"?: number; "description"?: string; "location"?: string;
+/** 应用 ID（AgentId）。 */
+"agentid"?: number; "invitees"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string> } & Record<string,JSONValue>; "settings"?: { "password"?: string; "enable_waiting_room"?: boolean; "allow_enter_before_host"?: boolean; "enable_enter_mute"?: 0 | 1 | 2; "allow_unmute_self"?: boolean; "mute_all"?: boolean; "allow_external_user"?: boolean; "enable_screen_watermark"?: boolean; "watermark_type"?: number; "auto_record_type"?: "none" | "local" | "cloud"; "attendee_join_auto_record"?: boolean; "enable_host_pause_auto_record"?: boolean; "enable_interpreter"?: boolean; "enable_enroll"?: boolean; "enable_host_key"?: boolean; "host_key"?: string; "hosts"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string> } & Record<string,JSONValue>; "remind_scope"?: number; "ring_users"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string> } & Record<string,JSONValue> } & Record<string,JSONValue>;
+/** 日历 ID，第三方授权企业创建预约会议时必填。 */
+"cal_id"?: string; "reminders"?: { "is_repeat"?: 0 | 1; "repeat_type"?: 0 | 1 | 2 | 7; "is_custom_repeat"?: 0 | 1; "repeat_until_type"?: number; "repeat_until_count"?: number; "repeat_until"?: number; "repeat_interval"?: number; "repeat_day_of_week"?: Array<number>; "repeat_day_of_month"?: Array<number>; "remind_before"?: Array<number> } & Record<string,JSONValue>; "guests"?: Array<{ "area": string; "phone_number": string; "guest_name"?: string } & Record<string,JSONValue>> }
+/** 第三方授权企业创建预约会议，须指定日历 ID。 */
+export type AuthorizedMeetingCreateParams = MeetingCreateParams & { cal_id: string }
+/** 创建预约会议的返回值。 */
+export type MeetingCreateResponse = StatusResponse & { "meetingid"?: string; "excess_users"?: Array<string> | null; "meeting_code"?: string | null; "meeting_link"?: string | null }
 /** 创建用户专属参会链接 */
 export type MeetingCreateCustomerShortUrlParams = { "meetingid": string; "customer_data": string }
-export type MeetingCreateCustomerShortUrlResponse = StatusResponse & { "meeting_short_url_customer_data"?: JSONValue }
+/** 创建用户专属参会链接的返回值。 */
+export type MeetingCreateCustomerShortUrlResponse = StatusResponse & { "meeting_short_url_customer_data"?: { "customer_data"?: string; "meeting_short_url"?: string } & Record<string,unknown> | Array<{ "customer_data"?: string; "meeting_short_url"?: string } & Record<string,unknown>> | null }
 /** 审批会议报名信息 */
 export type MeetingEnrollApproveParams = { "meetingid": string; "action": 1 | 2 | 3; "enroll_id_list": Array<string> }
+/** 审批会议报名信息的返回值。 */
 export type MeetingEnrollApproveResponse = StatusResponse & { "handled_count"?: number | null }
 /** 删除会议报名信息 */
-export type MeetingEnrollDeleteParams = { "meetingid": string; "enroll_id_list": Array<{ "enroll_id": string } & Record<string,unknown>> }
+export type MeetingEnrollDeleteParams = { "meetingid": string; "enroll_id_list": Array<{ "enroll_id": string } & Record<string,JSONValue>> }
+/** 删除会议报名信息的返回值。 */
 export type MeetingEnrollDeleteResponse = StatusResponse & { "total_count"?: number | null }
 /** 获取会议报名配置 */
 export type MeetingEnrollGetConfigParams = { "meetingid": string }
-export type MeetingEnrollGetConfigResponse = StatusResponse & { "approve_type"?: number | null; "is_collect_question"?: number | null; "no_registration_needed_for_staff"?: boolean | null; "question_list"?: Array<Record<string,JSONValue>> | null }
+/** 获取会议报名配置的返回值。 */
+export type MeetingEnrollGetConfigResponse = StatusResponse & { "approve_type"?: number | null; "is_collect_question"?: number | null; "no_registration_needed_for_staff"?: boolean | null; "question_list"?: Array<{ "is_required"?: number; "question_type"?: number; "question_title"?: string; "special_type"?: number; "option_list"?: Array<{ "content"?: string } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 导入会议报名信息 */
-export type MeetingEnrollImportParams = { "meetingid": string; "enroll_list": Array<{ "userid"?: string; "area"?: string; "phone_number"?: string; "nick_name"?: string } & Record<string,unknown>> }
-export type MeetingEnrollImportResponse = StatusResponse & { "total_count"?: number | null; "enroll_list"?: Array<Record<string,JSONValue>> | null }
+export type MeetingEnrollImportParams = { "meetingid": string; "enroll_list": Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "area"?: string; "phone_number"?: string; "nick_name"?: string } & Record<string,JSONValue>> }
+/** 导入会议报名信息的返回值。 */
+export type MeetingEnrollImportResponse = StatusResponse & { "total_count"?: number | null; "enroll_list"?: Array<{ "enroll_id"?: string;
+/** 成员账号（UserID）。 */
+"userid"?: string; "area"?: string; "phone_number"?: string; "nick_name"?: string; "enroll_code"?: string } & Record<string,unknown>> | null }
 /** 获取会议报名信息 */
-export type MeetingEnrollListParams = { "meetingid": string; "status"?: 0 | 1 | 2 | 3; "cursor"?: string; "limit"?: number }
-export type MeetingEnrollListResponse = StatusResponse & { "has_more"?: boolean | null; "next_cursor"?: string | null; "enroll_list"?: Array<Record<string,JSONValue>> | null }
+export type MeetingEnrollListParams = { "meetingid": string; "status"?: 0 | 1 | 2 | 3;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取会议报名信息的返回值。 */
+export type MeetingEnrollListResponse = StatusResponse & { "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "enroll_list"?: Array<{ "enroll_id"?: string; "enroll_time"?: string; "enroll_source_type"?: number; "nick_name"?: string; "status"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "tmp_openid"?: string; "enroll_code"?: string; "answer_list"?: Array<{ "answer_content"?: Array<string>; "is_required"?: number; "question_num"?: number; "question_title"?: string; "question_type"?: number; "special_type"?: number } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 获取会议成员报名 ID */
 export type MeetingEnrollQueryByTmpOpenIdParams = { "meetingid": string; "sorting_rules"?: 1 | 2; "tmp_openid_list": Array<string> }
-export type MeetingEnrollQueryByTmpOpenIdResponse = StatusResponse & { "enroll_id_list"?: Array<Record<string,JSONValue>> | null }
+/** 获取会议成员报名 ID的返回值。 */
+export type MeetingEnrollQueryByTmpOpenIdResponse = StatusResponse & { "enroll_id_list"?: Array<{ "tmp_openid"?: string; "enroll_id"?: string } & Record<string,unknown>> | null }
 /** 修改会议报名配置 */
-export type MeetingEnrollSetConfigParams = { "meetingid": string; "approve_type"?: 1 | 2; "is_collect_question"?: 1 | 2; "no_registration_needed_for_staff"?: boolean; "question_list"?: Array<{ "is_required"?: number; "question_type"?: number; "question_title"?: string; "special_type"?: number; "option_list"?: Array<{ "content"?: string } & Record<string,unknown>> } & Record<string,unknown>> }
+export type MeetingEnrollSetConfigParams = { "meetingid": string; "approve_type"?: 1 | 2; "is_collect_question"?: 1 | 2; "no_registration_needed_for_staff"?: boolean; "question_list"?: Array<{ "is_required"?: number; "question_type"?: number; "question_title"?: string; "special_type"?: number; "option_list"?: Array<{ "content"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue>> }
+/** 修改会议报名配置的返回值。 */
 export type MeetingEnrollSetConfigResponse = StatusResponse & { "question_count"?: number | null }
 /** 获取已参会成员列表 */
-export type MeetingGetAttendeeListParams = { "meetingid": string; "sub_meetingid"?: string; "start_time"?: number; "end_time"?: number; "cursor"?: string; "limit"?: number }
-export type MeetingGetAttendeeListResponse = StatusResponse & { "has_more"?: boolean | null; "next_cursor"?: string | null; "attendees"?: Array<Record<string,JSONValue>> | null }
+export type MeetingGetAttendeeListParams = { "meetingid": string; "sub_meetingid"?: string; "start_time"?: number; "end_time"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取已参会成员列表的返回值。 */
+export type MeetingGetAttendeeListResponse = StatusResponse & { "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "attendees"?: Array<{ "tmp_openid"?: string;
+/** 成员账号（UserID）。 */
+"userid"?: string; "join_time"?: string; "quit_time"?: string; "instance_id"?: number; "role"?: number; "webinar_role"?: number; "join_type"?: number; "net"?: string; "audio_state"?: boolean; "screen_shared_state"?: boolean; "customer_data"?: string } & Record<string,unknown>> | null }
 /** 获取用户专属参会链接 */
 export type MeetingGetCustomerShortUrlParams = { "meetingid": string }
-export type MeetingGetCustomerShortUrlResponse = StatusResponse & { "meeting_short_url_customer_data_list"?: Array<Record<string,JSONValue>> | null }
+/** 获取用户专属参会链接的返回值。 */
+export type MeetingGetCustomerShortUrlResponse = StatusResponse & { "meeting_short_url_customer_data_list"?: Array<{ "customer_data"?: string; "meeting_short_url"?: string } & Record<string,unknown>> | null }
 /** 获取会议嘉宾列表 */
 export type MeetingGetGuestsParams = { "meetingid": string }
-export type MeetingGetGuestsResponse = StatusResponse & { "meetingid"?: string | null; "meeting_code"?: string | null; "title"?: string | null; "guests"?: Array<Record<string,JSONValue>> | null }
-/** 获取会议详情。meeting_id 和 meeting_code 至少提供一项。 */
+/** 获取会议嘉宾列表的返回值。 */
+export type MeetingGetGuestsResponse = StatusResponse & { "meetingid"?: string | null; "meeting_code"?: string | null; "title"?: string | null; "guests"?: Array<{ "area"?: string; "phone_number"?: string; "guest_name"?: string } & Record<string,unknown>> | null }
+/** 获取会议详情。meetingid 和 meeting_code 至少提供一项。 */
 export type MeetingGetInfoParams = AtLeastOne<{ "meetingid"?: string; "meeting_code"?: string; "sub_meetingid"?: string }, "meetingid" | "meeting_code">
-export type MeetingGetInfoResponse = StatusResponse & { "admin_userid"?: JSONValue; "title"?: JSONValue; "meeting_start"?: JSONValue; "meeting_duration"?: JSONValue; "description"?: JSONValue; "location"?: JSONValue; "main_department"?: JSONValue; "status"?: JSONValue; "agentid"?: JSONValue; "attendees"?: JSONValue; "settings"?: JSONValue; "cal_id"?: JSONValue; "reminders"?: JSONValue; "meeting_code"?: JSONValue; "meeting_link"?: JSONValue }
+/** 获取会议详情的返回值。 */
+export type MeetingGetInfoResponse = StatusResponse & { "admin_userid"?: string | null; "title"?: string | null; "meeting_start"?: number | null; "meeting_duration"?: number | null; "description"?: string | null; "location"?: string | null; "main_department"?: number | null; "status"?: number | null;
+/** 应用 ID（AgentId）。 */
+"agentid"?: number | string | null; "attendees"?: { "member"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "status"?: number; "first_join_time"?: number; "last_quit_time"?: number; "total_join_count"?: number; "cumulative_time"?: number } & Record<string,unknown>>; "tmp_external_user"?: Array<{ "tmp_external_userid"?: string; "status"?: number; "first_join_time"?: number; "last_quit_time"?: number; "total_join_count"?: number; "cumulative_time"?: number } & Record<string,unknown>> } & Record<string,unknown> | null; "settings"?: { "remind_scope"?: number; "password"?: string; "enable_waiting_room"?: boolean; "allow_enter_before_host"?: boolean; "enable_screen_watermark"?: boolean; "hosts"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string> } & Record<string,unknown>; "ring_users"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string> } & Record<string,unknown>; "enable_enter_mute"?: boolean | 0 | 1 | 2; "need_password"?: boolean; "enable_enter_mute_type"?: number; "allow_unmute_self"?: boolean; "allow_external_user"?: boolean; "watermark_type"?: number; "auto_record_type"?: string; "attendee_join_auto_record"?: boolean; "enable_host_pause_auto_record"?: boolean; "enable_doc_upload_permission"?: boolean; "enable_enroll"?: boolean; "enable_host_key"?: boolean; "host_key"?: string; "current_hosts"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string> } & Record<string,unknown>; "co_hosts"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string> } & Record<string,unknown> } & Record<string,unknown> | null; "cal_id"?: string | null; "reminders"?: { "is_repeat"?: number; "repeat_type"?: number; "repeat_until"?: number; "repeat_interval"?: number; "remind_before"?: Array<number>; "repeat_until_type"?: number; "repeat_until_count"?: number; "is_custom_repeat"?: number; "repeat_day_of_week"?: Array<number>; "repeat_day_of_month"?: Array<number> } & Record<string,unknown> | null; "meeting_code"?: string | null; "meeting_link"?: string | null; "meeting_type"?: number; "has_vote"?: boolean; "has_more_sub_meeting"?: number; "remain_sub_meetings"?: number; "current_sub_meetingid"?: string; "sub_meetings"?: Array<{ "sub_meetingid"?: string; "status"?: number; "start_time"?: number | string; "end_time"?: number | string; "title"?: string; "repeat_id"?: string } & Record<string,unknown>>; "guests"?: Array<{ "area"?: string; "phone_number"?: string; "guest_name"?: string } & Record<string,unknown>>; "sub_repeat_list"?: Array<{ "repeat_id"?: string; "repeat_type"?: number; "repeat_until_type"?: number; "repeat_until_count"?: number; "repeat_until"?: number; "repeat_interval"?: number; "is_custom_repeat"?: number; "repeat_day_of_week"?: Array<number>; "repeat_day_of_month"?: Array<number> } & Record<string,unknown>> }
 /** 获取会议受邀成员列表 */
-export type MeetingGetInviteesParams = { "meetingid": string; "cursor"?: string }
-export type MeetingGetInviteesResponse = StatusResponse & { "has_more"?: boolean | null; "next_cursor"?: string | null; "invitees"?: Array<Record<string,JSONValue>> | null }
+export type MeetingGetInviteesParams = { "meetingid": string;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string }
+/** 获取会议受邀成员列表的返回值。 */
+export type MeetingGetInviteesResponse = StatusResponse & { "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "invitees"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>> | null }
 /** 获取会议健康度 */
-export type MeetingGetQualityParams = { "meetingid": string; "sub_meetingid"?: string; "start_time": number; "cursor"?: string; "limit"?: number }
-export type MeetingGetQualityResponse = StatusResponse & { "quality"?: number | null; "audio_quality"?: number | null; "video_quality"?: number | null; "screen_share_quality"?: number | null; "network_quality"?: number | null; "problems"?: Array<string> | null; "attendees"?: Array<Record<string,JSONValue>> | null; "next_cursor"?: string | null; "has_more"?: boolean | null }
+export type MeetingGetQualityParams = { "meetingid": string; "sub_meetingid"?: string; "start_time": number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取会议健康度的返回值。 */
+export type MeetingGetQualityResponse = StatusResponse & { "quality"?: number | null; "audio_quality"?: number | null; "video_quality"?: number | null; "screen_share_quality"?: number | null; "network_quality"?: number | null; "problems"?: Array<string> | null; "attendees"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "tmp_openid"?: string; "instance_id"?: number; "quality"?: number; "audio_quality"?: number; "video_quality"?: number; "screen_share_quality"?: number; "network_quality"?: number; "problems"?: Array<string> } & Record<string,unknown>> | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "has_more"?: boolean | null }
 /** 获取实时会中成员列表。分页使用 cursor，填入上次响应的 next_cursor。 */
-export type MeetingGetRealTimeAttendeeListParams = { "meetingid": string; "sub_meetingid"?: string; "cursor"?: string; "limit"?: number }
-export type MeetingGetRealTimeAttendeeListResponse = StatusResponse & { "status"?: JSONValue; "has_more"?: boolean | null; "next_cursor"?: string | null; "attendees"?: Array<Record<string,JSONValue>> | null }
+export type MeetingGetRealTimeAttendeeListParams = { "meetingid": string; "sub_meetingid"?: string;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取实时会中成员列表的返回值。 */
+export type MeetingGetRealTimeAttendeeListResponse = StatusResponse & { "status"?: string | null; "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "attendees"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "tmp_openid"?: string; "join_time"?: string; "instance_id"?: number; "role"?: number; "join_type"?: number; "audio_state"?: boolean; "video_state"?: boolean; "screen_shared_state"?: boolean } & Record<string,unknown>> | null }
 /** 获取成员会议ID列表 */
-export type MeetingGetUserMeetingIdParams = { "userid": string; "cursor"?: string; "begin_time"?: number; "end_time"?: number; "limit"?: number }
-export type MeetingGetUserMeetingIdResponse = StatusResponse & { "next_cursor"?: string | null; "meetingid_list"?: Array<string> | null }
+export type MeetingGetUserMeetingIdParams = {
+/** 成员账号（UserID）。 */
+"userid": string;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string; "begin_time"?: number; "end_time"?: number;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取成员会议ID列表的返回值。 */
+export type MeetingGetUserMeetingIdResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "meetingid_list"?: Array<string> | null }
 /** 添加会议基础布局 */
-export type MeetingLayoutAddParams = { "meetingid": string; "layout_list": Array<{ "layout_name"?: string; "page_list"?: Array<{ "layout_template_id"?: string; "user_seat_list"?: Array<{ "grid_id"?: string; "grid_type"?: number; "userid"?: string; "tmp_openid"?: string; "nick_name"?: string; "tool_sdkid"?: string; "video_type"?: number; "user_list"?: Array<{ "userid"?: string; "tmp_openid"?: string; "nick_name"?: string } & Record<string,unknown>> } & Record<string,unknown>>; "enable_polling"?: boolean; "polling_setting"?: { "polling_interval_unit"?: number; "polling_interval"?: number; "ignore_user_novideo"?: boolean; "ignore_user_absence"?: boolean } & Record<string,unknown> } & Record<string,unknown>> } & Record<string,unknown>>; "default_layout_order"?: number }
-export type MeetingLayoutAddResponse = StatusResponse & { "selected_layout_id"?: string | null; "layout_list"?: Array<Record<string,JSONValue>> | null }
+export type MeetingLayoutAddParams = { "meetingid": string; "layout_list": Array<{ "layout_name"?: string; "page_list"?: Array<{ "layout_template_id"?: string; "user_seat_list"?: Array<{ "grid_id"?: string; "grid_type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "tmp_openid"?: string; "nick_name"?: string; "tool_sdkid"?: string; "video_type"?: number; "user_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "tmp_openid"?: string; "nick_name"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue>>; "enable_polling"?: boolean; "polling_setting"?: { "polling_interval_unit"?: number; "polling_interval"?: number; "ignore_user_novideo"?: boolean; "ignore_user_absence"?: boolean } & Record<string,JSONValue> } & Record<string,JSONValue>> } & Record<string,JSONValue>>; "default_layout_order"?: number }
+/** 添加会议基础布局的返回值。 */
+export type MeetingLayoutAddResponse = StatusResponse & { "selected_layout_id"?: string | null; "layout_list"?: Array<{ "layout_id"?: string; "page_list"?: Array<{ "layout_template_id"?: string; "user_seat_list"?: Array<{ "grid_id"?: string; "grid_type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "tmp_openid"?: string; "nick_name"?: string; "tool_sdkid"?: string } & Record<string,unknown>> } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 添加会议背景 */
-export type MeetingLayoutAddBackgroundParams = { "meetingid": string; "image_list": Array<{ "image_md5"?: string; "image_url"?: string } & Record<string,unknown>>; "default_image_order"?: number }
-export type MeetingLayoutAddBackgroundResponse = StatusResponse & { "selected_background_id"?: string | null; "background_list"?: Array<Record<string,JSONValue>> | null }
+export type MeetingLayoutAddBackgroundParams = { "meetingid": string; "image_list": Array<{ "image_md5"?: string; "image_url"?: string } & Record<string,JSONValue>>; "default_image_order"?: number }
+/** 添加会议背景的返回值。 */
+export type MeetingLayoutAddBackgroundResponse = StatusResponse & { "selected_background_id"?: string | null; "background_list"?: Array<{ "background_id"?: string; "image_md5"?: string } & Record<string,unknown>> | null }
 /** 批量删除会议背景 */
 export type MeetingLayoutBatchDeleteBackgroundParams = { "meetingid": string; "background_id_list": Array<string> }
+/** 批量删除会议背景的返回值。 */
 export type MeetingLayoutBatchDeleteBackgroundResponse = StatusResponse & {  }
 /** 删除会议背景 */
 export type MeetingLayoutDeleteBackgroundParams = { "meetingid": string; "background_id": string }
+/** 删除会议背景的返回值。 */
 export type MeetingLayoutDeleteBackgroundResponse = StatusResponse & {  }
 /** 获取会议背景列表 */
 export type MeetingLayoutListBackgroundParams = { "meetingid": string }
-export type MeetingLayoutListBackgroundResponse = StatusResponse & { "selected_background_id"?: string | null; "background_list"?: Array<Record<string,JSONValue>> | null }
-export type MeetingLayoutListTemplateResponse = StatusResponse & { "layout_template_list"?: Array<Record<string,JSONValue>> | null }
+/** 获取会议背景列表的返回值。 */
+export type MeetingLayoutListBackgroundResponse = StatusResponse & { "selected_background_id"?: string | null; "background_list"?: Array<{ "background_id"?: string; "image_md5"?: string } & Record<string,unknown>> | null }
+/** 获取布局模板列表的返回值。 */
+export type MeetingLayoutListTemplateResponse = StatusResponse & { "layout_template_list"?: Array<{ "layout_template_id"?: string; "thumbnail_url"?: string; "picture_url"?: string; "render_rule"?: string } & Record<string,unknown>> | null }
 /** 设置会议默认布局 */
 export type MeetingLayoutSetDefaultParams = { "meetingid": string; "selected_layout_id": string }
+/** 设置会议默认布局的返回值。 */
 export type MeetingLayoutSetDefaultResponse = StatusResponse & {  }
 /** 设置会议默认背景 */
 export type MeetingLayoutSetDefaultBackgroundParams = { "meetingid": string; "selected_background_id": string }
+/** 设置会议默认背景的返回值。 */
 export type MeetingLayoutSetDefaultBackgroundResponse = StatusResponse & {  }
 /** 修改会议基础布局 */
-export type MeetingLayoutUpdateParams = { "meetingid": string; "layout_id": string; "page_list": Array<{ "layout_template_id"?: string; "user_seat_list"?: Array<{ "grid_id"?: string; "grid_type"?: number; "userid"?: string; "tmp_openid"?: string; "nick_name"?: string; "tool_sdkid"?: string; "video_type"?: number; "user_list"?: Array<{ "userid"?: string; "tmp_openid"?: string; "nick_name"?: string } & Record<string,unknown>> } & Record<string,unknown>>; "enable_polling"?: boolean; "polling_setting"?: { "polling_interval_unit"?: number; "polling_interval"?: number; "ignore_user_novideo"?: boolean; "ignore_user_absence"?: boolean } & Record<string,unknown> } & Record<string,unknown>>; "enable_set_default"?: boolean }
+export type MeetingLayoutUpdateParams = { "meetingid": string; "layout_id": string; "page_list": Array<{ "layout_template_id"?: string; "user_seat_list"?: Array<{ "grid_id"?: string; "grid_type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "tmp_openid"?: string; "nick_name"?: string; "tool_sdkid"?: string; "video_type"?: number; "user_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "tmp_openid"?: string; "nick_name"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue>>; "enable_polling"?: boolean; "polling_setting"?: { "polling_interval_unit"?: number; "polling_interval"?: number; "ignore_user_novideo"?: boolean; "ignore_user_absence"?: boolean } & Record<string,JSONValue> } & Record<string,JSONValue>>; "enable_set_default"?: boolean }
+/** 修改会议基础布局的返回值。 */
 export type MeetingLayoutUpdateResponse = StatusResponse & {  }
 /** 挂断 MRA 呼叫 */
-export type MeetingMraHangUpParams = { "meetingid": string; "mra"?: { "tmp_openid": string } & Record<string,unknown> }
+export type MeetingMraHangUpParams = { "meetingid": string; "mra"?: { "tmp_openid": string } & Record<string,JSONValue> }
+/** 挂断 MRA 呼叫的返回值。 */
 export type MeetingMraHangUpResponse = StatusResponse & {  }
 /** 获取 MRA 状态信息 */
 export type MeetingMraQueryStatusParams = { "meetingid": string; "tmp_openid": string }
+/** 获取 MRA 状态信息的返回值。 */
 export type MeetingMraQueryStatusResponse = StatusResponse & { "tmp_openid"?: string | null; "instance_id"?: number | null; "user_role"?: number | null; "webinar_member_role"?: number | null; "ip"?: string | null; "name"?: string | null; "audio_state"?: boolean | null; "video_state"?: boolean | null; "screen_shared_state"?: boolean | null; "default_layout"?: number | null; "raise_hands_state"?: boolean | null }
 /** 切换 MRA 默认布局 */
-export type MeetingMraSetDefaultLayoutParams = { "meetingid": string; "default_layout": 1 | 2 | 3; "default_novideo_user": 1 | 2; "mra"?: { "tmp_openid": string } & Record<string,unknown> }
+export type MeetingMraSetDefaultLayoutParams = { "meetingid": string; "default_layout": 1 | 2 | 3; "default_novideo_user": 1 | 2; "mra"?: { "tmp_openid": string } & Record<string,JSONValue> }
+/** 切换 MRA 默认布局的返回值。 */
 export type MeetingMraSetDefaultLayoutResponse = StatusResponse & {  }
 /** 设置 MRA 举手或手放下 */
-export type MeetingMraSetRaiseHandParams = { "meetingid": string; "raise_hand": boolean; "mra"?: { "tmp_openid": string } & Record<string,unknown> }
+export type MeetingMraSetRaiseHandParams = { "meetingid": string; "raise_hand": boolean; "mra"?: { "tmp_openid": string } & Record<string,JSONValue> }
+/** 设置 MRA 举手或手放下的返回值。 */
 export type MeetingMraSetRaiseHandResponse = StatusResponse & {  }
 /** 批量外呼 */
-export type MeetingPhoneCallOutParams = { "meetingid": string; "phone_numbers": Array<{ "area": number; "phone": string; "extension_number"?: string } & Record<string,unknown>> }
-export type MeetingPhoneCallOutResponse = StatusResponse & { "phone_numbers"?: Array<Record<string,JSONValue>> | null; "invalid_phone_numbers"?: Array<Record<string,JSONValue>> | null }
+export type MeetingPhoneCallOutParams = { "meetingid": string; "phone_numbers": Array<{ "area": number; "phone": string; "extension_number"?: string } & Record<string,JSONValue>> }
+/** 批量外呼的返回值。 */
+export type MeetingPhoneCallOutResponse = StatusResponse & { "phone_numbers"?: Array<{ "area"?: number; "phone"?: string; "extension_number"?: string; "status"?: string } & Record<string,unknown>> | null; "invalid_phone_numbers"?: Array<{ "area"?: number; "phone"?: string; "extension_number"?: string } & Record<string,unknown>> | null }
 /** 获取会议的外呼状态 */
-export type MeetingPhoneGetCallOutStatusParams = { "meetingid": string; "cursor"?: string; "limit"?: number }
-export type MeetingPhoneGetCallOutStatusResponse = StatusResponse & { "phone_numbers"?: Array<Record<string,JSONValue>> | null; "next_cursor"?: string | null; "has_more"?: boolean | null }
+export type MeetingPhoneGetCallOutStatusParams = { "meetingid": string;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取会议的外呼状态的返回值。 */
+export type MeetingPhoneGetCallOutStatusResponse = StatusResponse & { "phone_numbers"?: Array<{ "area"?: number; "phone"?: string; "extension_number"?: string; "status"?: string; "tmp_openid"?: string } & Record<string,unknown>> | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "has_more"?: boolean | null }
 /** 获取电话入会的成员ID */
-export type MeetingPhoneGetTmpOpenIdParams = { "meetingid": string; "phone_numbers": Array<{ "area": number; "phone": string; "extension_number"?: string } & Record<string,unknown>> }
-export type MeetingPhoneGetTmpOpenIdResponse = StatusResponse & { "tmp_openid_list"?: Array<Record<string,JSONValue>> | null }
+export type MeetingPhoneGetTmpOpenIdParams = { "meetingid": string; "phone_numbers": Array<{ "area": number; "phone": string; "extension_number"?: string } & Record<string,JSONValue>> }
+/** 获取电话入会的成员ID的返回值。 */
+export type MeetingPhoneGetTmpOpenIdResponse = StatusResponse & { "tmp_openid_list"?: Array<{ "area"?: number; "phone"?: string; "extension_number"?: string; "tmp_openid"?: string } & Record<string,unknown>> | null }
 /** 创建会议投票主题 */
-export type MeetingPollCreateThemeParams = { "operator_userid": string; "instance_id": number; "meetingid": string; "poll_topic": string; "poll_desc": string; "is_anony"?: 0 | 1; "poll_questions": Array<{ "question_type": 0 | 1; "question_desc": string; "poll_option": Array<string> } & Record<string,unknown>> }
+export type MeetingPollCreateThemeParams = { "operator_userid": string; "instance_id": number; "meetingid": string; "poll_topic": string; "poll_desc": string; "is_anony"?: 0 | 1; "poll_questions": Array<{ "question_type": 0 | 1; "question_desc": string; "poll_option": Array<string> } & Record<string,JSONValue>> }
+/** 创建会议投票主题的返回值。 */
 export type MeetingPollCreateThemeResponse = StatusResponse & { "poll_theme_id"?: string | null }
 /** 删除会议投票 */
 export type MeetingPollDeleteParams = { "operator_userid": string; "instance_id": number; "meetingid": string; "poll_theme_id"?: string; "poll_id"?: string }
+/** 删除会议投票的返回值。 */
 export type MeetingPollDeleteResponse = StatusResponse & {  }
 /** 结束会议投票 */
 export type MeetingPollFinishParams = { "operator_userid": string; "instance_id": number; "meetingid": string; "poll_theme_id": string; "poll_id": string }
+/** 结束会议投票的返回值。 */
 export type MeetingPollFinishResponse = StatusResponse & {  }
 /** 获取会议投票详情 */
 export type MeetingPollGetPollDetailParams = { "operator_userid": string; "instance_id": number; "meetingid": string; "poll_id": string }
-export type MeetingPollGetPollDetailResponse = StatusResponse & { "poll_theme_id"?: string | null; "poll_topic"?: string | null; "poll_desc"?: string | null; "is_anony"?: number | null; "status"?: number | null; "is_shared"?: number | null; "vote_total_num"?: number | null; "poll_question_data"?: Array<Record<string,JSONValue>> | null }
+/** 获取会议投票详情的返回值。 */
+export type MeetingPollGetPollDetailResponse = StatusResponse & { "poll_theme_id"?: string | null; "poll_topic"?: string | null; "poll_desc"?: string | null; "is_anony"?: number | null; "status"?: number | null; "is_shared"?: number | null; "vote_total_num"?: number | null; "poll_question_data"?: Array<{ "question_desc"?: string; "question_type"?: number; "question_id"?: string; "option_info"?: Array<{ "option_id"?: number; "option_desc"?: string; "option_num"?: number; "rate"?: number; "option_user"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "tmp_openid"?: string } & Record<string,unknown>> } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 获取会议投票列表 */
 export type MeetingPollGetPollListParams = { "operator_userid": string; "instance_id": number; "meetingid": string }
-export type MeetingPollGetPollListResponse = StatusResponse & { "polls_theme_info"?: Array<Record<string,JSONValue>> | null }
+/** 获取会议投票列表的返回值。 */
+export type MeetingPollGetPollListResponse = StatusResponse & { "polls_theme_info"?: Array<{ "poll_theme_id"?: string; "polls_info"?: Array<{ "poll_id"?: string; "poll_topic"?: string; "status"?: number; "is_shared"?: number; "is_anony"?: number } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 获取会议投票主题信息 */
 export type MeetingPollGetThemeInfoParams = { "operator_userid": string; "instance_id": number; "meetingid"?: string; "poll_theme_id": string }
-export type MeetingPollGetThemeInfoResponse = StatusResponse & { "poll_topic"?: string | null; "poll_desc"?: string | null; "is_anony"?: number | null; "poll_question_data"?: Array<Record<string,JSONValue>> | null }
+/** 获取会议投票主题信息的返回值。 */
+export type MeetingPollGetThemeInfoResponse = StatusResponse & { "poll_topic"?: string | null; "poll_desc"?: string | null; "is_anony"?: number | null; "poll_question_data"?: Array<{ "question_desc"?: string; "question_type"?: number; "option_info"?: Array<{ "option_desc"?: string } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 发起会议投票 */
 export type MeetingPollStartParams = { "operator_userid": string; "instance_id": number; "meetingid": string; "poll_theme_id": string }
+/** 发起会议投票的返回值。 */
 export type MeetingPollStartResponse = StatusResponse & { "poll_id"?: string | null }
 /** 修改会议投票主题 */
-export type MeetingPollUpdateThemeParams = { "operator_userid": string; "instance_id": number; "meetingid": string; "poll_theme_id": string; "poll_topic": string; "poll_desc": string; "is_anony"?: 0 | 1; "poll_questions": Array<{ "question_type": 0 | 1; "question_desc": string; "poll_option": Array<string> } & Record<string,unknown>> }
+export type MeetingPollUpdateThemeParams = { "operator_userid": string; "instance_id": number; "meetingid": string; "poll_theme_id": string; "poll_topic": string; "poll_desc": string; "is_anony"?: 0 | 1; "poll_questions": Array<{ "question_type": 0 | 1; "question_desc": string; "poll_option": Array<string> } & Record<string,JSONValue>> }
+/** 修改会议投票主题的返回值。 */
 export type MeetingPollUpdateThemeResponse = StatusResponse & {  }
 /** 关闭成员屏幕共享 */
-export type MeetingRealControlCloseScreenShareParams = { "meetingid": string; "operated_user": { "tmp_openid": string; "instance_id": number; "nickname"?: string } & Record<string,unknown> }
+export type MeetingRealControlCloseScreenShareParams = { "meetingid": string; "operated_user": { "tmp_openid": string; "instance_id": number; "nickname"?: string } & Record<string,JSONValue> }
+/** 关闭成员屏幕共享的返回值。 */
 export type MeetingRealControlCloseScreenShareResponse = StatusResponse & {  }
 /** 结束会议 */
 export type MeetingRealControlDismissParams = { "meetingid": string; "force_dismiss"?: 0 | 1; "retrieve_code"?: 0 | 1 }
+/** 结束会议的返回值。 */
 export type MeetingRealControlDismissResponse = StatusResponse & {  }
 /** 移出成员 */
-export type MeetingRealControlKickOutUsersParams = { "meetingid": string; "allow_rejoin": boolean; "operated_users": Array<{ "tmp_openid": string; "instance_id": number; "nickname"?: string } & Record<string,unknown>> }
+export type MeetingRealControlKickOutUsersParams = { "meetingid": string; "allow_rejoin": boolean; "operated_users": Array<{ "tmp_openid": string; "instance_id": number; "nickname"?: string } & Record<string,JSONValue>> }
+/** 移出成员的返回值。 */
 export type MeetingRealControlKickOutUsersResponse = StatusResponse & {  }
 /** 管理等候室成员 */
-export type MeetingRealControlManageWaitingRoomUsersParams = { "meetingid": string; "operate_type": 1 | 2 | 3; "allow_rejoin"?: boolean; "operated_users": Array<{ "tmp_openid": string; "instance_id": number; "nickname"?: string } & Record<string,unknown>> }
+export type MeetingRealControlManageWaitingRoomUsersParams = { "meetingid": string; "operate_type": 1 | 2 | 3; "allow_rejoin"?: boolean; "operated_users": Array<{ "tmp_openid": string; "instance_id": number; "nickname"?: string } & Record<string,JSONValue>> }
+/** 管理等候室成员的返回值。 */
 export type MeetingRealControlManageWaitingRoomUsersResponse = StatusResponse & {  }
 /** 静音成员 */
-export type MeetingRealControlMuteUserParams = { "meetingid": string; "option": "true" | "false"; "operated_user": { "tmp_openid": string; "instance_id": number; "nickname"?: string } & Record<string,unknown> }
+export type MeetingRealControlMuteUserParams = { "meetingid": string; "option": "true" | "false"; "operated_user": { "tmp_openid": string; "instance_id": number; "nickname"?: string } & Record<string,JSONValue> }
+/** 静音成员的返回值。 */
 export type MeetingRealControlMuteUserResponse = StatusResponse & {  }
 /** 管理会中设置 */
 export type MeetingRealControlSetParams = { "meetingid": string; "mute_all"?: boolean; "allow_unmute_self"?: boolean; "enable_enter_mute"?: number; "meeting_locked"?: boolean; "hide_meeting_code_password"?: boolean; "allow_chat"?: 0 | 1 | 2; "allow_share_screen"?: boolean; "allow_external_user"?: boolean; "play_ivr_on_join"?: boolean; "enable_waiting_room"?: boolean }
+/** 管理会中设置的返回值。 */
 export type MeetingRealControlSetResponse = StatusResponse & {  }
 /** 管理联席主持人 */
-export type MeetingRealControlSetCoHostParams = { "meetingid": string; "action": boolean; "operated_user"?: { "tmp_openid": string; "instance_id": number; "nickname"?: string } & Record<string,unknown> }
+export type MeetingRealControlSetCoHostParams = { "meetingid": string; "action": boolean; "operated_user"?: { "tmp_openid": string; "instance_id": number; "nickname"?: string } & Record<string,JSONValue> }
+/** 管理联席主持人的返回值。 */
 export type MeetingRealControlSetCoHostResponse = StatusResponse & {  }
 /** 修改成员在会中显示的昵称 */
-export type MeetingRealControlSetNicknamesParams = { "meetingid": string; "operated_users"?: Array<{ "tmp_openid": string; "instance_id": number; "nickname"?: string } & Record<string,unknown>> }
+export type MeetingRealControlSetNicknamesParams = { "meetingid": string; "operated_users"?: Array<{ "tmp_openid": string; "instance_id": number; "nickname"?: string } & Record<string,JSONValue>> }
+/** 修改成员在会中显示的昵称的返回值。 */
 export type MeetingRealControlSetNicknamesResponse = StatusResponse & {  }
 /** 关闭或开启成员视频 */
-export type MeetingRealControlSwitchUserVideoParams = { "meetingid": string; "video"?: boolean; "operated_user": { "tmp_openid": string; "instance_id": number; "nickname"?: string } & Record<string,unknown> }
+export type MeetingRealControlSwitchUserVideoParams = { "meetingid": string; "video"?: boolean; "operated_user": { "tmp_openid": string; "instance_id": number; "nickname"?: string } & Record<string,JSONValue> }
+/** 关闭或开启成员视频的返回值。 */
 export type MeetingRealControlSwitchUserVideoResponse = StatusResponse & {  }
 /** 删除会议录制 */
 export type MeetingRecordDeleteParams = { "meeting_record_id": string; "meetingid": string }
+/** 删除会议录制的返回值。 */
 export type MeetingRecordDeleteResponse = StatusResponse & {  }
 /** 删除单个录制文件 */
 export type MeetingRecordDeleteFileParams = { "record_file_id": string; "meetingid": string }
+/** 删除单个录制文件的返回值。 */
 export type MeetingRecordDeleteFileResponse = StatusResponse & {  }
 /** 获取单个录制文件详情 */
 export type MeetingRecordGetFileParams = { "record_file_id": string; "meetingid": string }
-export type MeetingRecordGetFileResponse = StatusResponse & { "record_file_id"?: string | null; "meetingid"?: string | null; "meeting_code"?: string | null; "view_address"?: string | null; "download_address"?: string | null; "download_address_file_type"?: string | null; "audio_address"?: string | null; "audio_address_file_type"?: string | null; "meeting_summary"?: JSONValue; "ai_meeting_transcripts"?: Array<Record<string,JSONValue>> | null; "record_name"?: string | null; "start_time"?: JSONValue; "end_time"?: JSONValue; "meeting_record_name"?: string | null }
+/** 获取单个录制文件详情的返回值。 */
+export type MeetingRecordGetFileResponse = StatusResponse & { "record_file_id"?: string | null; "meetingid"?: string | null; "meeting_code"?: string | null; "view_address"?: string | null; "download_address"?: string | null; "download_address_file_type"?: string | null; "audio_address"?: string | null; "audio_address_file_type"?: string | null; "meeting_summary"?: { "download_address"?: string; "file_type"?: string } & Record<string,unknown> | Array<{ "download_address"?: string; "file_type"?: string } & Record<string,unknown>> | null; "ai_meeting_transcripts"?: Array<{ "download_address"?: string; "file_type"?: string } & Record<string,unknown>> | null; "record_name"?: string | null; "start_time"?: number | string | null; "end_time"?: number | string | null; "meeting_record_name"?: string | null }
 /** 获取会议录制地址 */
 export type MeetingRecordGetFileListParams = { "meeting_record_id": string; "meetingid": string }
-export type MeetingRecordGetFileListResponse = StatusResponse & { "meeting_record_id"?: string | null; "meetingid"?: string | null; "meeting_code"?: string | null; "title"?: string | null; "record_files"?: Array<Record<string,JSONValue>> | null }
+/** 获取会议录制地址的返回值。 */
+export type MeetingRecordGetFileListResponse = StatusResponse & { "meeting_record_id"?: string | null; "meetingid"?: string | null; "meeting_code"?: string | null; "title"?: string | null; "record_files"?: Array<{ "record_file_id"?: string; "view_address"?: string; "download_address"?: string; "download_address_file_type"?: string; "audio_address"?: string; "audio_address_file_type"?: string; "meeting_summary"?: Array<{ "download_address"?: string; "file_type"?: string } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 获取录制文件访问统计 */
 export type MeetingRecordGetStatisticsParams = { "meeting_record_id": string; "meetingid"?: string; "start_time"?: number; "end_time"?: number }
-export type MeetingRecordGetStatisticsResponse = StatusResponse & { "summaries"?: JSONValue }
+/** 获取录制文件访问统计的返回值。 */
+export type MeetingRecordGetStatisticsResponse = StatusResponse & { "summaries"?: Array<{ "date"?: string; "view_count"?: number; "download_count"?: number } & Record<string,unknown>> | null }
 /** 获取会议录制列表 */
-export type MeetingRecordListParams = { "meetingid"?: string; "meeting_code"?: string; "start_time": number; "end_time": number; "userid"?: string; "cursor"?: string; "limit"?: number }
-export type MeetingRecordListResponse = StatusResponse & { "record_meetings"?: JSONValue }
+export type MeetingRecordListParams = { "meetingid"?: string; "meeting_code"?: string; "start_time": number; "end_time": number;
+/** 成员账号（UserID）。 */
+"userid"?: string;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取会议录制列表的返回值。 */
+export type MeetingRecordListResponse = StatusResponse & { "record_meetings"?: Array<{ "meeting_record_id"?: string; "meetingid"?: string; "meeting_code"?: string; "host_user_id"?: string; "meeting_start_time"?: number | string; "title"?: string; "state"?: number; "record_files"?: Array<{ "record_file_id"?: string; "record_start_time"?: number | string; "record_end_time"?: number | string; "record_size"?: number; "sharing_state"?: number; "sharing_url"?: string; "required_same_corp"?: boolean; "required_attendee"?: boolean; "password"?: string; "sharing_expire"?: number | string; "allow_download"?: boolean } & Record<string,unknown>> } & Record<string,unknown>> | null; "has_more"?: boolean;
+/** 下一页游标。 */
+"next_cursor"?: string; "record_list"?: Array<{ "meeting_record_id"?: string; "meetingid"?: string; "meeting_code"?: string; "host_user_id"?: string; "meeting_start_time"?: number | string; "title"?: string; "state"?: number; "record_files"?: Array<{ "record_file_id"?: string; "record_start_time"?: number | string; "record_end_time"?: number | string; "record_size"?: number; "sharing_state"?: number; "sharing_url"?: string; "required_same_corp"?: boolean; "required_attendee"?: boolean; "password"?: string; "sharing_expire"?: number | string; "allow_download"?: boolean } & Record<string,unknown>>; "record_file_list"?: Array<{ "record_file_id"?: string; "record_start_time"?: number | string; "record_end_time"?: number | string; "record_size"?: number; "sharing_state"?: number; "sharing_url"?: string; "required_same_corp"?: boolean; "required_attendee"?: boolean; "password"?: string; "sharing_expire"?: number | string; "allow_download"?: boolean } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 获取录制转写详情 */
-export type MeetingRecordTranscriptGetDetailParams = { "record_file_id": string; "meetingid": string; "pid"?: string; "limit"?: number }
-export type MeetingRecordTranscriptGetDetailResponse = StatusResponse & { "has_more"?: boolean | null; "transcripts"?: Record<string,JSONValue> | null }
+export type MeetingRecordTranscriptGetDetailParams = { "record_file_id": string; "meetingid": string; "pid"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取录制转写详情的返回值。 */
+export type MeetingRecordTranscriptGetDetailResponse = StatusResponse & { "has_more"?: boolean | null; "transcripts"?: { "paragraphs"?: Array<{ "pid"?: string; "start_time"?: number | string; "end_time"?: number | string; "speaker_info"?: {
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>; "sentences"?: Array<{ "sid"?: string; "start_time"?: number | string; "end_time"?: number | string; "words"?: Array<{ "wid"?: string; "start_time"?: number | string; "end_time"?: number | string; "text"?: string } & Record<string,unknown>> } & Record<string,unknown>> } & Record<string,unknown>>; "keywords"?: Array<string>; "audio_detect"?: number } & Record<string,unknown> | null }
 /** 获取录制转写段落信息 */
 export type MeetingRecordTranscriptGetParagraphListParams = { "record_file_id": string; "meetingid": string }
-export type MeetingRecordTranscriptGetParagraphListResponse = StatusResponse & { "audio_detect"?: number | null; "paragraphs"?: Array<Record<string,JSONValue>> | null }
+/** 获取录制转写段落信息的返回值。 */
+export type MeetingRecordTranscriptGetParagraphListResponse = StatusResponse & { "audio_detect"?: number | null; "paragraphs"?: Array<{ "pid"?: string; "start_time"?: number | string; "end_time"?: number | string } & Record<string,unknown>> | null }
 /** 获取录制转写搜索结果 */
 export type MeetingRecordTranscriptSearchParams = { "record_file_id": string; "meetingid": string; "text": string }
-export type MeetingRecordTranscriptSearchResponse = StatusResponse & { "hits"?: Array<Record<string,JSONValue>> | null; "timelines"?: Array<Record<string,JSONValue>> | null }
+/** 获取录制转写搜索结果的返回值。 */
+export type MeetingRecordTranscriptSearchResponse = StatusResponse & { "hits"?: Array<{ "pid"?: string; "sid"?: string; "offset"?: number; "length"?: number } & Record<string,unknown>> | null; "timelines"?: Array<{ "pid"?: string; "sid"?: string; "start_time"?: number | string } & Record<string,unknown>> | null }
 /** 修改会议录制共享设置 */
-export type MeetingRecordUpdateSharingConfigParams = { "meeting_record_id": string; "meetingid": string; "sharing_config"?: { "enable_sharing"?: boolean; "sharing_auth_type"?: number; "enable_password"?: boolean; "password"?: string; "enable_sharing_expire"?: boolean; "sharing_expire"?: number; "allow_download"?: boolean } & Record<string,unknown> }
+export type MeetingRecordUpdateSharingConfigParams = { "meeting_record_id": string; "meetingid": string; "sharing_config"?: { "enable_sharing"?: boolean; "sharing_auth_type"?: number; "enable_password"?: boolean; "password"?: string; "enable_sharing_expire"?: boolean; "sharing_expire"?: number; "allow_download"?: boolean } & Record<string,JSONValue> }
+/** 修改会议录制共享设置的返回值。 */
 export type MeetingRecordUpdateSharingConfigResponse = StatusResponse & {  }
 /** 预定Rooms会议室 */
 export type MeetingRoomsBookParams = { "meetingid": string; "meeting_room_id_list": Array<string>; "subject_visible"?: boolean }
-export type MeetingRoomsBookResponse = StatusResponse & { "meeting_room_list"?: Array<Record<string,JSONValue>> | null }
+/** 预定Rooms会议室的返回值。 */
+export type MeetingRoomsBookResponse = StatusResponse & { "meeting_room_list"?: Array<{ "meeting_room_id"?: string; "meeting_room_name"?: string; "meeting_room_location"?: string } & Record<string,unknown>> | null }
 /** 呼叫Rooms会议室。meeting_room_id 和 mra_address 必须且只能提供一项。 */
-export type MeetingRoomsCallParams = ExactlyOne<{ "meetingid": string; "meeting_room_id"?: string; "mra_address"?: { "protocol": 1 | 2; "dial_string": string } & Record<string,unknown> }, "meeting_room_id" | "mra_address">
+export type MeetingRoomsCallParams = ExactlyOne<{ "meetingid": string; "meeting_room_id"?: string; "mra_address"?: { "protocol": 1 | 2; "dial_string": string } & Record<string,JSONValue> }, "meeting_room_id" | "mra_address">
+/** 呼叫Rooms会议室的返回值。 */
 export type MeetingRoomsCallResponse = StatusResponse & { "invite_id"?: string | null }
 /** 取消呼叫Rooms会议室。meeting_room_id 和 mra_address 必须且只能提供一项。 */
-export type MeetingRoomsCancelCallParams = ExactlyOne<{ "meetingid": string; "invite_id": string; "meeting_room_id"?: string; "mra_address"?: { "protocol": 1 | 2; "dial_string": string } & Record<string,unknown> }, "meeting_room_id" | "mra_address">
+export type MeetingRoomsCancelCallParams = ExactlyOne<{ "meetingid": string; "invite_id": string; "meeting_room_id"?: string; "mra_address"?: { "protocol": 1 | 2; "dial_string": string } & Record<string,JSONValue> }, "meeting_room_id" | "mra_address">
+/** 取消呼叫Rooms会议室的返回值。 */
 export type MeetingRoomsCancelCallResponse = StatusResponse & {  }
 /** 获取Rooms会议室配置项 */
 export type MeetingRoomsGetConfigParams = { "meeting_room_id": string }
-export type MeetingRoomsGetConfigResponse = StatusResponse & { "meeting_settings"?: Record<string,JSONValue> | null; "record_settings"?: Record<string,JSONValue> | null }
+/** 获取Rooms会议室配置项的返回值。 */
+export type MeetingRoomsGetConfigResponse = StatusResponse & { "meeting_settings"?: { "water_mark"?: number; "auto_response"?: number; "caption"?: boolean; "room_pmi"?: boolean; "room_notification"?: boolean } & Record<string,unknown> | null; "record_settings"?: { "share_record"?: number; "download_record"?: boolean } & Record<string,unknown> | null }
 /** 获取Rooms会议室详情 */
 export type MeetingRoomsGetInfoParams = { "meeting_room_id": string }
-export type MeetingRoomsGetInfoResponse = StatusResponse & { "basic_info"?: Record<string,JSONValue> | null; "account_info"?: Record<string,JSONValue> | null; "hardware_info"?: Record<string,JSONValue> | null; "pmi_info"?: Record<string,JSONValue> | null; "monitor_status"?: number | null; "is_allow_call"?: boolean | null; "scheduled_status"?: number | null }
+/** 获取Rooms会议室详情的返回值。 */
+export type MeetingRoomsGetInfoResponse = StatusResponse & { "basic_info"?: { "rooms_id_list"?: Array<string>; "meeting_room_name"?: string; "city"?: string; "building"?: string; "floor"?: string; "participant_number"?: number; "device"?: string; "desc"?: string; "password"?: string } & Record<string,unknown> | null; "account_info"?: { "account_type"?: number; "valid_period"?: string } & Record<string,unknown> | null; "hardware_info"?: { "factory"?: string; "device_model"?: string; "sn"?: string; "ip"?: string; "mac"?: string; "rooms_version"?: string; "firmware_version"?: string; "health_status"?: string; "system_type"?: string; "meeting_room_status"?: number; "active_time"?: string; "cpu_info"?: string; "cpu_usage"?: string; "gpu_info"?: string; "net_type"?: string; "memory_info"?: string; "monitor_frequency"?: number | string; "camera_model"?: string; "enable_video_mirror"?: boolean; "microphone_info"?: string; "speaker_info"?: string } & Record<string,unknown> | null; "pmi_info"?: { "pmi_code"?: string; "pmi_pwd"?: string } & Record<string,unknown> | null; "monitor_status"?: number | null; "is_allow_call"?: boolean | null; "scheduled_status"?: number | null }
+/** 获取Rooms会议室资源的返回值。 */
 export type MeetingRoomsGetInventoryResponse = StatusResponse & { "normal_count"?: number | null; "special_count"?: number | null; "normal_used_count"?: number | null; "special_used_count"?: number | null; "normal_expired_count"?: number | null; "special_expired_count"?: number | null }
 /** 获取Rooms会议室应答状态。meeting_room_id 和 mra_address 必须且只能提供一项。 */
-export type MeetingRoomsGetResponseStatusParams = ExactlyOne<{ "meetingid": string; "meeting_room_id"?: string; "mra_address"?: { "protocol": 1 | 2; "dial_string": string } & Record<string,unknown> }, "meeting_room_id" | "mra_address">
+export type MeetingRoomsGetResponseStatusParams = ExactlyOne<{ "meetingid": string; "meeting_room_id"?: string; "mra_address"?: { "protocol": 1 | 2; "dial_string": string } & Record<string,JSONValue> }, "meeting_room_id" | "mra_address">
+/** 获取Rooms会议室应答状态的返回值。 */
 export type MeetingRoomsGetResponseStatusResponse = StatusResponse & { "status"?: number | null; "response_time"?: string | null }
 /** 获取Rooms会议室列表 */
-export type MeetingRoomsListParams = { "meeting_room_name"?: string; "cursor"?: string; "limit"?: number }
-export type MeetingRoomsListResponse = StatusResponse & { "has_more"?: boolean | null; "next_cursor"?: string | null; "meeting_room_list"?: Array<Record<string,JSONValue>> | null }
+export type MeetingRoomsListParams = { "meeting_room_name"?: string;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取Rooms会议室列表的返回值。 */
+export type MeetingRoomsListResponse = StatusResponse & { "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "meeting_room_list"?: Array<{ "meeting_room_id"?: string; "meeting_room_name"?: string; "meeting_room_location"?: string; "account_type"?: number; "active_code"?: string; "participant_number"?: number; "meeting_room_status"?: number; "scheduled_status"?: number; "is_allow_call"?: boolean } & Record<string,unknown>> | null }
 /** 获取控制器列表 */
-export type MeetingRoomsListControllersParams = { "controller_name"?: string; "cursor"?: string; "limit"?: number }
-export type MeetingRoomsListControllersResponse = StatusResponse & { "has_more"?: boolean | null; "next_cursor"?: string | null; "controller_info_list"?: Array<Record<string,JSONValue>> | null }
+export type MeetingRoomsListControllersParams = { "controller_name"?: string;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取控制器列表的返回值。 */
+export type MeetingRoomsListControllersResponse = StatusResponse & { "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "controller_info_list"?: Array<{ "rooms_id"?: string; "meeting_room_name"?: string; "meeting_room_location"?: string; "controller_name"?: string; "manufacture_name"?: string; "controller_model"?: string; "app_version"?: string; "status"?: string; "framework_version"?: string; "ip_address"?: string; "mac_address"?: string; "cpu_type"?: string; "cpu_usage"?: string; "network_type"?: string; "mem_usage"?: string } & Record<string,unknown>> | null }
 /** 获取设备列表 */
-export type MeetingRoomsListDevicesParams = { "meeting_room_name"?: string; "cursor"?: string; "limit"?: number }
-export type MeetingRoomsListDevicesResponse = StatusResponse & { "has_more"?: boolean | null; "next_cursor"?: string | null; "device_info_list"?: Array<Record<string,JSONValue>> | null }
+export type MeetingRoomsListDevicesParams = { "meeting_room_name"?: string;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取设备列表的返回值。 */
+export type MeetingRoomsListDevicesResponse = StatusResponse & { "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "device_info_list"?: Array<{ "meeting_room_id"?: string; "rooms_id"?: string; "meeting_room_name"?: string; "meeting_room_location"?: string; "device_model"?: string; "app_version"?: string; "meeting_room_status"?: number; "device_monitor_info"?: { "camera_status"?: boolean; "microphone_status"?: boolean; "speaker_status"?: boolean } & Record<string,unknown> } & Record<string,unknown>> | null }
 /** 获取Rooms会议室下的会议列表。meeting_room_id 和 rooms_id 必须且只能提供一项。 */
-export type MeetingRoomsListMeetingsParams = ExactlyOne<{ "meeting_room_id"?: string; "rooms_id"?: string; "start_time"?: number; "end_time"?: number; "cursor"?: string; "limit"?: number }, "meeting_room_id" | "rooms_id">
-export type MeetingRoomsListMeetingsResponse = StatusResponse & { "has_more"?: boolean | null; "next_cursor"?: string | null; "meeting_info_list"?: Array<Record<string,JSONValue>> | null }
+export type MeetingRoomsListMeetingsParams = ExactlyOne<{ "meeting_room_id"?: string; "rooms_id"?: string; "start_time"?: number; "end_time"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }, "meeting_room_id" | "rooms_id">
+/** 获取Rooms会议室下的会议列表的返回值。 */
+export type MeetingRoomsListMeetingsResponse = StatusResponse & { "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "meeting_info_list"?: Array<{ "meetingid"?: string; "meeting_code"?: string; "subject"?: string; "status"?: string; "meeting_type"?: number; "start_time"?: number; "end_time"?: number } & Record<string,unknown>> | null }
 /** 释放Rooms会议室 */
 export type MeetingRoomsReleaseParams = { "meetingid": string; "meeting_room_id_list": Array<string> }
+/** 释放Rooms会议室的返回值。 */
 export type MeetingRoomsReleaseResponse = StatusResponse & {  }
 /** 更新会议嘉宾列表 */
-export type MeetingSetGuestsParams = { "meetingid": string; "guests": Array<{ "area": string; "phone_number": string; "guest_name"?: string } & Record<string,unknown>> }
+export type MeetingSetGuestsParams = { "meetingid": string; "guests": Array<{ "area": string; "phone_number": string; "guest_name"?: string } & Record<string,JSONValue>> }
+/** 更新会议嘉宾列表的返回值。 */
 export type MeetingSetGuestsResponse = StatusResponse & {  }
 /** 更新会议受邀成员列表 */
-export type MeetingSetInviteesParams = { "meetingid": string; "invitees"?: Array<{ "userid": string } & Record<string,unknown>> }
+export type MeetingSetInviteesParams = { "meetingid": string; "invitees"?: Array<{
+/** 成员账号（UserID）。 */
+"userid": string } & Record<string,JSONValue>> }
+/** 更新会议受邀成员列表的返回值。 */
 export type MeetingSetInviteesResponse = StatusResponse & {  }
 /** 获取会议发起记录 */
-export type MeetingStatisticsGetStartListParams = { "type": 1 | 2; "begin_time": number; "end_time": number; "limit"?: number; "cursor"?: string }
-export type MeetingStatisticsGetStartListResponse = StatusResponse & { "next_cursor"?: string | null; "meeting_list"?: Array<Record<string,JSONValue>> | null }
+export type MeetingStatisticsGetStartListParams = { "type": 1 | 2; "begin_time": number; "end_time": number;
+/** 每页条数。 */
+"limit"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string }
+/** 获取会议发起记录的返回值。 */
+export type MeetingStatisticsGetStartListResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "meeting_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "start_time"?: number } & Record<string,unknown>> | null; "has_more"?: boolean }
 /** 修改预约会议 */
-export type MeetingUpdateParams = { "meetingid": string; "title"?: string; "meeting_start"?: number; "meeting_duration"?: number; "description"?: string; "location"?: string; "invitees"?: { "userid"?: Array<string> } & Record<string,unknown>; "settings"?: { "password"?: string; "enable_waiting_room"?: boolean; "allow_enter_before_host"?: boolean; "enable_enter_mute"?: 0 | 1 | 2; "allow_unmute_self"?: boolean; "mute_all"?: boolean; "allow_external_user"?: boolean; "enable_screen_watermark"?: boolean; "watermark_type"?: number; "auto_record_type"?: "none" | "local" | "cloud"; "attendee_join_auto_record"?: boolean; "enable_host_pause_auto_record"?: boolean; "enable_interpreter"?: boolean; "enable_enroll"?: boolean; "enable_host_key"?: boolean; "host_key"?: string; "hosts"?: { "userid"?: Array<string> } & Record<string,unknown>; "remind_scope"?: number; "ring_users"?: { "userid"?: Array<string> } & Record<string,unknown> } & Record<string,unknown>; "cal_id"?: string; "reminders"?: { "is_repeat"?: 0 | 1; "repeat_type"?: 0 | 1 | 2 | 7; "is_custom_repeat"?: 0 | 1; "repeat_until_type"?: number; "repeat_until_count"?: number; "repeat_until"?: number; "repeat_interval"?: number; "repeat_day_of_week"?: Array<number>; "repeat_day_of_month"?: Array<number>; "remind_before"?: Array<number> } & Record<string,unknown> }
-export type MeetingUpdateResponse = StatusResponse & { "excess_users"?: JSONValue }
+export type MeetingUpdateParams = { "meetingid": string; "title"?: string; "meeting_start"?: number; "meeting_duration"?: number; "description"?: string; "location"?: string; "invitees"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string> } & Record<string,JSONValue>; "settings"?: { "password"?: string; "enable_waiting_room"?: boolean; "allow_enter_before_host"?: boolean; "enable_enter_mute"?: 0 | 1 | 2; "allow_unmute_self"?: boolean; "mute_all"?: boolean; "allow_external_user"?: boolean; "enable_screen_watermark"?: boolean; "watermark_type"?: number; "auto_record_type"?: "none" | "local" | "cloud"; "attendee_join_auto_record"?: boolean; "enable_host_pause_auto_record"?: boolean; "enable_interpreter"?: boolean; "enable_enroll"?: boolean; "enable_host_key"?: boolean; "host_key"?: string; "hosts"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string> } & Record<string,JSONValue>; "remind_scope"?: number; "ring_users"?: {
+/** 成员账号（UserID）。 */
+"userid"?: Array<string> } & Record<string,JSONValue> } & Record<string,JSONValue>; "cal_id"?: string; "reminders"?: { "is_repeat"?: 0 | 1; "repeat_type"?: 0 | 1 | 2 | 7; "is_custom_repeat"?: 0 | 1; "repeat_until_type"?: number; "repeat_until_count"?: number; "repeat_until"?: number; "repeat_interval"?: number; "repeat_day_of_week"?: Array<number>; "repeat_day_of_month"?: Array<number>; "remind_before"?: Array<number> } & Record<string,JSONValue> }
+/** 修改预约会议的返回值。 */
+export type MeetingUpdateResponse = StatusResponse & { "excess_users"?: Array<string> | null }
 /** 查询分配高级功能账号结果 */
 export type MeetingVipBatchAddJobResultParams = { "jobid": string }
-export type MeetingVipBatchAddJobResultResponse = StatusResponse & { "job_result"?: JSONValue }
+/** 查询分配高级功能账号结果的返回值。 */
+export type MeetingVipBatchAddJobResultResponse = StatusResponse & { "job_result"?: { "succ_userid_list"?: Array<string>; "fail_userid_list"?: Array<string> } & Record<string,unknown> | null }
 /** 查询取消高级功能账号结果 */
 export type MeetingVipBatchDelJobResultParams = { "jobid": string }
-export type MeetingVipBatchDelJobResultResponse = StatusResponse & { "job_result"?: JSONValue }
+/** 查询取消高级功能账号结果的返回值。 */
+export type MeetingVipBatchDelJobResultResponse = StatusResponse & { "job_result"?: { "succ_userid_list"?: Array<string>; "fail_userid_list"?: Array<string> } & Record<string,unknown> | null }
 /** 获取高级功能账号列表 */
-export type MeetingVipListParams = { "cursor"?: string; "limit"?: number }
-export type MeetingVipListResponse = StatusResponse & { "has_more"?: JSONValue; "next_cursor"?: JSONValue; "userid_list"?: JSONValue }
+export type MeetingVipListParams = {
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取高级功能账号列表的返回值。 */
+export type MeetingVipListResponse = StatusResponse & { "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "userid_list"?: Array<string> | null }
 /** 分配高级功能账号 */
 export type MeetingVipSubmitBatchAddJobParams = { "userid_list": Array<string> }
-export type MeetingVipSubmitBatchAddJobResponse = StatusResponse & { "jobid"?: JSONValue; "invalid_userid_list"?: JSONValue }
+/** 分配高级功能账号的返回值。 */
+export type MeetingVipSubmitBatchAddJobResponse = StatusResponse & { "jobid"?: string | null; "invalid_userid_list"?: Array<string> | null }
 /** 取消高级功能账号 */
 export type MeetingVipSubmitBatchDelJobParams = { "userid_list": Array<string> }
-export type MeetingVipSubmitBatchDelJobResponse = StatusResponse & { "jobid"?: JSONValue; "invalid_userid_list"?: JSONValue }
+/** 取消高级功能账号的返回值。 */
+export type MeetingVipSubmitBatchDelJobResponse = StatusResponse & { "jobid"?: string | null; "invalid_userid_list"?: Array<string> | null }
 /** 获取实时等候室成员列表 */
-export type MeetingWaitingRoomGetCurrentUserListParams = { "meetingid": string; "limit"?: number; "cursor"?: string }
-export type MeetingWaitingRoomGetCurrentUserListResponse = StatusResponse & { "has_more"?: boolean | null; "next_cursor"?: string | null; "user_list"?: Array<Record<string,JSONValue>> | null }
+export type MeetingWaitingRoomGetCurrentUserListParams = { "meetingid": string;
+/** 每页条数。 */
+"limit"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string }
+/** 获取实时等候室成员列表的返回值。 */
+export type MeetingWaitingRoomGetCurrentUserListResponse = StatusResponse & { "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "user_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "instance_id"?: number; "customer_data"?: string; "tmp_openid"?: string } & Record<string,unknown>> | null }
 /** 获取等候室成员记录 */
-export type MeetingWaitingRoomGetUserListParams = { "meetingid": string; "limit"?: number; "cursor"?: string }
-export type MeetingWaitingRoomGetUserListResponse = StatusResponse & { "has_more"?: boolean | null; "next_cursor"?: string | null; "user_list"?: JSONValue }
+export type MeetingWaitingRoomGetUserListParams = { "meetingid": string;
+/** 每页条数。 */
+"limit"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string }
+/** 获取等候室成员记录的返回值。 */
+export type MeetingWaitingRoomGetUserListResponse = StatusResponse & { "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "user_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "tmp_openid"?: string; "instance_id"?: number; "join_time"?: number | string; "quit_time"?: number | string } & Record<string,unknown>> | null }
 /** 取消网络研讨会 */
 export type MeetingWebinarCancelParams = { "meetingid": string }
+/** 取消网络研讨会的返回值。 */
 export type MeetingWebinarCancelResponse = StatusResponse & {  }
 /** 创建网络研讨会 */
-export type MeetingWebinarCreateParams = { "admin_userid": string; "title": string; "sponsor"?: string; "start_time": string; "end_time": string; "admission_type": 0 | 1 | 2; "hosts"?: Array<{ "userid": string } & Record<string,unknown>>; "password"?: string; "cover_url"?: string; "description"?: string; "enable_guest_invite_link"?: boolean; "media_setting"?: { "enable_enter_mute"?: boolean; "allow_unmute_self"?: boolean; "allow_enter_before_host"?: boolean; "enable_screen_watermark"?: boolean; "watermark_type"?: number; "allow_external_user"?: boolean; "auto_record_type"?: string; "attendee_join_auto_record"?: boolean; "enable_host_pause_auto_record"?: boolean } & Record<string,unknown>; "enable_qa"?: boolean; "sensitive_words"?: Array<string>; "enable_manual_check"?: boolean; "activity_page"?: boolean; "display_number_of_attendees"?: number; "playback_for_audience"?: boolean; "preparation_mode"?: boolean }
+export type MeetingWebinarCreateParams = { "admin_userid": string; "title": string; "sponsor"?: string; "start_time": string; "end_time": string; "admission_type": 0 | 1 | 2; "hosts"?: Array<{
+/** 成员账号（UserID）。 */
+"userid": string } & Record<string,JSONValue>>; "password"?: string; "cover_url"?: string; "description"?: string; "enable_guest_invite_link"?: boolean; "media_setting"?: { "enable_enter_mute"?: boolean; "allow_unmute_self"?: boolean; "allow_enter_before_host"?: boolean; "enable_screen_watermark"?: boolean; "watermark_type"?: number; "allow_external_user"?: boolean; "auto_record_type"?: string; "attendee_join_auto_record"?: boolean; "enable_host_pause_auto_record"?: boolean } & Record<string,JSONValue>; "enable_qa"?: boolean; "sensitive_words"?: Array<string>; "enable_manual_check"?: boolean; "activity_page"?: boolean; "display_number_of_attendees"?: number; "playback_for_audience"?: boolean; "preparation_mode"?: boolean }
+/** 创建网络研讨会的返回值。 */
 export type MeetingWebinarCreateResponse = StatusResponse & { "title"?: string | null; "meetingid"?: string | null; "meeting_code"?: string | null; "start_time"?: string | null; "end_time"?: string | null; "admission_type"?: number | null; "password"?: string | null; "audience_join_link"?: string | null; "guest_join_link"?: string | null; "manual_check_link"?: string | null; "manual_check_password"?: string | null }
 /** 审批网络研讨会报名信息 */
 export type MeetingWebinarEnrollApproveParams = { "meetingid": string; "enroll_id_list": Array<string>; "action": 1 | 2 | 3 }
+/** 审批网络研讨会报名信息的返回值。 */
 export type MeetingWebinarEnrollApproveResponse = StatusResponse & { "handled_count"?: number | null }
 /** 删除网络研讨会报名信息 */
-export type MeetingWebinarEnrollDeleteParams = { "meetingid": string; "enroll_id_list": Array<{ "enroll_id": string } & Record<string,unknown>> }
+export type MeetingWebinarEnrollDeleteParams = { "meetingid": string; "enroll_id_list": Array<{ "enroll_id": string } & Record<string,JSONValue>> }
+/** 删除网络研讨会报名信息的返回值。 */
 export type MeetingWebinarEnrollDeleteResponse = StatusResponse & { "total_count"?: number | null }
 /** 获取网络研讨会报名配置 */
 export type MeetingWebinarEnrollGetConfigParams = { "meetingid": string }
-export type MeetingWebinarEnrollGetConfigResponse = StatusResponse & { "approve_type"?: number | null; "is_collect_question"?: number | null; "no_registration_needed_for_staff"?: boolean | null; "question_list"?: Array<Record<string,JSONValue>> | null }
+/** 获取网络研讨会报名配置的返回值。 */
+export type MeetingWebinarEnrollGetConfigResponse = StatusResponse & { "approve_type"?: number | null; "is_collect_question"?: number | null; "no_registration_needed_for_staff"?: boolean | null; "question_list"?: Array<{ "is_required"?: number; "question_type"?: number; "question_title"?: string; "special_type"?: number; "option_list"?: Array<{ "content"?: string } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 导入网络研讨会报名信息 */
-export type MeetingWebinarEnrollImportParams = { "meetingid": string; "enroll_list": Array<{ "userid"?: string; "area"?: string; "phone_number"?: string; "nick_name"?: string } & Record<string,unknown>> }
-export type MeetingWebinarEnrollImportResponse = StatusResponse & { "total_count"?: number | null; "enroll_list"?: Array<Record<string,JSONValue>> | null }
+export type MeetingWebinarEnrollImportParams = { "meetingid": string; "enroll_list": Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "area"?: string; "phone_number"?: string; "nick_name"?: string } & Record<string,JSONValue>> }
+/** 导入网络研讨会报名信息的返回值。 */
+export type MeetingWebinarEnrollImportResponse = StatusResponse & { "total_count"?: number | null; "enroll_list"?: Array<{ "enroll_id"?: string;
+/** 成员账号（UserID）。 */
+"userid"?: string; "area"?: string; "phone_number"?: string; "nick_name"?: string; "enroll_code"?: string } & Record<string,unknown>> | null }
 /** 获取网络研讨会报名信息 */
-export type MeetingWebinarEnrollListParams = { "meetingid": string; "status"?: 0 | 1 | 2 | 3; "cursor"?: string; "limit"?: number }
-export type MeetingWebinarEnrollListResponse = StatusResponse & { "has_more"?: boolean | null; "next_cursor"?: string | null; "enroll_list"?: Array<Record<string,JSONValue>> | null }
+export type MeetingWebinarEnrollListParams = { "meetingid": string; "status"?: 0 | 1 | 2 | 3;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取网络研讨会报名信息的返回值。 */
+export type MeetingWebinarEnrollListResponse = StatusResponse & { "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "enroll_list"?: Array<{ "enroll_id"?: number | string; "enroll_time"?: string; "enroll_source_type"?: number; "nick_name"?: string; "status"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "tmp_openid"?: string; "enroll_code"?: string; "answer_list"?: Array<{ "answer_content"?: Array<string>; "is_required"?: number; "question_num"?: number; "question_title"?: string; "question_type"?: number; "special_type"?: number } & Record<string,unknown>> } & Record<string,unknown>> | null }
 /** 获取网络研讨会成员报名 ID */
 export type MeetingWebinarEnrollQueryByTmpOpenIdParams = { "meetingid": string; "sorting_rules"?: 1 | 2; "tmp_openid_list": Array<string> }
-export type MeetingWebinarEnrollQueryByTmpOpenIdResponse = StatusResponse & { "enroll_id_list"?: Array<Record<string,JSONValue>> | null }
+/** 获取网络研讨会成员报名 ID的返回值。 */
+export type MeetingWebinarEnrollQueryByTmpOpenIdResponse = StatusResponse & { "enroll_id_list"?: Array<{ "tmp_openid"?: string; "enroll_id"?: string } & Record<string,unknown>> | null }
 /** 修改网络研讨会报名配置 */
-export type MeetingWebinarEnrollSetConfigParams = { "meetingid": string; "approve_type"?: 1 | 2; "is_collect_question"?: 1 | 2; "no_registration_needed_for_staff"?: boolean; "question_list"?: Array<{ "is_required"?: number; "question_type"?: number; "question_title"?: string; "special_type"?: number; "option_list"?: Array<{ "content"?: string } & Record<string,unknown>> } & Record<string,unknown>> }
+export type MeetingWebinarEnrollSetConfigParams = { "meetingid": string; "approve_type"?: 1 | 2; "is_collect_question"?: 1 | 2; "no_registration_needed_for_staff"?: boolean; "question_list"?: Array<{ "is_required"?: number; "question_type"?: number; "question_title"?: string; "special_type"?: number; "option_list"?: Array<{ "content"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue>> }
+/** 修改网络研讨会报名配置的返回值。 */
 export type MeetingWebinarEnrollSetConfigResponse = StatusResponse & { "question_count"?: number | null }
-/** 获取网络研讨会详情。meeting_id 和 meeting_code 至少提供一项。 */
+/** 获取网络研讨会详情。meetingid 和 meeting_code 至少提供一项。 */
 export type MeetingWebinarGetParams = AtLeastOne<{ "meetingid"?: string; "meeting_code"?: string }, "meetingid" | "meeting_code">
-export type MeetingWebinarGetResponse = StatusResponse & { "meetingid"?: string | null; "title"?: JSONValue; "sponsor"?: string | null; "start_time"?: string | null; "end_time"?: string | null; "admission_type"?: number | null; "hosts"?: Array<Record<string,JSONValue>> | null; "password"?: string | null; "cover_url"?: string | null; "description"?: string | null; "enable_guest_invite_link"?: boolean | null; "audience_join_link"?: string | null; "guest_join_link"?: string | null; "media_setting"?: Record<string,JSONValue> | null; "enable_qa"?: boolean | null; "manual_check_link"?: string | null; "manual_check_password"?: string | null; "activity_page"?: boolean | null; "display_number_of_attendees"?: JSONValue; "playback_for_audience"?: boolean | null; "playback_url"?: string | null; "preparation_mode"?: boolean | null; "warm_up_picture"?: string | null; "warm_up_video"?: string | null; "allow_attendees_invite_others"?: boolean | null }
-/** 获取网络研讨会嘉宾列表。meeting_id 和 meeting_code 至少提供一项。 */
+/** 获取网络研讨会详情的返回值。 */
+export type MeetingWebinarGetResponse = StatusResponse & { "meetingid"?: string | null; "title"?: string | null; "sponsor"?: string | null; "start_time"?: string | null; "end_time"?: string | null; "admission_type"?: number | null; "hosts"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>> | null; "password"?: string | null; "cover_url"?: string | null; "description"?: string | null; "enable_guest_invite_link"?: boolean | null; "audience_join_link"?: string | null; "guest_join_link"?: string | null; "media_setting"?: { "allow_unmute_self"?: boolean; "allow_enter_before_host"?: boolean; "enable_screen_watermark"?: boolean; "watermark_type"?: number; "allow_external_user"?: boolean; "auto_record_type"?: string; "attendee_join_auto_record"?: boolean; "enable_host_pause_auto_record"?: boolean; "mute_enable_join"?: boolean } & Record<string,unknown> | null; "enable_qa"?: boolean | null; "manual_check_link"?: string | null; "manual_check_password"?: string | null; "activity_page"?: boolean | null; "display_number_of_attendees"?: number | string | null; "playback_for_audience"?: boolean | null; "playback_url"?: string | null; "preparation_mode"?: boolean | null; "warm_up_picture"?: string | null; "warm_up_video"?: string | null; "allow_attendees_invite_others"?: boolean | null; "subject"?: string; "meeting_code"?: string; "status"?: string }
+/** 获取网络研讨会嘉宾列表。meetingid 和 meeting_code 至少提供一项。 */
 export type MeetingWebinarListGuestParams = AtLeastOne<{ "meetingid"?: string; "meeting_code"?: string }, "meetingid" | "meeting_code">
-export type MeetingWebinarListGuestResponse = StatusResponse & { "guests"?: JSONValue }
+/** 获取网络研讨会嘉宾列表的返回值。 */
+export type MeetingWebinarListGuestResponse = StatusResponse & { "guests"?: Array<{ "guest_type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "area"?: string; "phone_number"?: string; "guest_name"?: string; "email"?: string } & Record<string,unknown>> | null }
 /** 修改网络研讨会 */
-export type MeetingWebinarUpdateParams = { "meetingid": string; "title": string; "sponsor"?: string; "start_time": string; "end_time": string; "admission_type": 0 | 1 | 2; "hosts"?: Array<{ "userid": string } & Record<string,unknown>>; "password"?: string; "cover_url"?: string; "description"?: string; "enable_guest_invite_link"?: boolean; "media_setting"?: { "enable_enter_mute"?: boolean; "allow_unmute_self"?: boolean; "allow_enter_before_host"?: boolean; "enable_screen_watermark"?: boolean; "watermark_type"?: number; "allow_external_user"?: boolean; "auto_record_type"?: string; "attendee_join_auto_record"?: boolean; "enable_host_pause_auto_record"?: boolean } & Record<string,unknown>; "enable_qa"?: boolean; "sensitive_words"?: Array<string>; "enable_manual_check"?: boolean; "activity_page"?: boolean; "display_number_of_attendees"?: number; "playback_for_audience"?: boolean; "preparation_mode"?: boolean }
+export type MeetingWebinarUpdateParams = { "meetingid": string; "title": string; "sponsor"?: string; "start_time": string; "end_time": string; "admission_type": 0 | 1 | 2; "hosts"?: Array<{
+/** 成员账号（UserID）。 */
+"userid": string } & Record<string,JSONValue>>; "password"?: string; "cover_url"?: string; "description"?: string; "enable_guest_invite_link"?: boolean; "media_setting"?: { "enable_enter_mute"?: boolean; "allow_unmute_self"?: boolean; "allow_enter_before_host"?: boolean; "enable_screen_watermark"?: boolean; "watermark_type"?: number; "allow_external_user"?: boolean; "auto_record_type"?: string; "attendee_join_auto_record"?: boolean; "enable_host_pause_auto_record"?: boolean } & Record<string,JSONValue>; "enable_qa"?: boolean; "sensitive_words"?: Array<string>; "enable_manual_check"?: boolean; "activity_page"?: boolean; "display_number_of_attendees"?: number; "playback_for_audience"?: boolean; "preparation_mode"?: boolean }
+/** 修改网络研讨会的返回值。 */
 export type MeetingWebinarUpdateResponse = StatusResponse & {  }
 /** 更新网络研讨会嘉宾列表 */
-export type MeetingWebinarUpdateGuestListParams = { "meetingid": string; "guests": Array<{ "guest_type": 1 | 2; "userid"?: string; "area"?: number; "phone_number"?: string; "guest_name"?: string; "email"?: string } & Record<string,unknown>> }
+export type MeetingWebinarUpdateGuestListParams = { "meetingid": string; "guests": Array<{ "guest_type": 1 | 2;
+/** 成员账号（UserID）。 */
+"userid"?: string; "area"?: number; "phone_number"?: string; "guest_name"?: string; "email"?: string } & Record<string,JSONValue>> }
+/** 更新网络研讨会嘉宾列表的返回值。 */
 export type MeetingWebinarUpdateGuestListResponse = StatusResponse & {  }
 /** 管理网络研讨会暖场配置 */
 export type MeetingWebinarUpdateWarmUpParams = { "meetingid": string; "warm_up_picture"?: string; "warm_up_video"?: string; "allow_attendees_invite_others"?: boolean }
+/** 管理网络研讨会暖场配置的返回值。 */
 export type MeetingWebinarUpdateWarmUpResponse = StatusResponse & {  }
 /** 发起语音电话 */
 export type PstnCcCallParams = { "callee_userid": Array<string> }
-export type PstnCcCallResponse = StatusResponse & { "states"?: JSONValue }
+/** 发起语音电话的返回值。 */
+export type PstnCcCallResponse = StatusResponse & { "states"?: Array<{ "code"?: number; "callid"?: string;
+/** 成员账号（UserID）。 */
+"userid"?: string } & Record<string,unknown>> | null }
 /** 获取接听状态 */
 export type PstnCcGetStatesParams = { "callee_userid": string; "callid": string }
-export type PstnCcGetStatesResponse = StatusResponse & { "istalked"?: JSONValue; "calltime"?: JSONValue; "talktime"?: JSONValue; "reason"?: JSONValue }
+/** 获取接听状态的返回值。 */
+export type PstnCcGetStatesResponse = StatusResponse & { "istalked"?: number | null; "calltime"?: number | null; "talktime"?: number | null; "reason"?: number | null }
 /** 取消订单 */
 export type AdvancedApiCancelOrderParams = { "order_id": string }
+/** 取消订单的返回值。 */
 export type AdvancedApiCancelOrderResponse = StatusResponse & {  }
 /** 为企业下单购买高级接口 */
-export type AdvancedApiCreateOrderParams = { "advanced_api_type"?: 1 | 2; "custom_corpid": string; "buyer_userid": string; "order_type"?: 0 | 1 | 2 | 3; "chat_archive_api"?: { "edition"?: number; "old_edition"?: number; "purchase_count"?: number; "take_effect_time"?: number; "old_edition_info"?: { "begin_time"?: number; "end_time"?: number } & Record<string,unknown>; "target_edition_info"?: { "begin_time"?: number; "end_time"?: number } & Record<string,unknown> } & Record<string,unknown>; "doc_archive_api"?: Record<string,JSONValue> }
-export type AdvancedApiCreateOrderResponse = StatusResponse & { "order_id"?: JSONValue }
+export type AdvancedApiCreateOrderParams = { "advanced_api_type"?: 1 | 2; "custom_corpid": string; "buyer_userid": string; "order_type"?: 0 | 1 | 2 | 3; "chat_archive_api"?: { "edition"?: number; "old_edition"?: number; "purchase_count"?: number; "take_effect_time"?: number; "old_edition_info"?: { "begin_time"?: number; "end_time"?: number } & Record<string,JSONValue>; "target_edition_info"?: { "begin_time"?: number; "end_time"?: number } & Record<string,JSONValue> } & Record<string,JSONValue>; "doc_archive_api"?: Record<string,JSONValue> }
+/** 为企业下单购买高级接口的返回值。 */
+export type AdvancedApiCreateOrderResponse = StatusResponse & { "order_id"?: string | null }
 /** 获取企业已购信息 */
 export type AdvancedApiGetCorpBuyInfoParams = { "advanced_api_type": 1 | 2; "custom_corpid": string }
-export type AdvancedApiGetCorpBuyInfoResponse = StatusResponse & { "chat_archive_api_buy_info"?: JSONValue; "doc_acthive_api_buy_info"?: JSONValue }
+/** 获取企业已购信息的返回值。 */
+export type AdvancedApiGetCorpBuyInfoResponse = StatusResponse & { "chat_archive_api_buy_info"?: { "edition_list"?: Array<{ "edition"?: number; "purchase_count"?: number; "begin_time"?: number; "end_time"?: number } & Record<string,unknown>> } & Record<string,unknown> | null; "doc_acthive_api_buy_info"?: { "edition_list"?: Array<{ "purchase_count"?: number; "begin_time"?: number; "end_time"?: number } & Record<string,unknown>> } & Record<string,unknown> | null; "doc_archive_api_buy_info"?: { "edition_list"?: Array<{ "purchase_count"?: number; "begin_time"?: number; "end_time"?: number } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 获取订单详情 */
 export type AdvancedApiGetOrderParams = { "order_id": string }
-export type AdvancedApiGetOrderResponse = StatusResponse & { "order"?: JSONValue }
+/** 获取订单详情的返回值。 */
+export type AdvancedApiGetOrderResponse = StatusResponse & { "order"?: { "advanced_api_type"?: number; "order_id"?: string; "order_type"?: number; "order_status"?: number; "custom_corpid"?: string; "create_time"?: number; "buyer_userid"?: string; "paid_price"?: number; "chat_archive_api"?: { "edition"?: number; "purchase_count"?: number; "purchase_duration_days"?: number; "take_effect_time"?: number; "end_time"?: number; "original_price"?: number } & Record<string,unknown>; "doc_archive_api"?: { "purchase_count"?: number; "purchase_duration_days"?: number; "take_effect_time"?: number; "end_time"?: number } & Record<string,unknown> } & Record<string,unknown> | null }
 /** 获取订单列表 */
-export type AdvancedApiListOrderParams = { "custom_corpid"?: string; "start_time"?: number; "end_time"?: number; "advanced_api_type": 1 | 2; "cursor"?: string; "limit"?: number }
-export type AdvancedApiListOrderResponse = StatusResponse & { "next_cursor"?: JSONValue; "has_more"?: JSONValue; "order_list"?: JSONValue }
+export type AdvancedApiListOrderParams = { "custom_corpid"?: string; "start_time"?: number; "end_time"?: number; "advanced_api_type": 1 | 2;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取订单列表的返回值。 */
+export type AdvancedApiListOrderResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "has_more"?: number | null; "order_list"?: Array<{ "order_id"?: string; "order_type"?: number; "order_status"?: number; "create_time"?: number } & Record<string,unknown>> | null }
 /** 使用余额支付订单 */
 export type AdvancedApiSubmitPayParams = { "payer_userid": string; "order_id": string }
+/** 使用余额支付订单的返回值。 */
 export type AdvancedApiSubmitPayResponse = StatusResponse & {  }
 /** 批量获取申请单ID */
-export type AdvancedFeatureGetApplyIdListParams = { "business_type": 1 | 2 | 3 | 4; "limit"?: number; "cursor"?: string; "req_type"?: 0 | 1 | 2 }
-export type AdvancedFeatureGetApplyIdListResponse = StatusResponse & { "next_cursor"?: JSONValue; "apply_id_list"?: JSONValue; "has_more"?: JSONValue }
+export type AdvancedFeatureGetApplyIdListParams = { "business_type": 1 | 2 | 3 | 4;
+/** 每页条数。 */
+"limit"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string; "req_type"?: 0 | 1 | 2 }
+/** 批量获取申请单ID的返回值。 */
+export type AdvancedFeatureGetApplyIdListResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "apply_id_list"?: Array<string> | null; "has_more"?: boolean | null }
 /** 获取申请单详细信息 */
 export type AdvancedFeatureGetApprovalInfoParams = { "apply_id": string }
-export type AdvancedFeatureGetApprovalInfoResponse = StatusResponse & { "approval_info"?: JSONValue }
+/** 获取申请单详细信息的返回值。 */
+export type AdvancedFeatureGetApprovalInfoResponse = StatusResponse & { "approval_info"?: { "applicant"?: string; "create_time"?: number; "business_type"?: number; "approval_id"?: string; "apply_id"?: string; "approval_url"?: string; "approval_status"?: number; "approval_type"?: number; "request_reason"?: string } & Record<string,unknown> | null }
 /** 设置审批单审批信息 */
-export type AdvancedFeatureSetApprovalDetailParams = { "approval_id": string; "approval_status": 1 | 2 | 3 | 101; "apply_id": string; "approval_url": string; "process_list"?: { "node_list"?: Array<{ "current_approvers"?: Array<string>; "completed_approvers"?: Array<string>; "node_apv_status"?: number; "node_apv_rel"?: number; "apv_update_time"?: number } & Record<string,unknown>> } & Record<string,unknown> }
+export type AdvancedFeatureSetApprovalDetailParams = { "approval_id": string; "approval_status": 1 | 2 | 3 | 101; "apply_id": string; "approval_url": string; "process_list"?: { "node_list"?: Array<{ "current_approvers"?: Array<string>; "completed_approvers"?: Array<string>; "node_apv_status"?: number; "node_apv_rel"?: number; "apv_update_time"?: number } & Record<string,JSONValue>> } & Record<string,JSONValue> }
+/** 设置审批单审批信息的返回值。 */
 export type AdvancedFeatureSetApprovalDetailResponse = StatusResponse & {  }
 /** 查询电子发票 */
 export type CardInvoiceReimburseGetInvoiceInfoParams = { "card_id": string; "encrypt_code": string }
-export type CardInvoiceReimburseGetInvoiceInfoResponse = StatusResponse & { "card_id"?: JSONValue; "begin_time"?: JSONValue; "end_time"?: JSONValue; "openid"?: JSONValue; "type"?: JSONValue; "payee"?: JSONValue; "detail"?: JSONValue; "user_info"?: JSONValue }
+/** 查询电子发票的返回值。 */
+export type CardInvoiceReimburseGetInvoiceInfoResponse = StatusResponse & { "card_id"?: string | null; "begin_time"?: number | null; "end_time"?: number | null; "openid"?: string | null; "type"?: string | null; "payee"?: string | null; "detail"?: string | null; "user_info"?: { "fee"?: number; "title"?: string; "billing_time"?: number; "billing_no"?: string; "billing_code"?: string; "info"?: Array<{ "name"?: string; "num"?: number; "unit"?: string; "fee"?: number; "price"?: number } & Record<string,unknown>>; "fee_without_tax"?: number; "tax"?: number; "detail"?: string; "pdf_url"?: string; "reimburse_status"?: string; "check_code"?: string } & Record<string,unknown> | null }
 /** 批量查询电子发票 */
-export type CardInvoiceReimburseGetInvoiceInfoBatchParams = { "item_list": Array<{ "card_id": string; "encrypt_code": string } & Record<string,unknown>> }
-export type CardInvoiceReimburseGetInvoiceInfoBatchResponse = StatusResponse & { "item_list"?: JSONValue }
+export type CardInvoiceReimburseGetInvoiceInfoBatchParams = { "item_list": Array<{ "card_id": string; "encrypt_code": string } & Record<string,JSONValue>> }
+/** 批量查询电子发票的返回值。 */
+export type CardInvoiceReimburseGetInvoiceInfoBatchResponse = StatusResponse & { "item_list"?: Array<{ "card_id"?: string; "openid"?: string; "type"?: string; "payee"?: string; "detail"?: string; "user_info"?: { "fee"?: number; "title"?: string; "billing_time"?: number; "billing_no"?: string; "billing_code"?: string; "info"?: Array<{ "name"?: string; "num"?: number; "unit"?: string; "fee"?: number; "price"?: number } & Record<string,unknown>>; "fee_without_tax"?: number; "tax"?: number; "detail"?: string; "pdf_url"?: string; "reimburse_status"?: string; "check_code"?: string; "buyer_number"?: string; "order_id"?: string } & Record<string,unknown>; "begin_time"?: number | string; "end_time"?: number | string } & Record<string,unknown>> | null }
 /** 更新发票状态 */
 export type CardInvoiceReimburseUpdateInvoiceStatusParams = { "card_id": string; "encrypt_code": string; "reimburse_status": string }
+/** 更新发票状态的返回值。 */
 export type CardInvoiceReimburseUpdateInvoiceStatusResponse = StatusResponse & {  }
 /** 批量更新发票状态 */
-export type CardInvoiceReimburseUpdateStatusBatchParams = { "openid": string; "reimburse_status": string; "invoice_list": Array<{ "card_id": string; "encrypt_code": string } & Record<string,unknown>> }
+export type CardInvoiceReimburseUpdateStatusBatchParams = { "openid": string; "reimburse_status": string; "invoice_list": Array<{ "card_id": string; "encrypt_code": string } & Record<string,JSONValue>> }
+/** 批量更新发票状态的返回值。 */
 export type CardInvoiceReimburseUpdateStatusBatchResponse = StatusResponse & {  }
 /** 获取对外收款记录 */
-export type ExternalPayGetBillListParams = { "begin_time": number; "end_time": number; "payee_userid"?: string; "cursor"?: string; "limit"?: number }
-export type ExternalPayGetBillListResponse = StatusResponse & { "next_cursor"?: JSONValue; "bill_list"?: JSONValue }
+export type ExternalPayGetBillListParams = { "begin_time": number; "end_time": number; "payee_userid"?: string;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取对外收款记录的返回值。 */
+export type ExternalPayGetBillListResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "bill_list"?: Array<{ "transaction_id"?: string; "bill_type"?: number; "trade_state"?: number; "pay_time"?: number; "out_trade_no"?: string; "out_refund_no"?: string; "external_userid"?: string; "total_fee"?: number; "payee_userid"?: string; "payment_type"?: number; "mch_id"?: string; "remark"?: string; "commodity_list"?: Array<{ "description"?: string; "amount"?: number } & Record<string,unknown>>; "total_refund_fee"?: number; "refund_list"?: Array<{ "out_refund_no"?: string; "refund_userid"?: string; "refund_comment"?: string; "refund_reqtime"?: number; "refund_status"?: number; "refund_fee"?: number } & Record<string,unknown>>; "contact_info"?: { "name"?: string; "phone"?: string; "address"?: string } & Record<string,unknown>; "miniprogram_info"?: { "appid"?: string; "name"?: string } & Record<string,unknown> } & Record<string,unknown>> | null }
 /** 获取资金流水 */
-export type ExternalPayGetFundFlowParams = { "begin_time": number; "end_time": number; "mch_id"?: string; "cursor"?: string; "limit"?: number }
-export type ExternalPayGetFundFlowResponse = StatusResponse & { "next_cursor"?: JSONValue; "fund_flow_list"?: JSONValue }
+export type ExternalPayGetFundFlowParams = { "begin_time": number; "end_time": number; "mch_id"?: string;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取资金流水的返回值。 */
+export type ExternalPayGetFundFlowResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "fund_flow_list"?: Array<{ "timestamp"?: number; "request_no"?: string; "transaction_type"?: number; "fund_flow_type"?: number; "transaction_amount"?: number; "account_balance"?: number; "out_trade_no"?: string; "mch_id"?: string; "operator_userid"?: string; "group_list"?: Array<{ "group_name"?: string } & Record<string,unknown>>; "remark"?: string } & Record<string,unknown>> | null }
 /** 获取收款项目的商户单号 */
 export type ExternalPayGetPaymentInfoParams = { "payment_id": string }
-export type ExternalPayGetPaymentInfoResponse = StatusResponse & { "bill_list"?: JSONValue }
+/** 获取收款项目的商户单号的返回值。 */
+export type ExternalPayGetPaymentInfoResponse = StatusResponse & { "bill_list"?: Array<{ "out_trade_no"?: string } & Record<string,unknown>> | null; "out_trade_no_list"?: Array<string> }
 /** 查询商户号详情 */
 export type ExternalPayGetMerchantParams = { "mch_id": string }
-export type ExternalPayGetMerchantResponse = StatusResponse & { "bind_status"?: JSONValue; "mch_id"?: JSONValue; "merchant_name"?: JSONValue; "allow_use_scope"?: JSONValue }
+/** 查询商户号详情的返回值。 */
+export type ExternalPayGetMerchantResponse = StatusResponse & { "bind_status"?: number | null; "mch_id"?: string | null; "merchant_name"?: string | null; "allow_use_scope"?: { "user"?: Array<string>; "partyid"?: Array<number | string>; "tagid"?: Array<number | string> } & Record<string,unknown> | null }
 /** 设置商户号使用范围 */
-export type ExternalPaySetMchUseScopeParams = { "mch_id": string; "allow_use_scope": { "user"?: Array<string>; "partyid"?: Array<number>; "tagid"?: Array<number> } & Record<string,unknown> }
+export type ExternalPaySetMchUseScopeParams = { "mch_id": string; "allow_use_scope": { "user"?: Array<string>; "partyid"?: Array<number>; "tagid"?: Array<number> } & Record<string,JSONValue> }
+/** 设置商户号使用范围的返回值。 */
 export type ExternalPaySetMchUseScopeResponse = StatusResponse & {  }
 /** 激活账号 */
-export type LicenseActiveAccountParams = { "active_code": string; "corpid": string; "userid": string }
+export type LicenseActiveAccountParams = { "active_code": string; "corpid": string;
+/** 成员账号（UserID）。 */
+"userid": string }
+/** 激活账号的返回值。 */
 export type LicenseActiveAccountResponse = StatusResponse & {  }
 /** 指定账号类型激活 */
-export type LicenseActiveAccountByTypeParams = { "type": 1 | 2; "corpid": string; "userid": string }
+export type LicenseActiveAccountByTypeParams = { "type": 1 | 2; "corpid": string;
+/** 成员账号（UserID）。 */
+"userid": string }
+/** 指定账号类型激活的返回值。 */
 export type LicenseActiveAccountByTypeResponse = StatusResponse & {  }
 /** 批量激活账号 */
-export type LicenseBatchActiveAccountParams = { "corpid": string; "active_list": Array<{ "active_code": string; "userid": string } & Record<string,unknown>> }
-export type LicenseBatchActiveAccountResponse = StatusResponse & { "active_result"?: JSONValue }
+export type LicenseBatchActiveAccountParams = { "corpid": string; "active_list": Array<{ "active_code": string;
+/** 成员账号（UserID）。 */
+"userid": string } & Record<string,JSONValue>> }
+/** 批量激活账号的返回值。 */
+export type LicenseBatchActiveAccountResponse = StatusResponse & { "active_result"?: Array<{ "active_code"?: string;
+/** 成员账号（UserID）。 */
+"userid"?: string; "errcode"?: number } & Record<string,unknown>> | null }
 /** 批量获取激活码详情 */
 export type LicenseBatchGetActiveInfoByCodeParams = { "corpid": string; "active_code_list": Array<string> }
-export type LicenseBatchGetActiveInfoByCodeResponse = StatusResponse & { "active_info_list"?: JSONValue; "invalid_active_code_list"?: JSONValue }
+/** 批量获取激活码详情的返回值。 */
+export type LicenseBatchGetActiveInfoByCodeResponse = StatusResponse & { "active_info_list"?: Array<{ "active_code"?: string; "type"?: number; "status"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "create_time"?: number; "active_time"?: number; "expire_time"?: number; "merge_info"?: { "to_active_code"?: string; "from_active_code"?: string } & Record<string,unknown>; "share_info"?: { "to_corpid"?: string; "from_corpid"?: string } & Record<string,unknown> } & Record<string,unknown>> | null; "invalid_active_code_list"?: Array<string> | null }
 /** 分配激活码给下游/下级企业 */
-export type LicenseBatchShareActiveCodeParams = { "from_corpid": string; "to_corpid": string; "share_list": Array<{ "active_code": string } & Record<string,unknown>>; "corp_link_type"?: 0 | 1 }
-export type LicenseBatchShareActiveCodeResponse = StatusResponse & { "share_result"?: JSONValue }
+export type LicenseBatchShareActiveCodeParams = { "from_corpid": string; "to_corpid": string; "share_list": Array<{ "active_code": string } & Record<string,JSONValue>>; "corp_link_type"?: 0 | 1 }
+/** 分配激活码给下游/下级企业的返回值。 */
+export type LicenseBatchShareActiveCodeResponse = StatusResponse & { "share_result"?: Array<{ "active_code"?: string; "errcode"?: number; "errmsg"?: string } & Record<string,unknown>> | null }
 /** 账号继承 */
-export type LicenseBatchTransferLicenseParams = { "corpid": string; "transfer_list": Array<{ "handover_userid": string; "takeover_userid": string } & Record<string,unknown>> }
-export type LicenseBatchTransferLicenseResponse = StatusResponse & { "transfer_result"?: JSONValue }
+export type LicenseBatchTransferLicenseParams = { "corpid": string; "transfer_list": Array<{ "handover_userid": string; "takeover_userid": string } & Record<string,JSONValue>> }
+/** 账号继承的返回值。 */
+export type LicenseBatchTransferLicenseResponse = StatusResponse & { "transfer_result"?: Array<{ "handover_userid"?: string; "takeover_userid"?: string; "errcode"?: number } & Record<string,unknown>> | null }
 /** 取消订单 */
 export type LicenseCancelOrderParams = { "order_id": string; "corpid"?: string }
+/** 取消订单的返回值。 */
 export type LicenseCancelOrderResponse = StatusResponse & {  }
 /** 下单购买账号 */
-export type LicenseCreateNewOrderParams = { "corpid": string; "buyer_userid": string; "account_count": { "base_count"?: number; "external_contact_count"?: number } & Record<string,unknown>; "account_duration": { "months"?: number; "days"?: number } & Record<string,unknown> }
-export type LicenseCreateNewOrderResponse = StatusResponse & { "order_id"?: JSONValue }
+export type LicenseCreateNewOrderParams = { "corpid": string; "buyer_userid": string; "account_count": { "base_count"?: number; "external_contact_count"?: number } & Record<string,JSONValue>; "account_duration": { "months"?: number; "days"?: number } & Record<string,JSONValue> }
+/** 下单购买账号的返回值。 */
+export type LicenseCreateNewOrderResponse = StatusResponse & { "order_id"?: string | null }
 /** 创建多企业新购任务 */
-export type LicenseCreateNewOrderJobParams = { "buy_list": Array<{ "corpid"?: string; "account_count"?: { "base_count"?: number; "external_contact_count"?: number } & Record<string,unknown>; "account_duration"?: { "months"?: number; "days"?: number } & Record<string,unknown>; "auto_active_status"?: number } & Record<string,unknown>>; "jobid"?: string }
-export type LicenseCreateNewOrderJobResponse = StatusResponse & { "jobid"?: JSONValue; "invalid_list"?: JSONValue }
+export type LicenseCreateNewOrderJobParams = { "buy_list": Array<{ "corpid"?: string; "account_count"?: { "base_count"?: number; "external_contact_count"?: number } & Record<string,JSONValue>; "account_duration"?: { "months"?: number; "days"?: number } & Record<string,JSONValue>; "auto_active_status"?: number } & Record<string,JSONValue>>; "jobid"?: string }
+/** 创建多企业新购任务的返回值。 */
+export type LicenseCreateNewOrderJobResponse = StatusResponse & { "jobid"?: string | null; "invalid_list"?: Array<{ "corpid"?: string; "errcode"?: number; "errmsg"?: string } & Record<string,unknown>> | null }
 /** 创建续期任务 */
-export type LicenseCreateRenewOrderJobParams = { "corpid": string; "account_list": Array<{ "userid": string; "type": 1 | 2 } & Record<string,unknown>>; "jobid"?: string }
-export type LicenseCreateRenewOrderJobResponse = StatusResponse & { "jobid"?: JSONValue; "invalid_account_list"?: JSONValue }
+export type LicenseCreateRenewOrderJobParams = { "corpid": string; "account_list": Array<{
+/** 成员账号（UserID）。 */
+"userid": string; "type": 1 | 2 } & Record<string,JSONValue>>; "jobid"?: string }
+/** 创建续期任务的返回值。 */
+export type LicenseCreateRenewOrderJobResponse = StatusResponse & { "jobid"?: string | null; "invalid_account_list"?: Array<{ "errcode"?: number; "errmsg"?: string;
+/** 成员账号（UserID）。 */
+"userid"?: string; "type"?: number } & Record<string,unknown>> | null }
 /** 获取激活码详情 */
 export type LicenseGetActiveInfoByCodeParams = { "corpid": string; "active_code": string }
-export type LicenseGetActiveInfoByCodeResponse = StatusResponse & { "active_info"?: JSONValue }
+/** 获取激活码详情的返回值。 */
+export type LicenseGetActiveInfoByCodeResponse = StatusResponse & { "active_info"?: { "active_code"?: string; "type"?: number; "status"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "create_time"?: number; "active_time"?: number; "expire_time"?: number; "merge_info"?: { "to_active_code"?: string; "from_active_code"?: string } & Record<string,unknown>; "share_info"?: { "to_corpid"?: string; "from_corpid"?: string } & Record<string,unknown> } & Record<string,unknown> | null }
 /** 获取成员的激活详情 */
-export type LicenseGetActiveInfoByUserParams = { "corpid": string; "userid": string }
-export type LicenseGetActiveInfoByUserResponse = StatusResponse & { "active_status"?: JSONValue; "active_info_list"?: JSONValue }
+export type LicenseGetActiveInfoByUserParams = { "corpid": string;
+/** 成员账号（UserID）。 */
+"userid": string }
+/** 获取成员的激活详情的返回值。 */
+export type LicenseGetActiveInfoByUserResponse = StatusResponse & { "active_status"?: number | null; "active_info_list"?: Array<{ "active_code"?: string; "type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "active_time"?: number; "expire_time"?: number } & Record<string,unknown>> | null }
 /** 获取应用的接口许可状态 */
 export type LicenseGetAppLicenseInfoParams = { "corpid": string; "suite_id": string; "appid"?: number }
-export type LicenseGetAppLicenseInfoResponse = StatusResponse & { "license_status"?: JSONValue; "trail_info"?: JSONValue; "license_check_time"?: JSONValue }
+/** 获取应用的接口许可状态的返回值。 */
+export type LicenseGetAppLicenseInfoResponse = StatusResponse & { "license_status"?: number | null; "trail_info"?: { "start_time"?: number; "end_time"?: number } & Record<string,unknown> | null; "license_check_time"?: number | null }
 /** 查询企业的许可自动激活状态 */
 export type LicenseGetAutoActiveStatusParams = { "corpid": string }
-export type LicenseGetAutoActiveStatusResponse = StatusResponse & { "auto_active_status"?: JSONValue }
+/** 查询企业的许可自动激活状态的返回值。 */
+export type LicenseGetAutoActiveStatusResponse = StatusResponse & { "auto_active_status"?: number | null }
 /** 获取订单详情 */
 export type LicenseGetOrderParams = { "order_id": string }
-export type LicenseGetOrderResponse = StatusResponse & { "order"?: JSONValue }
+/** 获取订单详情的返回值。 */
+export type LicenseGetOrderResponse = StatusResponse & { "order"?: { "order_id"?: string; "order_type"?: number; "order_status"?: number; "corpid"?: string; "price"?: number; "account_count"?: { "base_count"?: number; "external_contact_count"?: number } & Record<string,unknown>; "account_duration"?: { "months"?: number; "days"?: number; "new_expire_time"?: number } & Record<string,unknown>; "create_time"?: number; "pay_time"?: number } & Record<string,unknown> | null }
 /** 获取多企业订单详情 */
-export type LicenseGetUnionOrderParams = { "order_id": string; "limit"?: number; "cursor"?: string }
-export type LicenseGetUnionOrderResponse = StatusResponse & { "order"?: JSONValue; "has_more"?: JSONValue; "next_cursor"?: JSONValue; "buy_list"?: JSONValue }
+export type LicenseGetUnionOrderParams = { "order_id": string;
+/** 每页条数。 */
+"limit"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string }
+/** 获取多企业订单详情的返回值。 */
+export type LicenseGetUnionOrderResponse = StatusResponse & { "order"?: { "order_id"?: string; "order_type"?: number; "order_status"?: number; "price"?: number; "create_time"?: number; "pay_time"?: number } & Record<string,unknown> | null; "has_more"?: number | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "buy_list"?: Array<{ "sub_order_id"?: string; "corpid"?: string; "account_count"?: { "base_count"?: number; "external_contact_count"?: number } & Record<string,unknown>; "account_duration"?: { "months"?: number; "days"?: number } & Record<string,unknown> } & Record<string,unknown>> | null }
 /** 获取企业的账号列表 */
-export type LicenseListActivedAccountParams = { "corpid": string; "limit"?: number; "cursor"?: string }
-export type LicenseListActivedAccountResponse = StatusResponse & { "next_cursor"?: JSONValue; "has_more"?: JSONValue; "account_list"?: JSONValue }
+export type LicenseListActivedAccountParams = { "corpid": string;
+/** 每页条数。 */
+"limit"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string }
+/** 获取企业的账号列表的返回值。 */
+export type LicenseListActivedAccountResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "has_more"?: number | null; "account_list"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "type"?: number; "expire_time"?: number; "active_time"?: number } & Record<string,unknown>> | null }
 /** 获取订单列表 */
-export type LicenseListOrderParams = { "corpid"?: string; "start_time"?: number; "end_time"?: number; "cursor"?: string; "limit"?: number }
-export type LicenseListOrderResponse = StatusResponse & { "next_cursor"?: JSONValue; "has_more"?: JSONValue; "order_list"?: JSONValue }
+export type LicenseListOrderParams = { "corpid"?: string; "start_time"?: number; "end_time"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取订单列表的返回值。 */
+export type LicenseListOrderResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "has_more"?: number | null; "order_list"?: Array<{ "order_id"?: string; "order_type"?: number } & Record<string,unknown>> | null }
 /** 获取订单中的账号列表 */
-export type LicenseListOrderAccountParams = { "order_id": string; "limit"?: number; "cursor"?: string }
-export type LicenseListOrderAccountResponse = StatusResponse & { "next_cursor"?: JSONValue; "has_more"?: JSONValue; "account_list"?: JSONValue }
+export type LicenseListOrderAccountParams = { "order_id": string;
+/** 每页条数。 */
+"limit"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string }
+/** 获取订单中的账号列表的返回值。 */
+export type LicenseListOrderAccountResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "has_more"?: number | null; "account_list"?: Array<{ "active_code"?: string;
+/** 成员账号（UserID）。 */
+"userid"?: string; "type"?: number } & Record<string,unknown>> | null }
 /** 获取多企业新购订单提交结果 */
 export type LicenseNewOrderJobResultParams = { "jobid": string }
-export type LicenseNewOrderJobResultResponse = StatusResponse & { "status"?: JSONValue; "order_id"?: JSONValue; "fail_list"?: JSONValue }
+/** 获取多企业新购订单提交结果的返回值。 */
+export type LicenseNewOrderJobResultResponse = StatusResponse & { "status"?: number | null; "order_id"?: string | null; "fail_list"?: Array<{ "corpid"?: string; "errcode"?: number; "errmsg"?: string } & Record<string,unknown>> | null }
 /** 获取订单支付结果 */
 export type LicensePayJobResultParams = { "jobid": string }
-export type LicensePayJobResultResponse = StatusResponse & { "status"?: JSONValue; "pay_job_result"?: JSONValue }
+/** 获取订单支付结果的返回值。 */
+export type LicensePayJobResultResponse = StatusResponse & { "status"?: number | null; "pay_job_result"?: { "errcode"?: number; "errmsg"?: string; "fail_corp_list"?: Array<{ "corpid"?: string; "errcode"?: number; "errmsg"?: string } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 设置企业的许可自动激活状态 */
 export type LicenseSetAutoActiveStatusParams = { "corpid": string; "auto_active_status": 0 | 1 }
+/** 设置企业的许可自动激活状态的返回值。 */
 export type LicenseSetAutoActiveStatusResponse = StatusResponse & {  }
 /** 提交多企业新购订单 */
 export type LicenseSubmitNewOrderJobParams = { "jobid": string; "buyer_userid": string }
+/** 提交多企业新购订单的返回值。 */
 export type LicenseSubmitNewOrderJobResponse = StatusResponse & {  }
 /** 提交续期订单 */
-export type LicenseSubmitOrderJobParams = { "jobid": string; "buyer_userid": string; "account_duration": { "months"?: number; "days"?: number } & Record<string,unknown> }
-export type LicenseSubmitOrderJobResponse = StatusResponse & { "order_id"?: JSONValue }
+export type LicenseSubmitOrderJobParams = { "jobid": string; "buyer_userid": string; "account_duration": { "months"?: number; "days"?: number } & Record<string,JSONValue> }
+/** 提交续期订单的返回值。 */
+export type LicenseSubmitOrderJobResponse = StatusResponse & { "order_id"?: string | null }
 /** 提交余额支付订单任务 */
 export type LicenseSubmitPayJobParams = { "payer_userid": string; "order_id": string }
-export type LicenseSubmitPayJobResponse = StatusResponse & { "jobid"?: JSONValue }
+/** 提交余额支付订单任务的返回值。 */
+export type LicenseSubmitPayJobResponse = StatusResponse & { "jobid"?: string | null }
 /** 民生优惠条件查询 */
 export type LicenseSupportPolicyQueryParams = { "corpid": string }
-export type LicenseSupportPolicyQueryResponse = StatusResponse & { "query_result"?: JSONValue; "unsatisfied_reason"?: JSONValue }
+/** 民生优惠条件查询的返回值。 */
+export type LicenseSupportPolicyQueryResponse = StatusResponse & { "query_result"?: number | null; "unsatisfied_reason"?: Array<number> | null }
 /** 提交创建对外收款账户的申请单 */
-export type MiniAppPayApplyMchParams = { "out_request_no": string; "organization_type": number; "business_license_info": { "cert_type"?: number; "business_license_copy_open_wx_pay_media_id"?: string; "business_license_number"?: string; "merchant_name"?: string; "legal_person"?: string; "company_address"?: string; "business_time_begin_time"?: string; "business_time_end_time"?: string } & Record<string,unknown>; "finance_institution_info"?: { "finance_type"?: string; "finance_license_pics_open_wx_pay_media_id"?: Array<string> } & Record<string,unknown>; "merchant_short_name": string; "id_card_info": { "id_card_copy_open_wx_pay_media_id"?: string; "id_card_national_open_wx_pay_media_id"?: string; "id_card_name"?: string; "id_card_number"?: string; "id_card_address"?: string; "id_card_valid_time_begin"?: string; "id_card_valid_time"?: string; "id_doc_type"?: number } & Record<string,unknown>; "owner"?: boolean; "ubo_info"?: { "id_card_copy_open_wx_pay_media_id"?: string; "id_card_national_open_wx_pay_media_id"?: string; "id_card_name"?: string; "id_card_number"?: string; "id_card_address"?: string; "id_card_valid_time_begin"?: string; "id_card_valid_time"?: string; "id_doc_type"?: number } & Record<string,unknown>; "contact_info": { "contact_type"?: string; "contact_info"?: { "id_card_copy_open_wx_pay_media_id"?: string; "id_card_national_open_wx_pay_media_id"?: string; "id_card_name"?: string; "id_card_number"?: string; "id_card_address"?: string; "id_card_valid_time_begin"?: string; "id_card_valid_time"?: string; "id_doc_type"?: number } & Record<string,unknown>; "business_authorization_letter_open_wx_pay_media_id"?: string; "mobile_phone"?: string; "contact_email"?: string } & Record<string,unknown>; "account_info": { "bank_account_type"?: number; "account_bank"?: string; "account_name"?: string; "bank_address_code"?: string; "bank_name"?: string; "account_number"?: string; "bank_card_supplement"?: { "settlement_certificate_open_wx_pay_media_id"?: string; "relationship_certificate_open_wx_pay_media_id"?: string; "other_certificate_open_wx_pay_media_id"?: Array<string> } & Record<string,unknown> } & Record<string,unknown>; "sales_scene_info": { "type"?: number; "store_url"?: string; "store_pic_open_wx_pay_media_id"?: string; "address_code"?: string; "offline_address"?: string; "entrance_pic_open_wx_pay_media_id"?: string; "indoor_pic_open_wx_pay_media_id"?: string } & Record<string,unknown>; "business_id": number; "qualifications"?: { "id"?: Array<string> } & Record<string,unknown>; "business_addition_pics"?: { "id"?: Array<string> } & Record<string,unknown>; "userid": string }
-export type MiniAppPayApplyMchResponse = StatusResponse & { "error_description"?: JSONValue }
+export type MiniAppPayApplyMchParams = { "out_request_no": string; "organization_type": number; "business_license_info": { "cert_type"?: number; "business_license_copy_open_wx_pay_media_id"?: string; "business_license_number"?: string; "merchant_name"?: string; "legal_person"?: string; "company_address"?: string; "business_time_begin_time"?: string; "business_time_end_time"?: string } & Record<string,JSONValue>; "finance_institution_info"?: { "finance_type"?: string; "finance_license_pics_open_wx_pay_media_id"?: Array<string> } & Record<string,JSONValue>; "merchant_short_name": string; "id_card_info": { "id_card_copy_open_wx_pay_media_id"?: string; "id_card_national_open_wx_pay_media_id"?: string; "id_card_name"?: string; "id_card_number"?: string; "id_card_address"?: string; "id_card_valid_time_begin"?: string; "id_card_valid_time"?: string; "id_doc_type"?: number } & Record<string,JSONValue>; "owner"?: boolean; "ubo_info"?: { "id_card_copy_open_wx_pay_media_id"?: string; "id_card_national_open_wx_pay_media_id"?: string; "id_card_name"?: string; "id_card_number"?: string; "id_card_address"?: string; "id_card_valid_time_begin"?: string; "id_card_valid_time"?: string; "id_doc_type"?: number } & Record<string,JSONValue>; "contact_info": { "contact_type"?: string; "contact_info"?: { "id_card_copy_open_wx_pay_media_id"?: string; "id_card_national_open_wx_pay_media_id"?: string; "id_card_name"?: string; "id_card_number"?: string; "id_card_address"?: string; "id_card_valid_time_begin"?: string; "id_card_valid_time"?: string; "id_doc_type"?: number } & Record<string,JSONValue>; "business_authorization_letter_open_wx_pay_media_id"?: string; "mobile_phone"?: string; "contact_email"?: string } & Record<string,JSONValue>; "account_info": { "bank_account_type"?: number; "account_bank"?: string; "account_name"?: string; "bank_address_code"?: string; "bank_name"?: string; "account_number"?: string; "bank_card_supplement"?: { "settlement_certificate_open_wx_pay_media_id"?: string; "relationship_certificate_open_wx_pay_media_id"?: string; "other_certificate_open_wx_pay_media_id"?: Array<string> } & Record<string,JSONValue> } & Record<string,JSONValue>; "sales_scene_info": { "type"?: number; "store_url"?: string; "store_pic_open_wx_pay_media_id"?: string; "address_code"?: string; "offline_address"?: string; "entrance_pic_open_wx_pay_media_id"?: string; "indoor_pic_open_wx_pay_media_id"?: string } & Record<string,JSONValue>; "business_id": number; "qualifications"?: { "id"?: Array<string> } & Record<string,JSONValue>; "business_addition_pics"?: { "id"?: Array<string> } & Record<string,JSONValue>;
+/** 成员账号（UserID）。 */
+"userid": string }
+/** 提交创建对外收款账户的申请单的返回值。 */
+export type MiniAppPayApplyMchResponse = StatusResponse & { "error_description"?: string | null }
 /** 关闭订单 */
 export type MiniAppPayCloseOrderParams = { "mchid": string; "out_trade_no": string }
+/** 关闭订单的返回值。 */
 export type MiniAppPayCloseOrderResponse = StatusResponse & {  }
 /** 小程序下单 */
-export type MiniAppPayCreateOrderParams = { "appid": string; "mchid": string; "out_trade_no": string; "description": string; "scenekey"?: string; "amount": { "total": number; "currency": "CNY" } & Record<string,unknown>; "payer": { "openid": string } & Record<string,unknown>; "time_expire"?: string; "attach"?: string; "goods_tag"?: string; "scene_info"?: { "payer_client_ip": string; "device_id"?: string; "store_info"?: { "id": string; "name"?: string; "area_code"?: string; "address"?: string } & Record<string,unknown> } & Record<string,unknown>; "detail"?: { "cost_price"?: number; "invoice_id"?: string; "goods_detail"?: Array<{ "merchant_goods_id": string; "wechatpay_goods_id"?: string; "goods_name"?: string; "quantity": number; "unit_price": number } & Record<string,unknown>> } & Record<string,unknown> }
-export type MiniAppPayCreateOrderResponse = StatusResponse & { "prepay_id"?: JSONValue }
+export type MiniAppPayCreateOrderParams = { "appid": string; "mchid": string; "out_trade_no": string; "description": string; "scenekey"?: string; "amount": { "total": number; "currency": "CNY" } & Record<string,JSONValue>; "payer": {
+/** 最短 1 个字符，最长 128 个字符。 */
+"openid": string } & Record<string,JSONValue>; "time_expire"?: string; "attach"?: string; "goods_tag"?: string; "scene_info"?: {
+/** 最短 1 个字符，最长 45 个字符。 */
+"payer_client_ip": string; "device_id"?: string; "store_info"?: {
+/** 最短 1 个字符，最长 32 个字符。 */
+"id": string; "name"?: string; "area_code"?: string; "address"?: string } & Record<string,JSONValue> } & Record<string,JSONValue>; "detail"?: { "cost_price"?: number; "invoice_id"?: string; "goods_detail"?: Array<{ "merchant_goods_id": string; "wechatpay_goods_id"?: string; "goods_name"?: string; "quantity": number; "unit_price": number } & Record<string,JSONValue>> } & Record<string,JSONValue> }
+/** 小程序下单的返回值。 */
+export type MiniAppPayCreateOrderResponse = StatusResponse & { "prepay_id"?: string | null }
 /** 查询申请单状态 */
 export type MiniAppPayGetApplymentStatusParams = { "out_request_no": string }
-export type MiniAppPayGetApplymentStatusResponse = StatusResponse & { "status"?: JSONValue; "apply_state"?: JSONValue; "real_sign_state"?: JSONValue; "reject_reason"?: JSONValue }
+/** 查询申请单状态的返回值。 */
+export type MiniAppPayGetApplymentStatusResponse = StatusResponse & { "status"?: { "applyment_state"?: string; "applyment_state_desc"?: string; "sign_state"?: string; "sign_url"?: string; "sub_mchid"?: string; "audit_detail"?: Array<{ "param_name"?: string; "reject_reason"?: string } & Record<string,unknown>>; "account_validation"?: { "account_name"?: string; "account_no"?: string; "pay_amount"?: number; "destination_account_number"?: string; "destination_account_name"?: string; "destination_account_bank"?: string; "city"?: string; "remark"?: string; "deadline"?: string } & Record<string,unknown>; "legal_validation_url"?: string } & Record<string,unknown> | null; "apply_state"?: number | null; "real_sign_state"?: number | null; "reject_reason"?: string | null }
 /** 交易账单申请 */
 export type MiniAppPayGetBillParams = { "bill_date": string; "mchid": string; "bill_type"?: "ALL" | "SUCCESS" | "REFUND"; "tar_type"?: "GZIP" }
-export type MiniAppPayGetBillResponse = StatusResponse & { "download_url"?: JSONValue; "hash_type"?: JSONValue; "hash_value"?: JSONValue; "auth"?: JSONValue }
+/** 交易账单申请的返回值。 */
+export type MiniAppPayGetBillResponse = StatusResponse & { "download_url"?: string | null; "hash_type"?: string | null; "hash_value"?: string | null; "auth"?: string | null }
 /** 查询订单 */
 export type MiniAppPayGetOrderParams = { "mchid": string; "out_trade_no": string }
-export type MiniAppPayGetOrderResponse = StatusResponse & { "mchid"?: JSONValue; "out_trade_no"?: JSONValue; "trade_state"?: JSONValue; "trade_state_desc"?: JSONValue; "payer"?: JSONValue; "transaction_id"?: JSONValue }
+/** 查询订单的返回值。 */
+export type MiniAppPayGetOrderResponse = StatusResponse & { "mchid"?: string | null; "out_trade_no"?: string | null; "trade_state"?: string | null; "trade_state_desc"?: string | null; "payer"?: { "openid"?: string } & Record<string,unknown> | null; "transaction_id"?: string | null }
 /** 查询退款 */
-export type MiniAppPayGetRefundDetailParams = { "mchid": string; "out_refund_no": string }
-export type MiniAppPayGetRefundDetailResponse = StatusResponse & { "out_refund_no"?: JSONValue; "out_trade_no"?: JSONValue; "channel"?: JSONValue; "user_received_account"?: JSONValue; "success_time"?: JSONValue; "create_time"?: JSONValue; "status"?: JSONValue; "amount"?: Record<string,JSONValue> | null }
+export type MiniAppPayGetRefundDetailParams = { "mchid": string;
+/** 最短 1 个字符，最长 64 个字符。 */
+"out_refund_no": string }
+/** 查询退款的返回值。 */
+export type MiniAppPayGetRefundDetailResponse = StatusResponse & { "out_refund_no"?: string | null; "out_trade_no"?: string | null; "channel"?: string | null; "user_received_account"?: string | null; "success_time"?: string | null; "create_time"?: string | null; "status"?: string | null; "amount"?: { "refund"?: number; "payer_refund"?: number; "discount_refund"?: number; "currency"?: string } & Record<string,unknown> | null }
 /** 获取支付签名 */
-export type MiniAppPayGetSignParams = { "appid": string; "prepay_id": string; "sign_type"?: "RSA"; "nonce": string; "timestamp": number }
-export type MiniAppPayGetSignResponse = StatusResponse & { "pay_sign"?: JSONValue }
+export type MiniAppPayGetSignParams = { "appid": string;
+/** 最短 1 个字符，最长 128 个字符。 */
+"prepay_id": string; "sign_type"?: "RSA"; "nonce": string; "timestamp": number }
+/** 获取支付签名的返回值。 */
+export type MiniAppPayGetSignResponse = StatusResponse & { "pay_sign"?: string | null }
 /** 申请退款 */
-export type MiniAppPayRefundParams = { "mchid": string; "appid": string; "out_trade_no": string; "out_refund_no": string; "reason"?: string; "funds_account"?: "AVAILABLE"; "amount": { "total": number; "currency": "CNY"; "refund": number } & Record<string,unknown> }
-export type MiniAppPayRefundResponse = StatusResponse & { "out_refund_no"?: JSONValue; "amount"?: Record<string,JSONValue> | null }
+export type MiniAppPayRefundParams = { "mchid": string; "appid": string; "out_trade_no": string;
+/** 最短 1 个字符，最长 64 个字符。 */
+"out_refund_no": string; "reason"?: string; "funds_account"?: "AVAILABLE"; "amount": { "total": number; "currency": "CNY"; "refund": number } & Record<string,JSONValue> }
+/** 申请退款的返回值。 */
+export type MiniAppPayRefundResponse = StatusResponse & { "out_refund_no"?: string | null; "amount"?: { "refund"?: number; "currency"?: string } & Record<string,unknown> | null }
 /** 提交图片。支持 JPG、JPEG、PNG 和 BMP 文件。 */
 export type MiniAppPayUploadImageParams = {  } & {media:Upload}
-export type MiniAppPayUploadImageResponse = StatusResponse & { "open_wx_pay_media_id"?: JSONValue }
-/** 取消收款订单。须为服务商客户端配置 pay_key，签名由客户端计算。 */
+/** 提交图片的返回值。 */
+export type MiniAppPayUploadImageResponse = StatusResponse & { "open_wx_pay_media_id"?: string | null }
+/** 取消收款订单。须为服务商客户端配置 payKey，签名由客户端计算。 */
 export type PayToolCloseOrderParams = { "nonce_str"?: string; "ts"?: number; "order_id": string }
+/** 取消收款订单的返回值。 */
 export type PayToolCloseOrderResponse = StatusResponse & {  }
 /** 获取发票列表。start_time 和 end_time 必须成对提供。 */
-export type PayToolGetInvoiceListParams = { "start_time"?: number; "end_time"?: number; "cursor"?: string; "limit"?: number } & ({ start_time:number; end_time:number } | { start_time?:never; end_time?:never })
-export type PayToolGetInvoiceListResponse = StatusResponse & { "has_more"?: number | null; "next_cursor"?: string | null; "invoice_list"?: Array<Record<string,JSONValue>> | null }
-/** 获取收款订单详情。须为服务商客户端配置 pay_key，签名由客户端计算。 */
+export type PayToolGetInvoiceListParams = { "start_time"?: number; "end_time"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。最小值 0，最大值 100。 */
+"limit"?: number } & ({ start_time:number; end_time:number } | { start_time?:never; end_time?:never })
+/** 获取发票列表的返回值。 */
+export type PayToolGetInvoiceListResponse = StatusResponse & { "has_more"?: number | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "invoice_list"?: Array<{ "order_id"?: string; "custom_corpid"?: string; "apply_time"?: number | string; "invoice_type"?: number; "paid_price"?: number | string; "invoice_status"?: number; "invoice_title"?: string; "tax_number"?: string; "send_way"?: number; "contact_name"?: string; "contact_tel"?: string; "contact_addr"?: string; "contact_postcode"?: string; "receive_email"?: string; "company_addr"?: string; "company_tel"?: string; "bank_name"?: string; "bank_account_number"?: string; "invoice_note"?: string } & Record<string,unknown>> | null }
+/** 获取收款订单详情。须为服务商客户端配置 payKey，签名由客户端计算。 */
 export type PayToolGetOrderDetailParams = { "nonce_str"?: string; "ts"?: number; "order_id": string }
-export type PayToolGetOrderDetailResponse = StatusResponse & { "pay_order"?: Record<string,JSONValue> | null }
-/** 获取收款订单列表。须为服务商客户端配置 pay_key，签名由客户端计算。 */
-export type PayToolGetOrderListParams = { "nonce_str"?: string; "ts"?: number; "business_type"?: number; "start_time"?: number; "end_time"?: number; "cursor"?: string; "limit": number }
-export type PayToolGetOrderListResponse = StatusResponse & { "next_cursor"?: string | null; "has_more"?: number | null; "pay_order_list"?: Array<Record<string,JSONValue>> | null }
+/** 获取收款订单详情的返回值。 */
+export type PayToolGetOrderDetailResponse = StatusResponse & { "pay_order"?: { "order_id"?: string; "create_time"?: number | string; "custom_corpid"?: string; "buy_content"?: string; "origin_price"?: number | string; "paid_price"?: number | string; "order_status"?: number; "order_from"?: number; "creator"?: number | string; "pay_type"?: number; "custom_corp_name"?: string; "pay_channel"?: number; "channel_order_id"?: string; "paid_time"?: number | string; "business_type"?: number; "income_type"?: number; "income_time"?: number | string; "income_amount"?: number; "product_list"?: { "third_app"?: { "order_type"?: number; "buy_info_list"?: Array<{ "suiteid"?: string; "user_count"?: number; "take_effect_date"?: string; "duration_days"?: number; "origin_price"?: number; "paid_price"?: number; "appid"?: number; "edition_id"?: string } & Record<string,unknown>> } & Record<string,unknown>; "customized_app"?: { "order_type"?: number; "buy_info_list"?: Array<{ "suiteid"?: string; "user_count"?: number; "take_effect_date"?: string; "duration_days"?: number; "origin_price"?: number; "paid_price"?: number } & Record<string,unknown>> } & Record<string,unknown>; "promotion_case"?: { "order_type"?: number; "case_id"?: string; "promotion_edition_name"?: string; "duration_days"?: number; "buy_info_list"?: Array<{ "suiteid"?: string; "user_count"?: number; "take_effect_date"?: string; "appid"?: number } & Record<string,unknown>> } & Record<string,unknown> } & Record<string,unknown> } & Record<string,unknown> | null }
+/** 获取收款订单列表。须为服务商客户端配置 payKey，签名由客户端计算。 */
+export type PayToolGetOrderListParams = { "nonce_str"?: string; "ts"?: number; "business_type"?: number; "start_time"?: number; "end_time"?: number;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。最小值 1，最大值 2000。 */
+"limit": number }
+/** 获取收款订单列表的返回值。 */
+export type PayToolGetOrderListResponse = StatusResponse & {
+/** 下一页游标。 */
+"next_cursor"?: string | null; "has_more"?: number | null; "pay_order_list"?: Array<{ "order_id"?: string; "create_time"?: number | string; "custom_corpid"?: string; "buy_content"?: string; "origin_price"?: number | string; "paid_price"?: number | string; "order_status"?: number; "order_from"?: number; "creator"?: string; "pay_type"?: number } & Record<string,unknown>> | null }
 /** 标记开票状态 */
-export type PayToolMarkInvoiceStatusParams = { "order_id": string; "oper_userid": string; "invoice_status": number; "invoice_note": string }
+export type PayToolMarkInvoiceStatusParams = {
+/** 最短 1 个字符。 */
+"order_id": string;
+/** 最短 1 个字符。 */
+"oper_userid": string;
+/** 最小值 1，最大值 3。 */
+"invoice_status": number; "invoice_note": string }
+/** 标记开票状态的返回值。 */
 export type PayToolMarkInvoiceStatusResponse = StatusResponse & {  }
-/** 创建收款订单。须为服务商客户端配置 pay_key，签名由客户端计算。 */
-export type PayToolOpenOrderParams = { "nonce_str"?: string; "ts"?: number; "business_type"?: number; "custom_corpid"?: string; "pay_type"?: 0 | 1 | 2; "bank_receipt_media_id"?: string; "creator"?: string; "product_list"?: { "third_app"?: { "order_type"?: number; "buy_info_list"?: Array<{ "suiteid"?: string; "appid"?: number; "edition_id"?: string; "duration_days"?: number; "take_effect_date"?: string; "user_count"?: number; "total_price"?: number; "discount_info"?: { "discount_type"?: number; "discount_amount"?: number; "discount_ratio"?: number; "discount_remarks"?: string } & Record<string,unknown> } & Record<string,unknown>>; "notify_custom_corp"?: 0 | 1; "case_id"?: string; "promotion_edition_name"?: string; "duration_days"?: number; "take_effect_date"?: string } & Record<string,unknown>; "customized_app"?: { "order_type"?: number; "buy_info_list"?: Array<{ "suiteid"?: string; "appid"?: number; "edition_id"?: string; "duration_days"?: number; "take_effect_date"?: string; "user_count"?: number; "total_price"?: number; "discount_info"?: { "discount_type"?: number; "discount_amount"?: number; "discount_ratio"?: number; "discount_remarks"?: string } & Record<string,unknown> } & Record<string,unknown>>; "notify_custom_corp"?: 0 | 1; "case_id"?: string; "promotion_edition_name"?: string; "duration_days"?: number; "take_effect_date"?: string } & Record<string,unknown>; "promotion_case"?: { "order_type"?: number; "buy_info_list"?: Array<{ "suiteid"?: string; "appid"?: number; "edition_id"?: string; "duration_days"?: number; "take_effect_date"?: string; "user_count"?: number; "total_price"?: number; "discount_info"?: { "discount_type"?: number; "discount_amount"?: number; "discount_ratio"?: number; "discount_remarks"?: string } & Record<string,unknown> } & Record<string,unknown>>; "notify_custom_corp"?: 0 | 1; "case_id"?: string; "promotion_edition_name"?: string; "duration_days"?: number; "take_effect_date"?: string } & Record<string,unknown> } & Record<string,unknown> }
+/** 创建收款订单。business_type 为 1、2、3 时，product_list 分别提供 third_app、customized_app、promotion_case。代开发应用须提供 custom_corpid，服务商代支付须提供 bank_receipt_media_id。须配置 payKey。 */
+export type PayToolOpenOrderParams = { "nonce_str"?: string; "ts"?: number; "custom_corpid"?: string; "bank_receipt_media_id"?: string; "creator"?: string;
+/** 1 为普通第三方应用，2 为代开发应用，3 为行业解决方案。 */
+"business_type": 1 | 2 | 3;
+/** 0 为客户支付，1 为服务商代支付，2 为免支付。 */
+"pay_type": 0 | 1 | 2; "product_list": { "third_app"?: { "order_type": 0 | 2; "notify_custom_corp"?: 0 | 1;
+/** 至少 1 项，至多 20 项。 */
+"buy_info_list": Array<{ "suiteid": string; "appid"?: number; "edition_id": string; "discount_info"?: { "discount_type": 1; "discount_remarks": string;
+/** 最小值 1，最大值 10000000。 */
+"discount_amount": number } & Record<string,JSONValue> | { "discount_type": 2; "discount_remarks": string;
+/** 最小值 10，最大值 99。 */
+"discount_ratio": number } & Record<string,JSONValue>;
+/** 最小值 1，最大值 1000000。 */
+"user_count"?: number;
+/** 最小值 1，最大值 1825。 */
+"duration_days": number; "take_effect_date"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue> | { "order_type": 1; "notify_custom_corp"?: 0 | 1;
+/** 至少 1 项，至多 20 项。 */
+"buy_info_list": Array<{ "suiteid": string; "appid"?: number; "edition_id": string; "discount_info"?: { "discount_type": 1; "discount_remarks": string;
+/** 最小值 1，最大值 10000000。 */
+"discount_amount": number } & Record<string,JSONValue> | { "discount_type": 2; "discount_remarks": string;
+/** 最小值 10，最大值 99。 */
+"discount_ratio": number } & Record<string,JSONValue>;
+/** 最小值 1，最大值 1000000。 */
+"user_count"?: number;
+/** 最小值 1，最大值 1825。 */
+"duration_days"?: number; "take_effect_date"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue>; "customized_app"?: { "order_type": 0; "notify_custom_corp"?: 0 | 1;
+/** 至少 1 项，至多 20 项。 */
+"buy_info_list": Array<{ "suiteid": string;
+/** 最小值 1，最大值 5000000。 */
+"total_price": number;
+/** 最小值 1，最大值 1000000。 */
+"user_count": number;
+/** 最小值 1，最大值 1825。 */
+"duration_days": number; "take_effect_date"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue> | { "order_type": 1; "notify_custom_corp"?: 0 | 1;
+/** 至少 1 项，至多 20 项。 */
+"buy_info_list": Array<{ "suiteid": string;
+/** 最小值 1，最大值 5000000。 */
+"total_price": number;
+/** 最小值 1，最大值 1000000。 */
+"user_count": number;
+/** 最小值 1，最大值 1825。 */
+"duration_days"?: number; "take_effect_date"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue> | { "order_type": 2; "notify_custom_corp"?: 0 | 1;
+/** 至少 1 项，至多 20 项。 */
+"buy_info_list": Array<{ "suiteid": string;
+/** 最小值 1，最大值 5000000。 */
+"total_price": number;
+/** 最小值 1，最大值 1000000。 */
+"user_count"?: number;
+/** 最小值 1，最大值 1825。 */
+"duration_days": number; "take_effect_date"?: string } & Record<string,JSONValue>> } & Record<string,JSONValue>; "promotion_case"?: { "order_type": 0 | 2; "notify_custom_corp"?: 0 | 1; "case_id": string; "promotion_edition_name": string;
+/** 最小值 1，最大值 1825。 */
+"duration_days": number; "take_effect_date"?: string;
+/** 至少 1 项，至多 20 项。 */
+"buy_info_list"?: Array<{ "suiteid": string; "appid"?: number;
+/** 最小值 1，最大值 1000000。 */
+"user_count"?: number } & Record<string,JSONValue>> } & Record<string,JSONValue> | { "order_type": 1; "notify_custom_corp"?: 0 | 1; "case_id": string; "promotion_edition_name": string;
+/** 最小值 1，最大值 1825。 */
+"duration_days"?: number; "take_effect_date"?: string;
+/** 至少 1 项，至多 20 项。 */
+"buy_info_list"?: Array<{ "suiteid": string; "appid"?: number;
+/** 最小值 1，最大值 1000000。 */
+"user_count"?: number } & Record<string,JSONValue>> } & Record<string,JSONValue> } & Record<string,JSONValue> } & (({ business_type:1; product_list:{ third_app:object } } | { business_type:2; custom_corpid:string; product_list:{ customized_app:object } } | { business_type:3; product_list:{ promotion_case:object } }) & ({ pay_type:0|2 } | { pay_type:1; bank_receipt_media_id:string }))
+/** 创建收款订单的返回值。 */
 export type PayToolOpenOrderResponse = StatusResponse & { "order_id"?: string | null; "order_url"?: string | null; "origin_price"?: number | null; "paid_price"?: number | null }
 /** 写入门禁通行规则 */
-export type DeviceDataAddAccessControlRuleParams = { "device_sn_list": Array<string>; "rule_name": string; "pass_rule"?: { "rule_list"?: Array<string>; "effect_open_userid_list"?: Array<{ "open_userid"?: string; "user_type"?: number } & Record<string,unknown>> } & Record<string,unknown>; "remote_pass_rule"?: { "rule_list"?: Array<string>; "effect_open_userid_list"?: Array<{ "open_userid"?: string; "user_type"?: number } & Record<string,unknown>> } & Record<string,unknown> }
-export type DeviceDataAddAccessControlRuleResponse = StatusResponse & { "rule_id"?: JSONValue; "invalid_list"?: JSONValue }
+export type DeviceDataAddAccessControlRuleParams = { "device_sn_list": Array<string>; "rule_name": string; "pass_rule"?: { "rule_list"?: Array<string>; "effect_open_userid_list"?: Array<{
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string; "user_type"?: number } & Record<string,JSONValue>> } & Record<string,JSONValue>; "remote_pass_rule"?: { "rule_list"?: Array<string>; "effect_open_userid_list"?: Array<{
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string; "user_type"?: number } & Record<string,JSONValue>> } & Record<string,JSONValue> }
+/** 写入门禁通行规则的返回值。 */
+export type DeviceDataAddAccessControlRuleResponse = StatusResponse & { "rule_id"?: string | null; "invalid_list"?: Array<string> | null }
 /** 删除门禁通行规则 */
 export type DeviceDataDelAccessControlRuleParams = { "rule_id": string }
+/** 删除门禁通行规则的返回值。 */
 export type DeviceDataDelAccessControlRuleResponse = StatusResponse & {  }
 /** 获取门禁通行原始数据 */
-export type DeviceDataGetAccessControlDataParams = { "user_type": 0 | 2; "begin_time": number; "end_time": number; "data_filter_type": 1 | 2; "device_sn_list"?: Array<string>; "open_userid_list"?: Array<string>; "cursor"?: string; "limit"?: number; "agentid"?: number }
-export type DeviceDataGetAccessControlDataResponse = StatusResponse & { "accesscontrol_data"?: JSONValue; "next_cursor"?: JSONValue }
+export type DeviceDataGetAccessControlDataParams = { "user_type": 0 | 2; "begin_time": number; "end_time": number; "data_filter_type": 1 | 2; "device_sn_list"?: Array<string>; "open_userid_list"?: Array<string>;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number;
+/** 应用 ID（AgentId）。 */
+"agentid"?: number }
+/** 获取门禁通行原始数据的返回值。 */
+export type DeviceDataGetAccessControlDataResponse = StatusResponse & { "accesscontrol_data"?: { "items"?: Array<{
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string; "user_type"?: number; "timestamp"?: number; "pass_type"?: number; "pass_method"?: number; "device_sn"?: string } & Record<string,unknown>> } & Record<string,unknown> | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 读取门禁通行规则 */
 export type DeviceDataGetAccessControlRuleParams = { "device_sn": string }
-export type DeviceDataGetAccessControlRuleResponse = StatusResponse & { "pass_rule"?: JSONValue; "remote_pass_rule"?: JSONValue }
+/** 读取门禁通行规则的返回值。 */
+export type DeviceDataGetAccessControlRuleResponse = StatusResponse & { "pass_rule"?: { "items"?: Array<{ "rule_id"?: string; "name"?: string; "rule_list"?: Array<string>; "effect_time"?: number; "effect_open_userid_list"?: Array<{
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string; "user_type"?: number } & Record<string,unknown>> } & Record<string,unknown>> } & Record<string,unknown> | null; "remote_pass_rule"?: { "items"?: Array<{ "rule_id"?: string; "name"?: string; "rule_list"?: Array<string>; "effect_time"?: number; "effect_open_userid_list"?: Array<{
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string; "user_type"?: number } & Record<string,unknown>> } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 获取硬件授权结果 */
-export type DeviceDataGetAuthInfoParams = { "agentid"?: number }
-export type DeviceDataGetAuthInfoResponse = StatusResponse & { "device_list"?: JSONValue }
+export type DeviceDataGetAuthInfoParams = {
+/** 应用 ID（AgentId）。 */
+"agentid"?: number }
+/** 获取硬件授权结果的返回值。 */
+export type DeviceDataGetAuthInfoResponse = StatusResponse & { "device_list"?: { "item"?: Array<{ "remark_name"?: string; "default_name"?: string; "model_name"?: string; "device_type"?: number; "device_ability"?: number; "device_sn"?: string } & Record<string,unknown>> } & Record<string,unknown> | null }
 /** 获取考勤打卡原始数据 */
-export type DeviceDataGetCheckInDataParams = { "user_type": 0 | 2; "begin_time": number; "end_time": number; "data_filter_type": 1 | 2; "device_sn_list"?: Array<string>; "cursor"?: string; "limit"?: number; "agentid"?: number }
-export type DeviceDataGetCheckInDataResponse = StatusResponse & { "checkindata"?: JSONValue; "next_cursor"?: JSONValue }
+export type DeviceDataGetCheckInDataParams = { "user_type": 0 | 2; "begin_time": number; "end_time": number; "data_filter_type": 1 | 2; "device_sn_list"?: Array<string>;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number;
+/** 应用 ID（AgentId）。 */
+"agentid"?: number }
+/** 获取考勤打卡原始数据的返回值。 */
+export type DeviceDataGetCheckInDataResponse = StatusResponse & { "checkindata"?: { "items"?: Array<{
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string; "checkin_time"?: number; "device_sn"?: string } & Record<string,unknown>> } & Record<string,unknown> | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 获取温度检测原始数据 */
-export type DeviceDataGetTemperatureDataParams = { "user_type": 0 | 2; "begin_time": number; "end_time": number; "data_filter_type": 1 | 2; "device_sn_list"?: Array<string>; "open_userid_list"?: Array<string>; "cursor"?: string; "limit"?: number; "agentid"?: number }
-export type DeviceDataGetTemperatureDataResponse = StatusResponse & { "temperature_data"?: JSONValue; "next_cursor"?: JSONValue }
+export type DeviceDataGetTemperatureDataParams = { "user_type": 0 | 2; "begin_time": number; "end_time": number; "data_filter_type": 1 | 2; "device_sn_list"?: Array<string>; "open_userid_list"?: Array<string>;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number;
+/** 应用 ID（AgentId）。 */
+"agentid"?: number }
+/** 获取温度检测原始数据的返回值。 */
+export type DeviceDataGetTemperatureDataResponse = StatusResponse & { "temperature_data"?: { "items"?: Array<{
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string; "user_type"?: number; "timestamp"?: number; "temperature"?: string; "status"?: number; "device_sn"?: string } & Record<string,unknown>> } & Record<string,unknown> | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 修改门禁通行规则 */
-export type DeviceDataModAccessControlRuleParams = { "rule_id": string; "device_sn_list": Array<string>; "rule_name": string; "pass_rule"?: { "rule_list"?: Array<string>; "effect_open_userid_list"?: Array<{ "open_userid"?: string; "user_type"?: number } & Record<string,unknown>> } & Record<string,unknown>; "remote_pass_rule"?: { "rule_list"?: Array<string>; "effect_open_userid_list"?: Array<{ "open_userid"?: string; "user_type"?: number } & Record<string,unknown>> } & Record<string,unknown> }
-export type DeviceDataModAccessControlRuleResponse = StatusResponse & { "invalid_list"?: JSONValue }
+export type DeviceDataModAccessControlRuleParams = { "rule_id": string; "device_sn_list": Array<string>; "rule_name": string; "pass_rule"?: { "rule_list"?: Array<string>; "effect_open_userid_list"?: Array<{
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string; "user_type"?: number } & Record<string,JSONValue>> } & Record<string,JSONValue>; "remote_pass_rule"?: { "rule_list"?: Array<string>; "effect_open_userid_list"?: Array<{
+/** 第三方应用可见的成员标识。 */
+"open_userid"?: string; "user_type"?: number } & Record<string,JSONValue>> } & Record<string,JSONValue> }
+/** 修改门禁通行规则的返回值。 */
+export type DeviceDataModAccessControlRuleResponse = StatusResponse & { "invalid_list"?: Array<string> | null }
 /** 获取设备自定义参数 */
 export type HardwareGetDeviceFeatureParams = { "device_sn"?: string }
-export type HardwareGetDeviceFeatureResponse = StatusResponse & { "device_feature"?: JSONValue }
+/** 获取设备自定义参数的返回值。 */
+export type HardwareGetDeviceFeatureResponse = StatusResponse & { "device_feature"?: string | null }
 /** 获取设备打卡数据 */
 export type HardwareGetHardwareCheckInDataParams = { "filter_type"?: number; "starttime": number; "endtime": number; "useridlist": Array<string> }
-export type HardwareGetHardwareCheckInDataResponse = StatusResponse & { "checkindata"?: JSONValue }
+/** 获取设备打卡数据的返回值。 */
+export type HardwareGetHardwareCheckInDataResponse = StatusResponse & { "checkindata"?: Array<{
+/** 成员账号（UserID）。 */
+"userid"?: string; "checkin_time"?: number; "device_sn"?: string; "device_name"?: string } & Record<string,unknown>> | null }
 /** 获取管理端操作日志 */
-export type SecurityAdminOperLogListParams = { "start_time": number; "end_time": number; "oper_type"?: number; "userid"?: string; "cursor"?: string; "limit"?: number }
-export type SecurityAdminOperLogListResponse = StatusResponse & { "has_more"?: boolean | null; "next_cursor"?: string | null; "record_list"?: Array<Record<string,JSONValue>> | null }
+export type SecurityAdminOperLogListParams = { "start_time": number; "end_time": number; "oper_type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取管理端操作日志的返回值。 */
+export type SecurityAdminOperLogListResponse = StatusResponse & { "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "record_list"?: Array<{ "time"?: number | string;
+/** 成员账号（UserID）。 */
+"userid"?: number | string; "oper_type"?: number; "detail_type"?: number; "detail_info"?: string; "ip"?: string } & Record<string,unknown>> | null }
 /** 查询成员的文件操作记录 */
-export type SecurityGetFileOperRecordParams = { "start_time": number; "end_time": number; "userid_list"?: Array<string>; "operation"?: { "type"?: number; "source"?: number } & Record<string,unknown>; "cursor"?: string; "limit"?: number }
-export type SecurityGetFileOperRecordResponse = StatusResponse & { "has_more"?: boolean | null; "next_cursor"?: string | null; "record_list"?: JSONValue }
+export type SecurityGetFileOperRecordParams = { "start_time": number; "end_time": number; "userid_list"?: Array<string>; "operation"?: { "type"?: number; "source"?: number } & Record<string,JSONValue>;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 查询成员的文件操作记录的返回值。 */
+export type SecurityGetFileOperRecordResponse = StatusResponse & { "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "record_list"?: Array<{ "time"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "operation"?: { "type"?: number; "source"?: number } & Record<string,unknown>; "file_info"?: string; "file_size"?: number; "file_md5"?: string; "external_user"?: { "type"?: number; "name"?: string; "corp_name"?: string } & Record<string,unknown>; "applicant_name"?: string; "device_type"?: number; "device_code"?: string } & Record<string,unknown>> | null }
 /** 查询成员的截屏及录屏操作记录 */
-export type SecurityGetScreenOperRecordParams = { "start_time": number; "end_time": number; "userid_list"?: Array<string>; "department_id_list"?: Array<number>; "screen_shot_type"?: 1 | 2 | 3 | 4 | 5 | 6; "cursor"?: string; "limit"?: number }
-export type SecurityGetScreenOperRecordResponse = StatusResponse & { "has_more"?: boolean | null; "next_cursor"?: string | null; "record_list"?: JSONValue }
-export type SecurityGetServerDomainIpResponse = StatusResponse & { "domain_list"?: JSONValue; "ip_list"?: JSONValue }
+export type SecurityGetScreenOperRecordParams = { "start_time": number; "end_time": number; "userid_list"?: Array<string>; "department_id_list"?: Array<number>; "screen_shot_type"?: 1 | 2 | 3 | 4 | 5 | 6;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 查询成员的截屏及录屏操作记录的返回值。 */
+export type SecurityGetScreenOperRecordResponse = StatusResponse & { "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "record_list"?: Array<{ "time"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string; "department_id"?: number | string; "screen_shot_type"?: number; "screen_shot_content"?: string; "system"?: string; "operation_type"?: number; "device_info"?: { "platform"?: string; "device_code"?: string; "device_model"?: string; "mac"?: { "mac_addr"?: Array<string>; "seq_no"?: string } & Record<string,unknown> } & Record<string,unknown>; "ip"?: string } & Record<string,unknown>> | null }
+/** 获取企业微信域名IP信息的返回值。 */
+export type SecurityGetServerDomainIpResponse = StatusResponse & { "domain_list"?: Array<{ "domain"?: string; "universal_domian"?: string; "protocol"?: string; "port"?: Array<number>; "is_necessary"?: number; "description"?: string } & Record<string,unknown>> | null; "ip_list"?: Array<{ "ip"?: string; "protocol"?: string; "port"?: Array<number>; "is_necessary"?: number; "description"?: string } & Record<string,unknown>> | null }
 /** 获取成员操作记录 */
-export type SecurityMemberOperLogListParams = { "start_time": number; "end_time": number; "oper_type"?: number; "userid"?: string; "cursor"?: string; "limit"?: number }
-export type SecurityMemberOperLogListResponse = StatusResponse & { "has_more"?: boolean | null; "next_cursor"?: string | null; "record_list"?: Array<Record<string,JSONValue>> | null }
+export type SecurityMemberOperLogListParams = { "start_time": number; "end_time": number; "oper_type"?: number;
+/** 成员账号（UserID）。 */
+"userid"?: string;
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取成员操作记录的返回值。 */
+export type SecurityMemberOperLogListResponse = StatusResponse & { "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "record_list"?: Array<{ "time"?: number | string;
+/** 成员账号（UserID）。 */
+"userid"?: number | string; "oper_type"?: number; "detail_info"?: string; "ip"?: string } & Record<string,unknown>> | null }
 /** 确认为可信设备 */
 export type SecurityTrustDeviceApproveParams = { "device_code_list": Array<string> }
-export type SecurityTrustDeviceApproveResponse = StatusResponse & { "success_list"?: JSONValue; "fail_list"?: JSONValue }
+/** 确认为可信设备的返回值。 */
+export type SecurityTrustDeviceApproveResponse = StatusResponse & { "success_list"?: Array<string> | null; "fail_list"?: Array<string> | null }
 /** 删除设备信息 */
 export type SecurityTrustDeviceDeleteParams = { "type": 1 | 2 | 3; "device_code_list": Array<string> }
+/** 删除设备信息的返回值。 */
 export type SecurityTrustDeviceDeleteResponse = StatusResponse & {  }
 /** 获取成员使用设备 */
 export type SecurityTrustDeviceGetByUserParams = { "last_login_userid": string; "type": 1 | 2 | 3 }
-export type SecurityTrustDeviceGetByUserResponse = StatusResponse & { "device_list"?: JSONValue }
+/** 获取成员使用设备的返回值。 */
+export type SecurityTrustDeviceGetByUserResponse = StatusResponse & { "device_list"?: Array<{ "device_code"?: string; "system"?: string; "mac_addr"?: Array<string>; "motherboard_uuid"?: string; "harddisk_uuid"?: Array<string>; "domain"?: string; "pc_name"?: string; "last_login_time"?: number; "last_login_userid"?: string; "confirm_timestamp"?: number; "confirm_userid"?: string; "approved_userid"?: string; "source"?: number; "status"?: number; "seq_no"?: string } & Record<string,unknown>> | null }
 /** 导入可信企业设备 */
-export type SecurityTrustDeviceImportParams = { "device_list": Array<{ "system": "Windows" | "Mac"; "mac_addr"?: Array<string>; "motherboard_uuid"?: string; "harddisk_uuid"?: Array<string>; "domain"?: string; "pc_name"?: string; "seq_no"?: string } & Record<string,unknown>> }
-export type SecurityTrustDeviceImportResponse = StatusResponse & { "result"?: JSONValue }
+export type SecurityTrustDeviceImportParams = { "device_list": Array<{ "system": "Windows" | "Mac"; "mac_addr"?: Array<string>; "motherboard_uuid"?: string; "harddisk_uuid"?: Array<string>; "domain"?: string; "pc_name"?: string; "seq_no"?: string } & Record<string,JSONValue>> }
+/** 导入可信企业设备的返回值。 */
+export type SecurityTrustDeviceImportResponse = StatusResponse & { "result"?: Array<{ "device_index"?: number; "device_code"?: string; "status"?: number; "duplicated_device_code"?: string } & Record<string,unknown>> | null }
 /** 获取设备信息 */
-export type SecurityTrustDeviceListParams = { "cursor"?: string; "limit"?: number; "type": 1 | 2 | 3 }
-export type SecurityTrustDeviceListResponse = StatusResponse & { "device_list"?: JSONValue; "next_cursor"?: string | null }
+export type SecurityTrustDeviceListParams = {
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number; "type": 1 | 2 | 3 }
+/** 获取设备信息的返回值。 */
+export type SecurityTrustDeviceListResponse = StatusResponse & { "device_list"?: Array<{ "device_code"?: string; "system"?: string; "mac_addr"?: Array<string>; "motherboard_uuid"?: string; "harddisk_uuid"?: Array<string>; "domain"?: string; "pc_name"?: string; "last_login_time"?: number; "last_login_userid"?: string; "confirm_timestamp"?: number; "confirm_userid"?: string; "approved_userid"?: string; "source"?: number; "status"?: number; "seq_no"?: string } & Record<string,unknown>> | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null }
 /** 驳回可信设备申请 */
 export type SecurityTrustDeviceRejectParams = { "device_code_list": Array<string> }
-export type SecurityTrustDeviceRejectResponse = StatusResponse & { "success_list"?: JSONValue; "fail_list"?: JSONValue }
+/** 驳回可信设备申请的返回值。 */
+export type SecurityTrustDeviceRejectResponse = StatusResponse & { "success_list"?: Array<string> | null; "fail_list"?: Array<string> | null }
 /** 查询分配高级功能账号结果 */
 export type SecurityVipBatchAddJobResultParams = { "jobid": string }
-export type SecurityVipBatchAddJobResultResponse = StatusResponse & { "job_result"?: JSONValue }
+/** 查询分配高级功能账号结果的返回值。 */
+export type SecurityVipBatchAddJobResultResponse = StatusResponse & { "job_result"?: { "succ_userid_list"?: Array<string>; "fail_userid_list"?: Array<string> } & Record<string,unknown> | null }
 /** 查询取消高级功能账号结果 */
 export type SecurityVipBatchDelJobResultParams = { "jobid": string }
-export type SecurityVipBatchDelJobResultResponse = StatusResponse & { "job_result"?: JSONValue }
+/** 查询取消高级功能账号结果的返回值。 */
+export type SecurityVipBatchDelJobResultResponse = StatusResponse & { "job_result"?: { "succ_userid_list"?: Array<string>; "fail_userid_list"?: Array<string> } & Record<string,unknown> | null }
 /** 获取高级功能账号列表 */
-export type SecurityVipListParams = { "cursor"?: string; "limit"?: number }
-export type SecurityVipListResponse = StatusResponse & { "has_more"?: JSONValue; "next_cursor"?: JSONValue; "userid_list"?: JSONValue }
+export type SecurityVipListParams = {
+/** 分页游标，续页时传入上次返回的游标。 */
+"cursor"?: string;
+/** 每页条数。 */
+"limit"?: number }
+/** 获取高级功能账号列表的返回值。 */
+export type SecurityVipListResponse = StatusResponse & { "has_more"?: boolean | null;
+/** 下一页游标。 */
+"next_cursor"?: string | null; "userid_list"?: Array<string> | null }
 /** 分配高级功能账号 */
 export type SecurityVipSubmitBatchAddJobParams = { "userid_list": Array<string> }
-export type SecurityVipSubmitBatchAddJobResponse = StatusResponse & { "jobid"?: JSONValue; "invalid_userid_list"?: JSONValue }
+/** 分配高级功能账号的返回值。 */
+export type SecurityVipSubmitBatchAddJobResponse = StatusResponse & { "jobid"?: string | null; "invalid_userid_list"?: Array<string> | null }
 /** 取消高级功能账号 */
 export type SecurityVipSubmitBatchDelJobParams = { "userid_list": Array<string> }
-export type SecurityVipSubmitBatchDelJobResponse = StatusResponse & { "jobid"?: JSONValue; "invalid_userid_list"?: JSONValue }
+/** 取消高级功能账号的返回值。 */
+export type SecurityVipSubmitBatchDelJobResponse = StatusResponse & { "jobid"?: string | null; "invalid_userid_list"?: Array<string> | null }
 interface WeComDepartmentsResource {
   /** 创建部门 · POST /cgi-bin/department/create
    * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
@@ -2460,12 +5106,14 @@ interface WeComAuthResource {
   /** 获取当前企业应用的接口调用凭据 · GET /cgi-bin/gettoken
    * WeCom、CustomizedClient、ContactSyncClient · 官方抽查 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/91039
+   * @returns 令牌字符串，与业务请求共用缓存。
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   getAccessToken(options?:RequestOptions):Promise<string>
   /** 获取下级/下游企业的access_token · POST /cgi-bin/corpgroup/corp/gettoken
    * WeCom、CustomizedClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/93359
+   * @returns 令牌字符串，与业务请求共用缓存。
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   getDownstreamAccessToken(params: CorpGroupCorpGetTokenParams, options?:RequestOptions):Promise<string>
@@ -2492,14 +5140,16 @@ interface WeComMediaResource {
   /** 下载指定的临时素材 · GET /cgi-bin/media/get
    * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 官方抽查 · 允许显式开启失败重试
    * @see https://developer.work.weixin.qq.com/document/path/90254
+   * @returns 文件内容（Buffer）。
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   get(params: MediaGetParams, options?:RequestOptions):APIPromise<MediaGetResponse>
-  /** 分块下载，chunkSize 单位为字节。 */
-  downloadChunks(params:DownloadOptions, options?:RequestOptions):AsyncGenerator<Buffer>
+  /** 按字节范围分块下载，使用 for await 逐块读取。 */
+  downloadChunks(params:DownloadOptions, options?:RequestOptions):AsyncGenerator<Buffer, void, unknown>
   /** 获取高清语音素材 · GET /cgi-bin/media/get/jssdk
    * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 允许显式开启失败重试
    * @see https://developer.work.weixin.qq.com/document/path/90255
+   * @returns 文件内容（Buffer）。
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   getJsSdk(params: MediaGetJsSdkParams, options?:RequestOptions):APIPromise<MediaGetJsSdkResponse>
@@ -2630,6 +5280,7 @@ interface WeComUsersResource {
   /** 获取成员授权列表 · POST /cgi-bin/user/list_member_auth
    * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/94513
+   * @returns await 读取当前页，for await 按需翻页并逐项返回。
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   listMemberAuth(params?: UserListMemberAuthParams, options?:RequestOptions):PagePromise<UserListMemberAuthResponse,NonNullable<UserListMemberAuthResponse['member_auth_list']>[number]>
@@ -2775,7 +5426,7 @@ interface WeComCorpGroupsResource {
   unionIdToPendingId(params: CorpGroupUnionIdToPendingIdParams, options?:RequestOptions):APIPromise<CorpGroupUnionIdToPendingIdResponse>
 }
 interface WeComMiniProgramsResource {
-  /** 用小程序临时登录码换取用户身份和会话密钥 · GET /cgi-bin/miniprogram/jscode2session
+  /** 用小程序临时登录码换取用户身份和会话密钥。grant_type 固定为 authorization_code。 · GET /cgi-bin/miniprogram/jscode2session
    * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/91507
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
@@ -2784,19 +5435,19 @@ interface WeComMiniProgramsResource {
 }
 interface WeComServiceResource {
   /** 安装第三方应用 · POST /cgi-bin/service/batch_auth
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92823
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   batchAuth(params: ServiceBatchAuthParams, options?:RequestOptions):APIPromise<ServiceBatchAuthResponse>
   /** 取消授权通讯录应用 · GET /cgi-bin/service/del_contact_auth
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92824
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   delContactAuth(options?:RequestOptions):APIPromise<ServiceDelContactAuthResponse>
   /** 设置企业相关配置 · POST /cgi-bin/service/set_school_config
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92821
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -2816,7 +5467,7 @@ interface WeComAgentsResource {
    */
   claimCustomizedApp(params: AgentClaimCustomizedAppParams, options?:RequestOptions):APIPromise<AgentClaimCustomizedAppResponse>
   /** 删除应用 · POST /cgi-bin/agent/delete
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92827
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -2858,30 +5509,30 @@ interface WeComAgentsResource {
    */
   list(options?:RequestOptions):APIPromise<AgentListResponse>
   /** 获取企业应用分组列表 · GET /cgi-bin/agent/list_group
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 允许显式开启失败重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 允许显式开启失败重试
    * @see https://developer.work.weixin.qq.com/document/path/92820
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   listGroup(options?:RequestOptions):APIPromise<AgentListGroupResponse>
   /** 自建应用迁移成代开发自建应用 · POST /cgi-bin/agent/migrate_to_customized_app
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/96072
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   migrateToCustomizedApp(params: AgentMigrateToCustomizedAppParams, options?:RequestOptions):APIPromise<AgentMigrateToCustomizedAppResponse>
-  /** 批量设置分组。未指定 reset=True 时，须提供 group_list。 · POST /cgi-bin/agent/replace_group
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+  /** 批量设置分组。仅当 reset 为 true 时可省略 grouplist。 · POST /cgi-bin/agent/replace_group
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92820
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
-  replaceGroup(params?: AgentReplaceGroupParams, options?:RequestOptions):APIPromise<AgentReplaceGroupResponse>
+  replaceGroup(params: AgentReplaceGroupParams, options?:RequestOptions):APIPromise<AgentReplaceGroupResponse>
   /** 设置应用 · POST /cgi-bin/agent/set
    * WeCom、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/90228
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   set(params: AgentSetParams, options?:RequestOptions):APIPromise<AgentSetResponse>
-  /** 设置应用在用户工作台展示的数据。须提供 type 对应的内容，keydata 类型使用 key_data。 · POST /cgi-bin/agent/set_workbench_data
+  /** 设置应用在用户工作台展示的数据。须提供 type 指定的同名内容对象，例如 type 为 keydata 时传入 keydata。 · POST /cgi-bin/agent/set_workbench_data
    * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92535
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
@@ -2895,26 +5546,26 @@ interface WeComAgentsResource {
   setWorkbenchTemplate(params: AgentSetWorkbenchTemplateParams, options?:RequestOptions):APIPromise<AgentSetWorkbenchTemplateResponse>
 }
 interface WeComAppChatsResource {
-  /** 创建群聊会话 · POST /cgi-bin/appchat/create
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+  /** 创建群聊会话。仅限企业自建应用，应用可见范围须为根部门。 · POST /cgi-bin/appchat/create
+   * WeCom、CustomizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/90245
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   create(params: AppChatCreateParams, options?:RequestOptions):APIPromise<AppChatCreateResponse>
-  /** 获取群聊会话 · GET /cgi-bin/appchat/get
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 允许显式开启失败重试
+  /** 获取群聊会话。仅限企业自建应用，应用可见范围须为根部门。 · GET /cgi-bin/appchat/get
+   * WeCom、CustomizedClient、DownstreamClient · 存档匹配 · 允许显式开启失败重试
    * @see https://developer.work.weixin.qq.com/document/path/98914
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   get(params: AppChatGetParams, options?:RequestOptions):APIPromise<AppChatGetResponse>
-  /** 应用推送消息。须提供群聊 ID、消息类型和对应内容。 · POST /cgi-bin/appchat/send
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+  /** 应用推送消息。仅限企业自建应用，应用可见范围须为根部门。须提供群聊 ID、消息类型和对应内容。 · POST /cgi-bin/appchat/send
+   * WeCom、CustomizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/90248
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   send(params: AppChatSendParams, options?:RequestOptions):APIPromise<AppChatSendResponse>
-  /** 修改群聊会话 · POST /cgi-bin/appchat/update
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+  /** 修改群聊会话。仅限企业自建应用，应用可见范围须为根部门。 · POST /cgi-bin/appchat/update
+   * WeCom、CustomizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/98913
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -3052,19 +5703,19 @@ interface WeComIdConvertResource {
 }
 interface WeComMenusResource {
   /** 创建菜单 · POST /cgi-bin/menu/create
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+   * WeCom、CustomizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/90231
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   create(params: MenuCreateParams, options?:RequestOptions):APIPromise<MenuCreateResponse>
   /** 删除菜单 · GET /cgi-bin/menu/delete
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+   * WeCom、CustomizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/90233
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   delete(params: MenuDeleteParams, options?:RequestOptions):APIPromise<MenuDeleteResponse>
   /** 获取菜单 · GET /cgi-bin/menu/get
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 允许显式开启失败重试
+   * WeCom、CustomizedClient、DownstreamClient · 存档匹配 · 允许显式开启失败重试
    * @see https://developer.work.weixin.qq.com/document/path/90232
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -3222,7 +5873,7 @@ interface WeComExternalContactsResource {
    */
   addCorpTag(params?: ExternalContactAddCorpTagParams, options?:RequestOptions):APIPromise<ExternalContactAddCorpTagResponse>
   /** 添加规则配置 · POST /cgi-bin/externalcontact/add_follow_rule
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92289
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -3246,7 +5897,7 @@ interface WeComExternalContactsResource {
    */
   addMsgTemplate(params: ExternalContactAddMsgTemplateParams, options?:RequestOptions):APIPromise<ExternalContactAddMsgTemplateResponse>
   /** 批量导入家长 · POST /cgi-bin/externalcontact/add_pending_subsciber
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92310
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -3432,7 +6083,7 @@ interface WeComExternalContactsResource {
    */
   delCorpTag(params: ExternalContactDelCorpTagParams, options?:RequestOptions):APIPromise<ExternalContactDelCorpTagResponse>
   /** 删除规则配置 · POST /cgi-bin/externalcontact/del_follow_rule
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92289
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -3444,7 +6095,7 @@ interface WeComExternalContactsResource {
    */
   delInterceptRule(params: ExternalContactDelInterceptRuleParams, options?:RequestOptions):APIPromise<ExternalContactDelInterceptRuleResponse>
   /** 批量删除家长 · POST /cgi-bin/externalcontact/del_pending_subsciber
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92310
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -3468,7 +6119,7 @@ interface WeComExternalContactsResource {
    */
   editCorpTag(params: ExternalContactEditCorpTagParams, options?:RequestOptions):APIPromise<ExternalContactEditCorpTagResponse>
   /** 编辑规则配置 · POST /cgi-bin/externalcontact/edit_follow_rule
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92289
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -3480,7 +6131,7 @@ interface WeComExternalContactsResource {
    */
   editStrategyTag(params: ExternalContactEditStrategyTagParams, options?:RequestOptions):APIPromise<ExternalContactEditStrategyTagResponse>
   /** 编辑已关注「学校通知」的家长 · POST /cgi-bin/externalcontact/edit_subscriber
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92308
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -3582,7 +6233,7 @@ interface WeComExternalContactsResource {
    */
   getMomentTaskResult(params: ExternalContactGetMomentTaskResultParams, options?:RequestOptions):APIPromise<ExternalContactGetMomentTaskResultResponse>
   /** 获取家长信息 · POST /cgi-bin/externalcontact/get_pending_subsciber
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92310
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -3736,19 +6387,19 @@ interface WeComExternalContactsResource {
    */
   listContactWay(params?: ExternalContactListContactWayParams, options?:RequestOptions):APIPromise<ExternalContactListContactWayResponse>
   /** 获取家长可添加老师的规则配置 · GET /cgi-bin/externalcontact/list_follow_rule
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 允许显式开启失败重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 允许显式开启失败重试
    * @see https://developer.work.weixin.qq.com/document/path/92289
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   listFollowRule(options?:RequestOptions):APIPromise<ExternalContactListFollowRuleResponse>
   /** 获取家长列表 · POST /cgi-bin/externalcontact/list_pending_subsciber
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92310
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   listPendingSubsciber(params: ExternalContactListPendingSubsciberParams, options?:RequestOptions):APIPromise<ExternalContactListPendingSubsciberResponse>
   /** 获取已关注「学校通知」的家长列表 · POST /cgi-bin/externalcontact/list_subscriber
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92288
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -3824,7 +6475,7 @@ interface WeComExternalContactsResource {
    */
   remindGroupMsgSend(params: ExternalContactRemindGroupMsgSendParams, options?:RequestOptions):APIPromise<ExternalContactRemindGroupMsgSendResponse>
   /** 移除已关注「学校通知」的家长 · POST /cgi-bin/externalcontact/remove_subscriber
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92309
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -3862,7 +6513,7 @@ interface WeComExternalContactsResource {
    */
   toServiceExternalUserId(params: ExternalContactToServiceExternalUserIdParams, options?:RequestOptions):APIPromise<ExternalContactToServiceExternalUserIdResponse>
   /** 离职成员的外部联系人再分配 · POST /cgi-bin/externalcontact/transfer
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92304
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -3892,7 +6543,7 @@ interface WeComExternalContactsResource {
    */
   updateInterceptRule(params: ExternalContactUpdateInterceptRuleParams, options?:RequestOptions):APIPromise<ExternalContactUpdateInterceptRuleResponse>
   /** 修改家长信息 · POST /cgi-bin/externalcontact/update_pending_subsciber
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92310
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -4032,7 +6683,7 @@ interface WeComCustomerServiceResource {
     modIntent(params: KfKnowledgeModIntentParams, options?:RequestOptions):APIPromise<KfKnowledgeModIntentResponse>
   }
   /** 撤回消息 · POST /cgi-bin/kf/recall_msg
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/96020
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -4043,7 +6694,7 @@ interface WeComCustomerServiceResource {
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   sendMsg(params: KfSendMsgParams, options?:RequestOptions):APIPromise<KfSendMsgResponse>
-  /** 发送欢迎语等事件响应消息。文字消息提供 text，菜单消息提供 msg_menu。 · POST /cgi-bin/kf/send_msg_on_event
+  /** 发送欢迎语等事件响应消息。文字消息提供 text，菜单消息提供 msgmenu。 · POST /cgi-bin/kf/send_msg_on_event
    * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/95122
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
@@ -4212,7 +6863,7 @@ interface WeComCheckInResource {
 }
 interface WeComExmailResource {
   readonly account: {
-    /** 禁用/启用邮箱账号。user_id 和 public_email_id 至少提供一项。 · POST /cgi-bin/exmail/account/act_email
+    /** 禁用/启用邮箱账号。userid 和 publicemail_id 至少提供一项。 · POST /cgi-bin/exmail/account/act_email
      * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
      * @see https://developer.work.weixin.qq.com/document/path/95512
      * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
@@ -4403,7 +7054,7 @@ interface WeComHrResource {
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   getFields(options?:RequestOptions):APIPromise<HrGetFieldsResponse>
-  /** 获取员工花名册信息。未选择 get_all 时，需指定 field_ids。 · POST /cgi-bin/hr/get_staff_info
+  /** 获取员工花名册信息。仅当 get_all 为 true 时可省略 fieldids。 · POST /cgi-bin/hr/get_staff_info
    * WeCom、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/99132
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
@@ -4880,7 +7531,7 @@ interface WeComSchoolResource {
    */
   setChatCreateMode(params: SchoolSetChatCreateModeParams, options?:RequestOptions):APIPromise<SchoolSetChatCreateModeResponse>
   /** 设置家长可使用的应用 · POST /cgi-bin/school/set_parent_visible_agent
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92822
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -4965,13 +7616,13 @@ interface WeComSchoolResource {
      */
     get(params: SchoolUserGetParams, options?:RequestOptions):APIPromise<SchoolUserGetResponse>
     /** 获取企业成员健康码 · POST /cgi-bin/school/user/get_health_qrcode
-     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
      * @see https://developer.work.weixin.qq.com/document/path/96794
      * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
      */
     getHealthQrCode(params: SchoolUserGetHealthQrCodeParams, options?:RequestOptions):APIPromise<SchoolUserGetHealthQrCodeResponse>
     /** 获取企业成员健康信息 · POST /cgi-bin/school/user/get_teacher_customize_health_info
-     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
      * @see https://developer.work.weixin.qq.com/document/path/96793
      * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
      */
@@ -5037,7 +7688,7 @@ interface WeComDocsResource {
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   createForm(params: WeDocCreateFormParams, options?:RequestOptions):APIPromise<WeDocCreateFormResponse>
-  /** 删除文档。doc_id 和 form_id 必须且只能提供一项。 · POST /cgi-bin/wedoc/del_doc
+  /** 删除文档。docid 和 formid 必须且只能提供一项。 · POST /cgi-bin/wedoc/del_doc
    * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/97735
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
@@ -5049,7 +7700,7 @@ interface WeComDocsResource {
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   docGetAuth(params: WeDocDocGetAuthParams, options?:RequestOptions):APIPromise<WeDocDocGetAuthResponse>
-  /** 分享文档。doc_id 和 form_id 必须且只能提供一项。 · POST /cgi-bin/wedoc/doc_share
+  /** 分享文档。docid 和 formid 必须且只能提供一项。 · POST /cgi-bin/wedoc/doc_share
    * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/97733
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
@@ -5147,7 +7798,7 @@ interface WeComDocsResource {
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   modifyForm(params: WeDocModifyFormParams, options?:RequestOptions):APIPromise<WeDocModifyFormResponse>
-  /** 重命名文档。doc_id 和 form_id 必须且只能提供一项。 · POST /cgi-bin/wedoc/rename_doc
+  /** 重命名文档。docid 和 formid 必须且只能提供一项。 · POST /cgi-bin/wedoc/rename_doc
    * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/97736
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
@@ -5497,7 +8148,7 @@ interface WeComDriveResource {
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   fileDelete(params: WeDriveFileDeleteParams, options?:RequestOptions):APIPromise<WeDriveFileDeleteResponse>
-  /** 下载文件。file_id 和 selected_ticket 至少提供一项。 · POST /cgi-bin/wedrive/file_download
+  /** 下载文件。fileid 和 selected_ticket 至少提供一项。 · POST /cgi-bin/wedrive/file_download
    * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/93033
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
@@ -5545,7 +8196,7 @@ interface WeComDriveResource {
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   fileShare(params: WeDriveFileShareParams, options?:RequestOptions):APIPromise<WeDriveFileShareResponse>
-  /** 上传文件。未使用 selected_ticket 时，须提供 space_id 和 father_id。 · POST /cgi-bin/wedrive/file_upload
+  /** 上传文件。未使用 selected_ticket 时，须提供 spaceid 和 fatherid。 · POST /cgi-bin/wedrive/file_upload
    * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/93032
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
@@ -5714,7 +8365,7 @@ interface WeComLiveStreamsResource {
    */
   getUserAllLivingId(params: LivingGetUserAllLivingIdParams, options?:RequestOptions):APIPromise<LivingGetUserAllLivingIdResponse>
   /** 获取成员直播ID列表 · POST /cgi-bin/living/get_user_livingid
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92735
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -5857,7 +8508,7 @@ interface WeComMeetingsResource {
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   getGuests(params: MeetingGetGuestsParams, options?:RequestOptions):APIPromise<MeetingGetGuestsResponse>
-  /** 获取会议详情。meeting_id 和 meeting_code 至少提供一项。 · POST /cgi-bin/meeting/get_info
+  /** 获取会议详情。meetingid 和 meeting_code 至少提供一项。 · POST /cgi-bin/meeting/get_info
    * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/99049
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
@@ -6362,13 +9013,13 @@ interface WeComMeetingsResource {
        */
       setConfig(params: MeetingWebinarEnrollSetConfigParams, options?:RequestOptions):APIPromise<MeetingWebinarEnrollSetConfigResponse>
     }
-    /** 获取网络研讨会详情。meeting_id 和 meeting_code 至少提供一项。 · POST /cgi-bin/meeting/webinar/get
+    /** 获取网络研讨会详情。meetingid 和 meeting_code 至少提供一项。 · POST /cgi-bin/meeting/webinar/get
      * WeCom、DownstreamClient · 存档匹配 · 不自动重试
      * @see https://developer.work.weixin.qq.com/document/path/98860
      * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
      */
     get(params: MeetingWebinarGetParams, options?:RequestOptions):APIPromise<MeetingWebinarGetResponse>
-    /** 获取网络研讨会嘉宾列表。meeting_id 和 meeting_code 至少提供一项。 · POST /cgi-bin/meeting/webinar/list_guest
+    /** 获取网络研讨会嘉宾列表。meetingid 和 meeting_code 至少提供一项。 · POST /cgi-bin/meeting/webinar/list_guest
      * WeCom、DownstreamClient · 存档匹配 · 不自动重试
      * @see https://developer.work.weixin.qq.com/document/path/98871
      * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
@@ -6717,50 +9368,95 @@ interface WeComSecurityResource {
   }
 }
 export interface WeComResources {
+/** 部门管理。 */
 readonly departments: WeComDepartmentsResource
+/** 企业微信接口和回调服务器的 IP 段。 */
 readonly network: WeComNetworkResource
+/** 访问令牌、身份验证和签名票据。 */
 readonly auth: WeComAuthResource
+/** 素材上传和下载。 */
 readonly media: WeComMediaResource
+/** 应用消息与模板卡片。 */
 readonly messages: WeComMessagesResource
+/** 通讯录成员与授权信息。 */
 readonly users: WeComUsersResource
+/** 企业互联与上下游。 */
 readonly corpGroups: WeComCorpGroupsResource
+/** 小程序登录与会话。 */
 readonly miniPrograms: WeComMiniProgramsResource
+/** 第三方应用与服务商。 */
 readonly service: WeComServiceResource
+/** 应用管理与工作台。 */
 readonly agents: WeComAgentsResource
+/** 应用群聊。 */
 readonly appChats: WeComAppChatsResource
+/** 批量操作与异步任务。 */
 readonly batches: WeComBatchesResource
+/** 通讯录规则。 */
 readonly contactRules: WeComContactRulesResource
+/** 企业管理与应用审批。 */
 readonly corporations: WeComCorporationsResource
+/** 通讯录导出。 */
 readonly exports: WeComExportsResource
+/** 标识转换与升级。 */
 readonly idConvert: WeComIdConvertResource
+/** 应用菜单。 */
 readonly menus: WeComMenusResource
+/** 通讯录标签。 */
 readonly tags: WeComTagsResource
+/** 应用签名票据。 */
 readonly tickets: WeComTicketsResource
+/** 会话内容存档专区。 */
 readonly chatData: WeComChatDataResource
+/** 客户联系、客户群与客户朋友圈。 */
 readonly externalContacts: WeComExternalContactsResource
+/** 微信客服。 */
 readonly customerService: WeComCustomerServiceResource
+/** 会话内容存档。 */
 readonly msgAudit: WeComMsgAuditResource
+/** 打卡规则和记录。 */
 readonly checkIn: WeComCheckInResource
+/** 企业邮箱。 */
 readonly exmail: WeComExmailResource
+/** 健康上报。 */
 readonly health: WeComHealthResource
+/** 员工花名册。 */
 readonly hr: WeComHrResource
+/** 审批、日程、会议室与假期。 */
 readonly oa: WeComOaResource
+/** 上报与网格管理。 */
 readonly reports: WeComReportsResource
+/** 家校通讯录与家校应用。 */
 readonly school: WeComSchoolResource
+/** 待办事项。 */
 readonly todos: WeComTodosResource
+/** 文件内容存档。 */
 readonly docData: WeComDocDataResource
+/** 文档、表格和收集表。 */
 readonly docs: WeComDocsResource
+/** 微盘文件与空间。 */
 readonly drive: WeComDriveResource
+/** 公费电话。 */
 readonly dial: WeComDialResource
+/** 直播。 */
 readonly liveStreams: WeComLiveStreamsResource
+/** 会议与网络研讨会。 */
 readonly meetings: WeComMeetingsResource
+/** 语音电话。 */
 readonly pstnCc: WeComPstnCcResource
+/** 高级功能申请与审批。 */
 readonly advancedFeature: WeComAdvancedFeatureResource
+/** 电子发票。 */
 readonly cards: WeComCardsResource
+/** 对外收款。 */
 readonly externalPay: WeComExternalPayResource
+/** 对外收款账户与账单。 */
 readonly miniAppPay: WeComMiniAppPayResource
+/** 门禁通行规则。 */
 readonly deviceData: WeComDeviceDataResource
+/** 硬件设备参数与打卡数据。 */
 readonly hardwareData: WeComHardwareDataResource
+/** 安全管理与操作日志。 */
 readonly security: WeComSecurityResource
 }
 interface CustomizedClientAuthResource {
@@ -6779,12 +9475,14 @@ interface CustomizedClientAuthResource {
   /** 获取当前企业应用的接口调用凭据 · GET /cgi-bin/gettoken
    * WeCom、CustomizedClient、ContactSyncClient · 官方抽查 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/91039
+   * @returns 令牌字符串，与业务请求共用缓存。
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   getAccessToken(options?:RequestOptions):Promise<string>
   /** 获取下级/下游企业的access_token · POST /cgi-bin/corpgroup/corp/gettoken
    * WeCom、CustomizedClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/93359
+   * @returns 令牌字符串，与业务请求共用缓存。
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   getDownstreamAccessToken(params: CorpGroupCorpGetTokenParams, options?:RequestOptions):Promise<string>
@@ -6815,7 +9513,7 @@ interface CustomizedClientAgentsResource {
    */
   claimCustomizedApp(params: AgentClaimCustomizedAppParams, options?:RequestOptions):APIPromise<AgentClaimCustomizedAppResponse>
   /** 删除应用 · POST /cgi-bin/agent/delete
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92827
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -6857,24 +9555,24 @@ interface CustomizedClientAgentsResource {
    */
   list(options?:RequestOptions):APIPromise<AgentListResponse>
   /** 获取企业应用分组列表 · GET /cgi-bin/agent/list_group
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 允许显式开启失败重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 允许显式开启失败重试
    * @see https://developer.work.weixin.qq.com/document/path/92820
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   listGroup(options?:RequestOptions):APIPromise<AgentListGroupResponse>
   /** 自建应用迁移成代开发自建应用 · POST /cgi-bin/agent/migrate_to_customized_app
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/96072
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   migrateToCustomizedApp(params: AgentMigrateToCustomizedAppParams, options?:RequestOptions):APIPromise<AgentMigrateToCustomizedAppResponse>
-  /** 批量设置分组。未指定 reset=True 时，须提供 group_list。 · POST /cgi-bin/agent/replace_group
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+  /** 批量设置分组。仅当 reset 为 true 时可省略 grouplist。 · POST /cgi-bin/agent/replace_group
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92820
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
-  replaceGroup(params?: AgentReplaceGroupParams, options?:RequestOptions):APIPromise<AgentReplaceGroupResponse>
-  /** 设置应用在用户工作台展示的数据。须提供 type 对应的内容，keydata 类型使用 key_data。 · POST /cgi-bin/agent/set_workbench_data
+  replaceGroup(params: AgentReplaceGroupParams, options?:RequestOptions):APIPromise<AgentReplaceGroupResponse>
+  /** 设置应用在用户工作台展示的数据。须提供 type 指定的同名内容对象，例如 type 为 keydata 时传入 keydata。 · POST /cgi-bin/agent/set_workbench_data
    * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92535
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
@@ -7109,7 +9807,7 @@ interface CustomizedClientExternalContactsResource {
    */
   addCorpTag(params?: ExternalContactAddCorpTagParams, options?:RequestOptions):APIPromise<ExternalContactAddCorpTagResponse>
   /** 添加规则配置 · POST /cgi-bin/externalcontact/add_follow_rule
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92289
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -7133,7 +9831,7 @@ interface CustomizedClientExternalContactsResource {
    */
   addMsgTemplate(params: ExternalContactAddMsgTemplateParams, options?:RequestOptions):APIPromise<ExternalContactAddMsgTemplateResponse>
   /** 批量导入家长 · POST /cgi-bin/externalcontact/add_pending_subsciber
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92310
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -7313,7 +10011,7 @@ interface CustomizedClientExternalContactsResource {
    */
   delCorpTag(params: ExternalContactDelCorpTagParams, options?:RequestOptions):APIPromise<ExternalContactDelCorpTagResponse>
   /** 删除规则配置 · POST /cgi-bin/externalcontact/del_follow_rule
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92289
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -7325,7 +10023,7 @@ interface CustomizedClientExternalContactsResource {
    */
   delInterceptRule(params: ExternalContactDelInterceptRuleParams, options?:RequestOptions):APIPromise<ExternalContactDelInterceptRuleResponse>
   /** 批量删除家长 · POST /cgi-bin/externalcontact/del_pending_subsciber
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92310
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -7349,7 +10047,7 @@ interface CustomizedClientExternalContactsResource {
    */
   editCorpTag(params: ExternalContactEditCorpTagParams, options?:RequestOptions):APIPromise<ExternalContactEditCorpTagResponse>
   /** 编辑规则配置 · POST /cgi-bin/externalcontact/edit_follow_rule
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92289
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -7361,7 +10059,7 @@ interface CustomizedClientExternalContactsResource {
    */
   editStrategyTag(params: ExternalContactEditStrategyTagParams, options?:RequestOptions):APIPromise<ExternalContactEditStrategyTagResponse>
   /** 编辑已关注「学校通知」的家长 · POST /cgi-bin/externalcontact/edit_subscriber
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92308
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -7463,7 +10161,7 @@ interface CustomizedClientExternalContactsResource {
    */
   getNewExternalUserId(params: ExternalContactGetNewExternalUserIdParams, options?:RequestOptions):APIPromise<ExternalContactGetNewExternalUserIdResponse>
   /** 获取家长信息 · POST /cgi-bin/externalcontact/get_pending_subsciber
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92310
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -7623,19 +10321,19 @@ interface CustomizedClientExternalContactsResource {
    */
   listContactWay(params?: ExternalContactListContactWayParams, options?:RequestOptions):APIPromise<ExternalContactListContactWayResponse>
   /** 获取家长可添加老师的规则配置 · GET /cgi-bin/externalcontact/list_follow_rule
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 允许显式开启失败重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 允许显式开启失败重试
    * @see https://developer.work.weixin.qq.com/document/path/92289
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   listFollowRule(options?:RequestOptions):APIPromise<ExternalContactListFollowRuleResponse>
   /** 获取家长列表 · POST /cgi-bin/externalcontact/list_pending_subsciber
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92310
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   listPendingSubsciber(params: ExternalContactListPendingSubsciberParams, options?:RequestOptions):APIPromise<ExternalContactListPendingSubsciberResponse>
   /** 获取已关注「学校通知」的家长列表 · POST /cgi-bin/externalcontact/list_subscriber
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92288
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -7711,7 +10409,7 @@ interface CustomizedClientExternalContactsResource {
    */
   remindGroupMsgSend(params: ExternalContactRemindGroupMsgSendParams, options?:RequestOptions):APIPromise<ExternalContactRemindGroupMsgSendResponse>
   /** 移除已关注「学校通知」的家长 · POST /cgi-bin/externalcontact/remove_subscriber
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92309
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -7749,7 +10447,7 @@ interface CustomizedClientExternalContactsResource {
    */
   toServiceExternalUserId(params: ExternalContactToServiceExternalUserIdParams, options?:RequestOptions):APIPromise<ExternalContactToServiceExternalUserIdResponse>
   /** 离职成员的外部联系人再分配 · POST /cgi-bin/externalcontact/transfer
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92304
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -7779,7 +10477,7 @@ interface CustomizedClientExternalContactsResource {
    */
   updateInterceptRule(params: ExternalContactUpdateInterceptRuleParams, options?:RequestOptions):APIPromise<ExternalContactUpdateInterceptRuleResponse>
   /** 修改家长信息 · POST /cgi-bin/externalcontact/update_pending_subsciber
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92310
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -8118,7 +10816,7 @@ interface CustomizedClientDocsResource {
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   createForm(params: WeDocCreateFormParams, options?:RequestOptions):APIPromise<WeDocCreateFormResponse>
-  /** 删除文档。doc_id 和 form_id 必须且只能提供一项。 · POST /cgi-bin/wedoc/del_doc
+  /** 删除文档。docid 和 formid 必须且只能提供一项。 · POST /cgi-bin/wedoc/del_doc
    * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/97735
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
@@ -8130,7 +10828,7 @@ interface CustomizedClientDocsResource {
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   docGetAuth(params: WeDocDocGetAuthParams, options?:RequestOptions):APIPromise<WeDocDocGetAuthResponse>
-  /** 分享文档。doc_id 和 form_id 必须且只能提供一项。 · POST /cgi-bin/wedoc/doc_share
+  /** 分享文档。docid 和 formid 必须且只能提供一项。 · POST /cgi-bin/wedoc/doc_share
    * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/97733
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
@@ -8228,7 +10926,7 @@ interface CustomizedClientDocsResource {
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   modifyForm(params: WeDocModifyFormParams, options?:RequestOptions):APIPromise<WeDocModifyFormResponse>
-  /** 重命名文档。doc_id 和 form_id 必须且只能提供一项。 · POST /cgi-bin/wedoc/rename_doc
+  /** 重命名文档。docid 和 formid 必须且只能提供一项。 · POST /cgi-bin/wedoc/rename_doc
    * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/97736
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
@@ -8538,7 +11236,7 @@ interface CustomizedClientDriveResource {
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   fileDelete(params: WeDriveFileDeleteParams, options?:RequestOptions):APIPromise<WeDriveFileDeleteResponse>
-  /** 下载文件。file_id 和 selected_ticket 至少提供一项。 · POST /cgi-bin/wedrive/file_download
+  /** 下载文件。fileid 和 selected_ticket 至少提供一项。 · POST /cgi-bin/wedrive/file_download
    * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/93033
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
@@ -8586,7 +11284,7 @@ interface CustomizedClientDriveResource {
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   fileShare(params: WeDriveFileShareParams, options?:RequestOptions):APIPromise<WeDriveFileShareResponse>
-  /** 上传文件。未使用 selected_ticket 时，须提供 space_id 和 father_id。 · POST /cgi-bin/wedrive/file_upload
+  /** 上传文件。未使用 selected_ticket 时，须提供 spaceid 和 fatherid。 · POST /cgi-bin/wedrive/file_upload
    * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/93032
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
@@ -8734,7 +11432,7 @@ interface CustomizedClientMeetingsResource {
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   create(params: MeetingCreateParams, options?:RequestOptions):APIPromise<MeetingCreateResponse>
-  /** 获取会议详情。meeting_id 和 meeting_code 至少提供一项。 · POST /cgi-bin/meeting/get_info
+  /** 获取会议详情。meetingid 和 meeting_code 至少提供一项。 · POST /cgi-bin/meeting/get_info
    * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/99049
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
@@ -9014,44 +11712,83 @@ interface CustomizedClientSecurityResource {
   }
 }
 export interface CustomizedClientResources {
+/** 部门管理。 */
 readonly departments: WeComDepartmentsResource
+/** 企业微信接口和回调服务器的 IP 段。 */
 readonly network: WeComNetworkResource
+/** 访问令牌、身份验证和签名票据。 */
 readonly auth: CustomizedClientAuthResource
+/** 素材上传和下载。 */
 readonly media: WeComMediaResource
+/** 应用消息与模板卡片。 */
 readonly messages: WeComMessagesResource
+/** 通讯录成员与授权信息。 */
 readonly users: WeComUsersResource
+/** 企业互联与上下游。 */
 readonly corpGroups: WeComCorpGroupsResource
+/** 小程序登录与会话。 */
 readonly miniPrograms: WeComMiniProgramsResource
+/** 第三方应用与服务商。 */
 readonly service: WeComServiceResource
+/** 应用管理与工作台。 */
 readonly agents: CustomizedClientAgentsResource
+/** 应用群聊。 */
 readonly appChats: WeComAppChatsResource
+/** 批量操作与异步任务。 */
 readonly batches: CustomizedClientBatchesResource
+/** 通讯录规则。 */
 readonly contactRules: WeComContactRulesResource
+/** 企业管理与应用审批。 */
 readonly corporations: CustomizedClientCorporationsResource
+/** 通讯录导出。 */
 readonly exports: WeComExportsResource
+/** 标识转换与升级。 */
 readonly idConvert: CustomizedClientIdConvertResource
+/** 应用菜单。 */
 readonly menus: WeComMenusResource
+/** 通讯录标签。 */
 readonly tags: WeComTagsResource
+/** 应用签名票据。 */
 readonly tickets: WeComTicketsResource
+/** 会话内容存档专区。 */
 readonly chatData: CustomizedClientChatDataResource
+/** 客户联系、客户群与客户朋友圈。 */
 readonly externalContacts: CustomizedClientExternalContactsResource
+/** 微信客服。 */
 readonly customerService: WeComCustomerServiceResource
+/** 会话内容存档。 */
 readonly msgAudit: WeComMsgAuditResource
+/** 打卡规则和记录。 */
 readonly checkIn: CustomizedClientCheckInResource
+/** 企业邮箱。 */
 readonly exmail: WeComExmailResource
+/** 审批、日程、会议室与假期。 */
 readonly oa: CustomizedClientOaResource
+/** 上报与网格管理。 */
 readonly reports: CustomizedClientReportsResource
+/** 家校通讯录与家校应用。 */
 readonly school: WeComSchoolResource
+/** 待办事项。 */
 readonly todos: WeComTodosResource
+/** 文件内容存档。 */
 readonly docData: WeComDocDataResource
+/** 文档、表格和收集表。 */
 readonly docs: CustomizedClientDocsResource
+/** 微盘文件与空间。 */
 readonly drive: CustomizedClientDriveResource
+/** 直播。 */
 readonly liveStreams: WeComLiveStreamsResource
+/** 会议与网络研讨会。 */
 readonly meetings: CustomizedClientMeetingsResource
+/** 电子发票。 */
 readonly cards: WeComCardsResource
+/** 对外收款。 */
 readonly externalPay: CustomizedClientExternalPayResource
+/** 对外收款账户与账单。 */
 readonly miniAppPay: CustomizedClientMiniAppPayResource
+/** 门禁通行规则。 */
 readonly deviceData: WeComDeviceDataResource
+/** 安全管理与操作日志。 */
 readonly security: CustomizedClientSecurityResource
 }
 interface AuthorizedClientAuthResource {
@@ -9070,12 +11807,14 @@ interface AuthorizedClientAuthResource {
   /** 获取第三方应用在授权企业的调用凭据 · POST /cgi-bin/service/get_corp_token
    * AuthorizedClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/90605
+   * @returns 令牌字符串，与业务请求共用缓存。
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   getAccessToken(options?:RequestOptions):Promise<string>
   /** 获取第三方应用或代开发模板的调用凭据 · POST /cgi-bin/service/get_suite_token
    * ThirdPartyClient、AuthorizedClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/90600
+   * @returns 令牌字符串，与业务请求共用缓存。
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   getSuiteAccessToken(options?:RequestOptions):Promise<string>
@@ -9167,13 +11906,15 @@ interface AuthorizedClientUsersResource {
   list(params: UserListParams, options?:RequestOptions):APIPromise<UserListResponse>
   /** 获取成员ID列表 · POST /cgi-bin/user/list_id
    * ContactSyncClient、AuthorizedClient · 官方抽查 · 不自动重试
-   * @see https://developer.work.weixin.qq.com/document/path/96067
+   * @see https://developer.work.weixin.qq.com/document/path/96021
+   * @returns await 读取当前页，for await 按需翻页并逐项返回。
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   listIds(params?: UserListIdParams, options?:RequestOptions):PagePromise<AuthorizedUserListIdResponse,NonNullable<AuthorizedUserListIdResponse['dept_user']>[number]>
   /** 获取成员授权列表 · POST /cgi-bin/user/list_member_auth
    * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/94513
+   * @returns await 读取当前页，for await 按需翻页并逐项返回。
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   listMemberAuth(params?: UserListMemberAuthParams, options?:RequestOptions):PagePromise<UserListMemberAuthResponse,NonNullable<UserListMemberAuthResponse['member_auth_list']>[number]>
@@ -9218,7 +11959,7 @@ interface AuthorizedClientServiceResource {
     getUserInfo3rd(params: ServiceAuthGetUserInfo3rdParams, options?:RequestOptions):APIPromise<ServiceAuthGetUserInfo3rdResponse>
   }
   /** 安装第三方应用 · POST /cgi-bin/service/batch_auth
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92823
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -9232,13 +11973,13 @@ interface AuthorizedClientServiceResource {
     getBillList(params: ServiceCustomerAcquisitionGetBillListParams, options?:RequestOptions):APIPromise<ServiceCustomerAcquisitionGetBillListResponse>
   }
   /** 取消授权通讯录应用 · GET /cgi-bin/service/del_contact_auth
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92824
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   delContactAuth(options?:RequestOptions):APIPromise<ServiceDelContactAuthResponse>
   /** 获取应用的管理员列表 · POST /cgi-bin/service/get_admin_list
-   * ThirdPartyClient、AuthorizedClient · 参考契约 · 不自动重试
+   * ThirdPartyClient、AuthorizedClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/90791
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -9246,6 +11987,7 @@ interface AuthorizedClientServiceResource {
   /** 获取应用二维码。调用方须使用第三方客户端，suite_id 由客户端提供。 · POST /cgi-bin/service/get_app_qrcode
    * ThirdPartyClient、AuthorizedClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/95430
+   * @returns 二维码文件或包含链接的响应对象。
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   getAppQrCode(params?: ServiceGetAppQrCodeParams, options?:RequestOptions):APIPromise<ServiceGetAppQrCodeResponse>
@@ -9286,7 +12028,7 @@ interface AuthorizedClientServiceResource {
    */
   getUserInfo3rd(params: ServiceGetUserInfo3rdParams, options?:RequestOptions):APIPromise<ServiceGetUserInfo3rdResponse>
   readonly miniProgram: {
-    /** 用小程序临时登录码换取用户身份和会话密钥 · GET /cgi-bin/service/miniprogram/jscode2session
+    /** 用小程序临时登录码换取用户身份和会话密钥。grant_type 固定为 authorization_code。 · GET /cgi-bin/service/miniprogram/jscode2session
      * ThirdPartyClient、AuthorizedClient · 参考契约 · 不自动重试
      * @see https://developer.work.weixin.qq.com/document/path/92423
      * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
@@ -9308,7 +12050,7 @@ interface AuthorizedClientServiceResource {
     getUserInfo3rd(params: ServiceSchoolGetUserInfo3rdParams, options?:RequestOptions):APIPromise<ServiceSchoolGetUserInfo3rdResponse>
   }
   /** 设置企业相关配置 · POST /cgi-bin/service/set_school_config
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92821
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -9388,7 +12130,7 @@ interface AuthorizedClientExternalContactsResource {
    */
   addCorpTag(params?: ExternalContactAddCorpTagParams, options?:RequestOptions):APIPromise<ExternalContactAddCorpTagResponse>
   /** 添加规则配置 · POST /cgi-bin/externalcontact/add_follow_rule
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92289
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -9412,7 +12154,7 @@ interface AuthorizedClientExternalContactsResource {
    */
   addMsgTemplate(params: ExternalContactAddMsgTemplateParams, options?:RequestOptions):APIPromise<ExternalContactAddMsgTemplateResponse>
   /** 批量导入家长 · POST /cgi-bin/externalcontact/add_pending_subsciber
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92310
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -9600,7 +12342,7 @@ interface AuthorizedClientExternalContactsResource {
    */
   delCorpTag(params: ExternalContactDelCorpTagParams, options?:RequestOptions):APIPromise<ExternalContactDelCorpTagResponse>
   /** 删除规则配置 · POST /cgi-bin/externalcontact/del_follow_rule
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92289
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -9612,7 +12354,7 @@ interface AuthorizedClientExternalContactsResource {
    */
   delInterceptRule(params: ExternalContactDelInterceptRuleParams, options?:RequestOptions):APIPromise<ExternalContactDelInterceptRuleResponse>
   /** 批量删除家长 · POST /cgi-bin/externalcontact/del_pending_subsciber
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92310
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -9636,7 +12378,7 @@ interface AuthorizedClientExternalContactsResource {
    */
   editCorpTag(params: ExternalContactEditCorpTagParams, options?:RequestOptions):APIPromise<ExternalContactEditCorpTagResponse>
   /** 编辑规则配置 · POST /cgi-bin/externalcontact/edit_follow_rule
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92289
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -9648,7 +12390,7 @@ interface AuthorizedClientExternalContactsResource {
    */
   editStrategyTag(params: ExternalContactEditStrategyTagParams, options?:RequestOptions):APIPromise<ExternalContactEditStrategyTagResponse>
   /** 编辑已关注「学校通知」的家长 · POST /cgi-bin/externalcontact/edit_subscriber
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92308
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -9750,7 +12492,7 @@ interface AuthorizedClientExternalContactsResource {
    */
   getNewExternalUserId(params: ExternalContactGetNewExternalUserIdParams, options?:RequestOptions):APIPromise<ExternalContactGetNewExternalUserIdResponse>
   /** 获取家长信息 · POST /cgi-bin/externalcontact/get_pending_subsciber
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92310
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -9910,19 +12652,19 @@ interface AuthorizedClientExternalContactsResource {
    */
   listContactWay(params?: ExternalContactListContactWayParams, options?:RequestOptions):APIPromise<ExternalContactListContactWayResponse>
   /** 获取家长可添加老师的规则配置 · GET /cgi-bin/externalcontact/list_follow_rule
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 允许显式开启失败重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 允许显式开启失败重试
    * @see https://developer.work.weixin.qq.com/document/path/92289
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   listFollowRule(options?:RequestOptions):APIPromise<ExternalContactListFollowRuleResponse>
   /** 获取家长列表 · POST /cgi-bin/externalcontact/list_pending_subsciber
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92310
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   listPendingSubsciber(params: ExternalContactListPendingSubsciberParams, options?:RequestOptions):APIPromise<ExternalContactListPendingSubsciberResponse>
   /** 获取已关注「学校通知」的家长列表 · POST /cgi-bin/externalcontact/list_subscriber
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92288
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -9998,7 +12740,7 @@ interface AuthorizedClientExternalContactsResource {
    */
   remindGroupMsgSend(params: ExternalContactRemindGroupMsgSendParams, options?:RequestOptions):APIPromise<ExternalContactRemindGroupMsgSendResponse>
   /** 移除已关注「学校通知」的家长 · POST /cgi-bin/externalcontact/remove_subscriber
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92309
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -10036,7 +12778,7 @@ interface AuthorizedClientExternalContactsResource {
    */
   toServiceExternalUserId(params: ExternalContactToServiceExternalUserIdParams, options?:RequestOptions):APIPromise<ExternalContactToServiceExternalUserIdResponse>
   /** 离职成员的外部联系人再分配 · POST /cgi-bin/externalcontact/transfer
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92304
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -10066,7 +12808,7 @@ interface AuthorizedClientExternalContactsResource {
    */
   updateInterceptRule(params: ExternalContactUpdateInterceptRuleParams, options?:RequestOptions):APIPromise<ExternalContactUpdateInterceptRuleResponse>
   /** 修改家长信息 · POST /cgi-bin/externalcontact/update_pending_subsciber
-   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 参考契约 · 不自动重试
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92310
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -10306,7 +13048,7 @@ interface AuthorizedClientOaResource {
 }
 interface AuthorizedClientDocDataResource {
   /** 获取文件内容存档授权信息 · POST /cgi-bin/docdata/get_auth_info
-   * AuthorizedClient · 参考契约 · 不自动重试
+   * AuthorizedClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/101488
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -10318,51 +13060,297 @@ interface AuthorizedClientDocDataResource {
    */
   getAuthUserList(params?: DocDataGetAuthUserListParams, options?:RequestOptions):APIPromise<DocDataGetAuthUserListResponse>
 }
+interface AuthorizedClientMeetingsResource {
+  readonly advancedLayout: {
+    /** 添加会议高级布局 · POST /cgi-bin/meeting/advanced_layout/add
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98861
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    add(params: MeetingAdvancedLayoutAddParams, options?:RequestOptions):APIPromise<MeetingAdvancedLayoutAddResponse>
+    /** 设置高级布局 · POST /cgi-bin/meeting/advanced_layout/apply
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98869
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    apply(params: MeetingAdvancedLayoutApplyParams, options?:RequestOptions):APIPromise<MeetingAdvancedLayoutApplyResponse>
+    /** 批量删除布局 · POST /cgi-bin/meeting/advanced_layout/batch_delete
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98866
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    batchDelete(params: MeetingAdvancedLayoutBatchDeleteParams, options?:RequestOptions):APIPromise<MeetingAdvancedLayoutBatchDeleteResponse>
+    /** 获取用户布局 · POST /cgi-bin/meeting/advanced_layout/get_user_layout
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98865
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    getUserLayout(params: MeetingAdvancedLayoutGetUserLayoutParams, options?:RequestOptions):APIPromise<MeetingAdvancedLayoutGetUserLayoutResponse>
+    /** 获取会议布局列表 · POST /cgi-bin/meeting/advanced_layout/list
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98862
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    list(params: MeetingAdvancedLayoutListParams, options?:RequestOptions):APIPromise<MeetingAdvancedLayoutListResponse>
+    /** 修改会议高级布局 · POST /cgi-bin/meeting/advanced_layout/update
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98868
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    update(params: MeetingAdvancedLayoutUpdateParams, options?:RequestOptions):APIPromise<MeetingAdvancedLayoutUpdateResponse>
+  }
+  /** 取消预约会议 · POST /cgi-bin/meeting/cancel
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+   * @see https://developer.work.weixin.qq.com/document/path/99048
+   * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+   */
+  cancel(params: MeetingCancelParams, options?:RequestOptions):APIPromise<MeetingCancelResponse>
+  /** 创建预约会议。第三方应用须额外提供 cal_id。 · POST /cgi-bin/meeting/create
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+   * @see https://developer.work.weixin.qq.com/document/path/99104
+   * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+   */
+  create(params: AuthorizedMeetingCreateParams, options?:RequestOptions):APIPromise<MeetingCreateResponse>
+  /** 获取会议详情。meetingid 和 meeting_code 至少提供一项。 · POST /cgi-bin/meeting/get_info
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+   * @see https://developer.work.weixin.qq.com/document/path/99049
+   * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+   */
+  getInfo(params: MeetingGetInfoParams, options?:RequestOptions):APIPromise<MeetingGetInfoResponse>
+  /** 获取成员会议ID列表 · POST /cgi-bin/meeting/get_user_meetingid
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+   * @see https://developer.work.weixin.qq.com/document/path/99050
+   * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+   */
+  getUserMeetingId(params: MeetingGetUserMeetingIdParams, options?:RequestOptions):APIPromise<MeetingGetUserMeetingIdResponse>
+  readonly layout: {
+    /** 添加会议基础布局 · POST /cgi-bin/meeting/layout/add
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98845
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    add(params: MeetingLayoutAddParams, options?:RequestOptions):APIPromise<MeetingLayoutAddResponse>
+    /** 添加会议背景 · POST /cgi-bin/meeting/layout/add_background
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98851
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    addBackground(params: MeetingLayoutAddBackgroundParams, options?:RequestOptions):APIPromise<MeetingLayoutAddBackgroundResponse>
+    /** 批量删除会议背景 · POST /cgi-bin/meeting/layout/batch_delete_background
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98854
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    batchDeleteBackground(params: MeetingLayoutBatchDeleteBackgroundParams, options?:RequestOptions):APIPromise<MeetingLayoutBatchDeleteBackgroundResponse>
+    /** 删除会议背景 · POST /cgi-bin/meeting/layout/delete_background
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98853
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    deleteBackground(params: MeetingLayoutDeleteBackgroundParams, options?:RequestOptions):APIPromise<MeetingLayoutDeleteBackgroundResponse>
+    /** 获取会议背景列表 · POST /cgi-bin/meeting/layout/list_background
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98856
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    listBackground(params: MeetingLayoutListBackgroundParams, options?:RequestOptions):APIPromise<MeetingLayoutListBackgroundResponse>
+    /** 获取布局模板列表 · GET /cgi-bin/meeting/layout/list_template
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 允许显式开启失败重试
+     * @see https://developer.work.weixin.qq.com/document/path/98844
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    listTemplate(options?:RequestOptions):APIPromise<MeetingLayoutListTemplateResponse>
+    /** 设置会议默认布局 · POST /cgi-bin/meeting/layout/set_default
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98847
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    setDefault(params: MeetingLayoutSetDefaultParams, options?:RequestOptions):APIPromise<MeetingLayoutSetDefaultResponse>
+    /** 设置会议默认背景 · POST /cgi-bin/meeting/layout/set_default_background
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98852
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    setDefaultBackground(params: MeetingLayoutSetDefaultBackgroundParams, options?:RequestOptions):APIPromise<MeetingLayoutSetDefaultBackgroundResponse>
+    /** 修改会议基础布局 · POST /cgi-bin/meeting/layout/update
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98846
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    update(params: MeetingLayoutUpdateParams, options?:RequestOptions):APIPromise<MeetingLayoutUpdateResponse>
+  }
+  readonly poll: {
+    /** 创建会议投票主题 · POST /cgi-bin/meeting/poll/create_theme
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98834
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    createTheme(params: MeetingPollCreateThemeParams, options?:RequestOptions):APIPromise<MeetingPollCreateThemeResponse>
+    /** 删除会议投票 · POST /cgi-bin/meeting/poll/delete
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98839
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    delete(params: MeetingPollDeleteParams, options?:RequestOptions):APIPromise<MeetingPollDeleteResponse>
+    /** 结束会议投票 · POST /cgi-bin/meeting/poll/finish
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98841
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    finish(params: MeetingPollFinishParams, options?:RequestOptions):APIPromise<MeetingPollFinishResponse>
+    /** 获取会议投票详情 · POST /cgi-bin/meeting/poll/get_poll_detail
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98838
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    getPollDetail(params: MeetingPollGetPollDetailParams, options?:RequestOptions):APIPromise<MeetingPollGetPollDetailResponse>
+    /** 获取会议投票列表 · POST /cgi-bin/meeting/poll/get_poll_list
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98836
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    getPollList(params: MeetingPollGetPollListParams, options?:RequestOptions):APIPromise<MeetingPollGetPollListResponse>
+    /** 获取会议投票主题信息 · POST /cgi-bin/meeting/poll/get_theme_info
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98837
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    getThemeInfo(params: MeetingPollGetThemeInfoParams, options?:RequestOptions):APIPromise<MeetingPollGetThemeInfoResponse>
+    /** 发起会议投票 · POST /cgi-bin/meeting/poll/start
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98840
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    start(params: MeetingPollStartParams, options?:RequestOptions):APIPromise<MeetingPollStartResponse>
+    /** 修改会议投票主题 · POST /cgi-bin/meeting/poll/update_theme
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98835
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    updateTheme(params: MeetingPollUpdateThemeParams, options?:RequestOptions):APIPromise<MeetingPollUpdateThemeResponse>
+  }
+  readonly rooms: {
+    /** 取消呼叫Rooms会议室。meeting_room_id 和 mra_address 必须且只能提供一项。 · POST /cgi-bin/meeting/rooms/cancel_call
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98805
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    cancelCall(params: MeetingRoomsCancelCallParams, options?:RequestOptions):APIPromise<MeetingRoomsCancelCallResponse>
+    /** 获取Rooms会议室配置项 · POST /cgi-bin/meeting/rooms/get_config
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98802
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    getConfig(params: MeetingRoomsGetConfigParams, options?:RequestOptions):APIPromise<MeetingRoomsGetConfigResponse>
+    /** 获取Rooms会议室资源 · POST /cgi-bin/meeting/rooms/get_inventory
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98809
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    getInventory(options?:RequestOptions):APIPromise<MeetingRoomsGetInventoryResponse>
+    /** 获取Rooms会议室应答状态。meeting_room_id 和 mra_address 必须且只能提供一项。 · POST /cgi-bin/meeting/rooms/get_response_status
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/98806
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    getResponseStatus(params: MeetingRoomsGetResponseStatusParams, options?:RequestOptions):APIPromise<MeetingRoomsGetResponseStatusResponse>
+  }
+  readonly statistics: {
+    /** 获取会议发起记录 · POST /cgi-bin/meeting/statistics/get_start_list
+     * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+     * @see https://developer.work.weixin.qq.com/document/path/99651
+     * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+     */
+    getStartList(params: MeetingStatisticsGetStartListParams, options?:RequestOptions):APIPromise<MeetingStatisticsGetStartListResponse>
+  }
+  /** 修改预约会议 · POST /cgi-bin/meeting/update
+   * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
+   * @see https://developer.work.weixin.qq.com/document/path/99047
+   * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
+   */
+  update(params: MeetingUpdateParams, options?:RequestOptions):APIPromise<MeetingUpdateResponse>
+}
 export interface AuthorizedClientResources {
+/** 部门管理。 */
 readonly departments: WeComDepartmentsResource
+/** 企业微信接口和回调服务器的 IP 段。 */
 readonly network: WeComNetworkResource
+/** 访问令牌、身份验证和签名票据。 */
 readonly auth: AuthorizedClientAuthResource
+/** 素材上传和下载。 */
 readonly media: WeComMediaResource
+/** 应用消息与模板卡片。 */
 readonly messages: WeComMessagesResource
+/** 通讯录成员与授权信息。 */
 readonly users: AuthorizedClientUsersResource
+/** 企业互联与上下游。 */
 readonly corpGroups: WeComCorpGroupsResource
+/** 小程序登录与会话。 */
 readonly miniPrograms: WeComMiniProgramsResource
+/** 第三方应用与服务商。 */
 readonly service: AuthorizedClientServiceResource
+/** 应用管理与工作台。 */
 readonly agents: CustomizedClientAgentsResource
-readonly appChats: WeComAppChatsResource
+/** 批量操作与异步任务。 */
 readonly batches: CustomizedClientBatchesResource
+/** 通讯录规则。 */
 readonly contactRules: WeComContactRulesResource
+/** 企业管理与应用审批。 */
 readonly corporations: CustomizedClientCorporationsResource
+/** 通讯录导出。 */
 readonly exports: WeComExportsResource
+/** 标识转换与升级。 */
 readonly idConvert: AuthorizedClientIdConvertResource
-readonly menus: WeComMenusResource
+/** 通讯录标签。 */
 readonly tags: WeComTagsResource
+/** 应用签名票据。 */
 readonly tickets: WeComTicketsResource
+/** 会话内容存档专区。 */
 readonly chatData: CustomizedClientChatDataResource
+/** 客户联系、客户群与客户朋友圈。 */
 readonly externalContacts: AuthorizedClientExternalContactsResource
+/** 微信客服。 */
 readonly customerService: WeComCustomerServiceResource
+/** 会话内容存档。 */
 readonly msgAudit: WeComMsgAuditResource
+/** 打卡规则和记录。 */
 readonly checkIn: AuthorizedClientCheckInResource
+/** 企业邮箱。 */
 readonly exmail: WeComExmailResource
+/** 审批、日程、会议室与假期。 */
 readonly oa: AuthorizedClientOaResource
+/** 家校通讯录与家校应用。 */
 readonly school: WeComSchoolResource
+/** 待办事项。 */
 readonly todos: WeComTodosResource
+/** 文件内容存档。 */
 readonly docData: AuthorizedClientDocDataResource
+/** 文档、表格和收集表。 */
 readonly docs: CustomizedClientDocsResource
+/** 微盘文件与空间。 */
 readonly drive: CustomizedClientDriveResource
+/** 直播。 */
 readonly liveStreams: WeComLiveStreamsResource
-readonly meetings: CustomizedClientMeetingsResource
+/** 会议与网络研讨会。 */
+readonly meetings: AuthorizedClientMeetingsResource
+/** 电子发票。 */
 readonly cards: WeComCardsResource
+/** 对外收款。 */
 readonly externalPay: CustomizedClientExternalPayResource
+/** 对外收款账户与账单。 */
 readonly miniAppPay: CustomizedClientMiniAppPayResource
+/** 门禁通行规则。 */
 readonly deviceData: WeComDeviceDataResource
+/** 硬件设备参数与打卡数据。 */
 readonly hardwareData: WeComHardwareDataResource
+/** 安全管理与操作日志。 */
 readonly security: CustomizedClientSecurityResource
 }
 interface ContactSyncClientAuthResource {
   /** 获取当前企业应用的接口调用凭据 · GET /cgi-bin/gettoken
    * WeCom、CustomizedClient、ContactSyncClient · 官方抽查 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/91039
+   * @returns 令牌字符串，与业务请求共用缓存。
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   getAccessToken(options?:RequestOptions):Promise<string>
@@ -10371,17 +13359,20 @@ interface ContactSyncClientUsersResource {
   /** 获取成员ID列表 · POST /cgi-bin/user/list_id
    * ContactSyncClient、AuthorizedClient · 官方抽查 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/96067
+   * @returns await 读取当前页，for await 按需翻页并逐项返回。
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   listIds(params?: UserListIdParams, options?:RequestOptions):PagePromise<UserListIdResponse,NonNullable<UserListIdResponse['dept_user']>[number]>
 }
 export interface ContactSyncClientResources {
+/** 访问令牌、身份验证和签名票据。 */
 readonly auth: ContactSyncClientAuthResource
+/** 通讯录成员与授权信息。 */
 readonly users: ContactSyncClientUsersResource
 }
 interface ProviderClientServiceResource {
   /** 添加设备实例 · POST /cgi-bin/service/add_device
-   * ProviderClient · 参考契约 · 不自动重试
+   * ProviderClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/90626
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -10394,7 +13385,7 @@ interface ProviderClientServiceResource {
      */
     getResult(params: ServiceBatchGetResultParams, options?:RequestOptions):APIPromise<ServiceBatchGetResultResponse>
     /** 批量将成员 userid 转为服务商的 open_userid · POST /cgi-bin/service/batch/userid_to_openuserid
-     * ProviderClient · 参考契约 · 不自动重试
+     * ProviderClient · 存档匹配 · 不自动重试
      * @see https://developer.work.weixin.qq.com/document/path/97062
      * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
      */
@@ -10433,7 +13424,7 @@ interface ProviderClientServiceResource {
    */
   corpIdToOpenCorpId(params: ServiceCorpIdToOpenCorpIdParams, options?:RequestOptions):APIPromise<ServiceCorpIdToOpenCorpIdResponse>
   /** 删除设备实例 · POST /cgi-bin/service/del_device
-   * ProviderClient · 参考契约 · 不自动重试
+   * ProviderClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92770
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -10447,7 +13438,7 @@ interface ProviderClientServiceResource {
     finishExternalUserIdMigration(params: ServiceExternalContactFinishExternalUserIdMigrationParams, options?:RequestOptions):APIPromise<ServiceExternalContactFinishExternalUserIdMigrationResponse>
   }
   /** 上传设备日志 · POST /cgi-bin/service/fetch_device_log
-   * ProviderClient · 参考契约 · 不自动重试
+   * ProviderClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/91475
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -10471,13 +13462,13 @@ interface ProviderClientServiceResource {
    */
   getCustomizedAuthUrl(params: ServiceGetCustomizedAuthUrlParams, options?:RequestOptions):APIPromise<ServiceGetCustomizedAuthUrlResponse>
   /** 查询设备绑定信息 · POST /cgi-bin/service/get_device_auth_info
-   * ProviderClient · 参考契约 · 不自动重试
+   * ProviderClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/90753
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   getDeviceAuthInfo(params: ServiceGetDeviceAuthInfoParams, options?:RequestOptions):APIPromise<ServiceGetDeviceAuthInfoResponse>
   /** 获取登录服务商网站的用户信息。使用服务商凭据，查询字段为 access_token。 · POST /cgi-bin/service/get_login_info
-   * ProviderClient · 参考契约 · 不自动重试
+   * ProviderClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/91125
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -10495,7 +13486,7 @@ interface ProviderClientServiceResource {
    */
   getRegisterInfo(params: ServiceGetRegisterInfoParams, options?:RequestOptions):APIPromise<ServiceGetRegisterInfoResponse>
   /** 获取设备列表 · POST /cgi-bin/service/list_device
-   * ProviderClient · 参考契约 · 不自动重试
+   * ProviderClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/91346
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -10509,13 +13500,13 @@ interface ProviderClientServiceResource {
     upload(params: ServiceMediaUploadParams, options?:RequestOptions):APIPromise<ServiceMediaUploadResponse>
   }
   /** 重置设备SecretNo · POST /cgi-bin/service/reset_secret_no
-   * ProviderClient · 参考契约 · 不自动重试
+   * ProviderClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/90631
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   resetSecretNo(params: ServiceResetSecretNoParams, options?:RequestOptions):APIPromise<ServiceResetSecretNoResponse>
   /** 设置打印机支持状态 · POST /cgi-bin/service/set_printer_support_state
-   * ProviderClient · 参考契约 · 不自动重试
+   * ProviderClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92782
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -10525,6 +13516,7 @@ interface ProviderClientAuthResource {
   /** 获取服务商的接口调用凭据 · POST /cgi-bin/service/get_provider_token
    * ProviderClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/91200
+   * @returns 令牌字符串，与业务请求共用缓存。
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   getProviderAccessToken(options?:RequestOptions):Promise<string>
@@ -10742,7 +13734,7 @@ interface ProviderClientLicensesResource {
   supportPolicyQuery(params: LicenseSupportPolicyQueryParams, options?:RequestOptions):APIPromise<LicenseSupportPolicyQueryResponse>
 }
 interface ProviderClientPayToolResource {
-  /** 取消收款订单。须为服务商客户端配置 pay_key，签名由客户端计算。 · POST /cgi-bin/paytool/close_order
+  /** 取消收款订单。须为服务商客户端配置 payKey，签名由客户端计算。 · POST /cgi-bin/paytool/close_order
    * ProviderClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/98046
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
@@ -10754,13 +13746,13 @@ interface ProviderClientPayToolResource {
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   getInvoiceList(params?: PayToolGetInvoiceListParams, options?:RequestOptions):APIPromise<PayToolGetInvoiceListResponse>
-  /** 获取收款订单详情。须为服务商客户端配置 pay_key，签名由客户端计算。 · POST /cgi-bin/paytool/get_order_detail
+  /** 获取收款订单详情。须为服务商客户端配置 payKey，签名由客户端计算。 · POST /cgi-bin/paytool/get_order_detail
    * ProviderClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/98054
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   getOrderDetail(params: PayToolGetOrderDetailParams, options?:RequestOptions):APIPromise<PayToolGetOrderDetailResponse>
-  /** 获取收款订单列表。须为服务商客户端配置 pay_key，签名由客户端计算。 · POST /cgi-bin/paytool/get_order_list
+  /** 获取收款订单列表。须为服务商客户端配置 payKey，签名由客户端计算。 · POST /cgi-bin/paytool/get_order_list
    * ProviderClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/98053
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
@@ -10772,29 +13764,37 @@ interface ProviderClientPayToolResource {
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   markInvoiceStatus(params: PayToolMarkInvoiceStatusParams, options?:RequestOptions):APIPromise<PayToolMarkInvoiceStatusResponse>
-  /** 创建收款订单。须为服务商客户端配置 pay_key，签名由客户端计算。 · POST /cgi-bin/paytool/open_order
+  /** 创建收款订单。business_type 为 1、2、3 时，product_list 分别提供 third_app、customized_app、promotion_case。代开发应用须提供 custom_corpid，服务商代支付须提供 bank_receipt_media_id。须配置 payKey。 · POST /cgi-bin/paytool/open_order
    * ProviderClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/98045
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
-  openOrder(params?: PayToolOpenOrderParams, options?:RequestOptions):APIPromise<PayToolOpenOrderResponse>
+  openOrder(params: PayToolOpenOrderParams, options?:RequestOptions):APIPromise<PayToolOpenOrderResponse>
 }
 interface ProviderClientHardwareDataResource {
   /** 获取设备自定义参数 · POST /cgi-bin/hardware/get_device_feature
-   * ProviderClient · 参考契约 · 不自动重试
+   * ProviderClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/92739
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   getDeviceFeature(params?: HardwareGetDeviceFeatureParams, options?:RequestOptions):APIPromise<HardwareGetDeviceFeatureResponse>
 }
 export interface ProviderClientResources {
+/** 第三方应用与服务商。 */
 readonly service: ProviderClientServiceResource
+/** 访问令牌、身份验证和签名票据。 */
 readonly auth: ProviderClientAuthResource
+/** 通讯录同步。 */
 readonly sync: ProviderClientSyncResource
+/** 应用管理与工作台。 */
 readonly agents: ProviderClientAgentsResource
+/** 高级接口订单。 */
 readonly advancedApi: ProviderClientAdvancedApiResource
+/** 接口调用许可。 */
 readonly licenses: ProviderClientLicensesResource
+/** 服务商收款订单与发票。 */
 readonly payTool: ProviderClientPayToolResource
+/** 硬件设备参数与打卡数据。 */
 readonly hardwareData: ProviderClientHardwareDataResource
 }
 interface ThirdPartyClientServiceResource {
@@ -10821,7 +13821,7 @@ interface ThirdPartyClientServiceResource {
     getBillList(params: ServiceCustomerAcquisitionGetBillListParams, options?:RequestOptions):APIPromise<ServiceCustomerAcquisitionGetBillListResponse>
   }
   /** 获取应用的管理员列表 · POST /cgi-bin/service/get_admin_list
-   * ThirdPartyClient、AuthorizedClient · 参考契约 · 不自动重试
+   * ThirdPartyClient、AuthorizedClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/90791
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -10829,6 +13829,7 @@ interface ThirdPartyClientServiceResource {
   /** 获取应用二维码。调用方须使用第三方客户端，suite_id 由客户端提供。 · POST /cgi-bin/service/get_app_qrcode
    * ThirdPartyClient、AuthorizedClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/95430
+   * @returns 二维码文件或包含链接的响应对象。
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   getAppQrCode(params?: ServiceGetAppQrCodeParams, options?:RequestOptions):APIPromise<ServiceGetAppQrCodeResponse>
@@ -10863,7 +13864,7 @@ interface ThirdPartyClientServiceResource {
    */
   getUserInfo3rd(params: ServiceGetUserInfo3rdParams, options?:RequestOptions):APIPromise<ServiceGetUserInfo3rdResponse>
   readonly miniProgram: {
-    /** 用小程序临时登录码换取用户身份和会话密钥 · GET /cgi-bin/service/miniprogram/jscode2session
+    /** 用小程序临时登录码换取用户身份和会话密钥。grant_type 固定为 authorization_code。 · GET /cgi-bin/service/miniprogram/jscode2session
      * ThirdPartyClient、AuthorizedClient · 参考契约 · 不自动重试
      * @see https://developer.work.weixin.qq.com/document/path/92423
      * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
@@ -10903,6 +13904,7 @@ interface ThirdPartyClientAuthResource {
   /** 获取第三方应用或代开发模板的调用凭据 · POST /cgi-bin/service/get_suite_token
    * ThirdPartyClient、AuthorizedClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/90600
+   * @returns 令牌字符串，与业务请求共用缓存。
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   getSuiteAccessToken(options?:RequestOptions):Promise<string>
@@ -10916,13 +13918,16 @@ interface ThirdPartyClientIdConvertResource {
   upgradeChatIdForNewCorp(options?:RequestOptions):APIPromise<IdConvertUpgradeChatIdForNewCorpResponse>
 }
 export interface ThirdPartyClientResources {
+/** 第三方应用与服务商。 */
 readonly service: ThirdPartyClientServiceResource
+/** 访问令牌、身份验证和签名票据。 */
 readonly auth: ThirdPartyClientAuthResource
+/** 标识转换与升级。 */
 readonly idConvert: ThirdPartyClientIdConvertResource
 }
 interface BotClientBotResource {
   /** 查询群聊同步开关 · GET /cgi-bin/aibot/get_compat_sync
-   * BotClient · 参考契约 · 允许显式开启失败重试
+   * BotClient · 存档匹配 · 允许显式开启失败重试
    * @see https://developer.work.weixin.qq.com/document/path/101948
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -10934,99 +13939,99 @@ interface BotClientBotResource {
    */
   response(params: AiBotResponseParams, options?:RequestOptions):APIPromise<AiBotResponseResponse>
   /** 修改群聊同步开关 · POST /cgi-bin/aibot/set_compat_sync
-   * BotClient · 参考契约 · 不自动重试
+   * BotClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/101948
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   setCompatSync(params: AiBotSetCompatSyncParams, options?:RequestOptions):APIPromise<AiBotSetCompatSyncResponse>
   readonly topic: {
     /** 编辑帖子/评论 · POST /cgi-bin/aibot/topic/edit
-     * BotClient · 参考契约 · 不自动重试
+     * BotClient · 存档匹配 · 不自动重试
      * @see https://developer.work.weixin.qq.com/document/path/101924
      * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
      */
     edit(params: AiBotTopicEditParams, options?:RequestOptions):APIPromise<AiBotTopicEditResponse>
     /** 获取聊天记录内容 · POST /cgi-bin/aibot/topic/get_chat_record
-     * BotClient · 参考契约 · 不自动重试
+     * BotClient · 存档匹配 · 不自动重试
      * @see https://developer.work.weixin.qq.com/document/path/101959
      * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
      */
     getChatRecord(params: AiBotTopicGetChatRecordParams, options?:RequestOptions):APIPromise<AiBotTopicGetChatRecordResponse>
     /** 获取指定的帖子列表和内容 · POST /cgi-bin/aibot/topic/get_post_list
-     * BotClient · 参考契约 · 不自动重试
+     * BotClient · 存档匹配 · 不自动重试
      * @see https://developer.work.weixin.qq.com/document/path/101913
      * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
      */
     getPostList(params: AiBotTopicGetPostListParams, options?:RequestOptions):APIPromise<AiBotTopicGetPostListResponse>
     /** 获取指定的评论列表和内容 · POST /cgi-bin/aibot/topic/get_reply_list
-     * BotClient · 参考契约 · 不自动重试
+     * BotClient · 存档匹配 · 不自动重试
      * @see https://developer.work.weixin.qq.com/document/path/101913
      * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
      */
     getReplyList(params: AiBotTopicGetReplyListParams, options?:RequestOptions):APIPromise<AiBotTopicGetReplyListResponse>
     /** 获取搜索结果详情 · POST /cgi-bin/aibot/topic/get_search_result
-     * BotClient · 参考契约 · 不自动重试
+     * BotClient · 存档匹配 · 不自动重试
      * @see https://developer.work.weixin.qq.com/document/path/101923
      * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
      */
     getSearchResult(params: AiBotTopicGetSearchResultParams, options?:RequestOptions):APIPromise<AiBotTopicGetSearchResultResponse>
     /** 获取频道列表 · POST /cgi-bin/aibot/topic/get_topic_list
-     * BotClient · 参考契约 · 不自动重试
+     * BotClient · 存档匹配 · 不自动重试
      * @see https://developer.work.weixin.qq.com/document/path/101925
      * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
      */
     getTopicList(params?: AiBotTopicGetTopicListParams, options?:RequestOptions):APIPromise<AiBotTopicGetTopicListResponse>
     /** 获取频道成员列表 · POST /cgi-bin/aibot/topic/get_topic_member_list
-     * BotClient · 参考契约 · 不自动重试
+     * BotClient · 存档匹配 · 不自动重试
      * @see https://developer.work.weixin.qq.com/document/path/101925
      * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
      */
     getTopicMemberList(params: AiBotTopicGetTopicMemberListParams, options?:RequestOptions):APIPromise<AiBotTopicGetTopicMemberListResponse>
     /** 贴表情/取消贴表情 · POST /cgi-bin/aibot/topic/post_emoji
-     * BotClient · 参考契约 · 不自动重试
+     * BotClient · 存档匹配 · 不自动重试
      * @see https://developer.work.weixin.qq.com/document/path/101915
      * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
      */
     postEmoji(params: AiBotTopicPostEmojiParams, options?:RequestOptions):APIPromise<AiBotTopicPostEmojiResponse>
     /** 撤回帖子/评论 · POST /cgi-bin/aibot/topic/recall
-     * BotClient · 参考契约 · 不自动重试
+     * BotClient · 存档匹配 · 不自动重试
      * @see https://developer.work.weixin.qq.com/document/path/101924
      * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
      */
     recall(params: AiBotTopicRecallParams, options?:RequestOptions):APIPromise<AiBotTopicRecallResponse>
     /** 搜索频道列表。permission 为 1 时不能指定 public_range。 · POST /cgi-bin/aibot/topic/search
-     * BotClient · 参考契约 · 不自动重试
+     * BotClient · 存档匹配 · 不自动重试
      * @see https://developer.work.weixin.qq.com/document/path/101923
      * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
      */
     search(params: AiBotTopicSearchParams, options?:RequestOptions):APIPromise<AiBotTopicSearchResponse>
     /** 发送帖子 · POST /cgi-bin/aibot/topic/send_post
-     * BotClient · 参考契约 · 不自动重试
+     * BotClient · 存档匹配 · 不自动重试
      * @see https://developer.work.weixin.qq.com/document/path/101924
      * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
      */
     sendPost(params: AiBotTopicSendPostParams, options?:RequestOptions):APIPromise<AiBotTopicSendPostResponse>
     /** 发送评论 · POST /cgi-bin/aibot/topic/send_reply
-     * BotClient · 参考契约 · 不自动重试
+     * BotClient · 存档匹配 · 不自动重试
      * @see https://developer.work.weixin.qq.com/document/path/101915
      * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
      */
     sendReply(params: AiBotTopicSendReplyParams, options?:RequestOptions):APIPromise<AiBotTopicSendReplyResponse>
   }
   /** 上传分片 · POST /cgi-bin/aibot/upload_media_chunk
-   * BotClient · 参考契约 · 不自动重试
+   * BotClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/101917
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   uploadMediaChunk(params: AiBotUploadMediaChunkParams, options?:RequestOptions):APIPromise<AiBotUploadMediaChunkResponse>
   /** 完成上传 · POST /cgi-bin/aibot/upload_media_finish
-   * BotClient · 参考契约 · 不自动重试
+   * BotClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/101917
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   uploadMediaFinish(params: AiBotUploadMediaFinishParams, options?:RequestOptions):APIPromise<AiBotUploadMediaFinishResponse>
   /** 上传初始化 · POST /cgi-bin/aibot/upload_media_init
-   * BotClient · 参考契约 · 不自动重试
+   * BotClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/101917
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
@@ -11034,14 +14039,17 @@ interface BotClientBotResource {
 }
 interface BotClientAuthResource {
   /** 获取调用凭证 · POST /cgi-bin/aibot/get_token
-   * BotClient · 参考契约 · 不自动重试
+   * BotClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/101910
+   * @returns 令牌字符串，与业务请求共用缓存。
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   getBotAccessToken(options?:RequestOptions):Promise<string>
 }
 export interface BotClientResources {
+/** 智能机器人。 */
 readonly bot: BotClientBotResource
+/** 访问令牌、身份验证和签名票据。 */
 readonly auth: BotClientAuthResource
 }
 interface HardwareClientHardwareResource {
@@ -11084,12 +14092,15 @@ interface HardwareClientAuthResource {
   /** 获取设备型号调用凭证 · POST /cgi-bin/openhw/get_model_token
    * HardwareClient、DeviceClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/95992
+   * @returns 令牌字符串，与业务请求共用缓存。
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   getModelAccessToken(options?:RequestOptions):Promise<string>
 }
 export interface HardwareClientResources {
+/** 硬件型号与设备。 */
 readonly hardware: HardwareClientHardwareResource
+/** 访问令牌、身份验证和签名票据。 */
 readonly auth: HardwareClientAuthResource
 }
 interface DeviceClientHardwareResource {
@@ -11172,14 +14183,14 @@ interface DeviceClientHardwareResource {
      * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
      */
     reportFirmwareUpgradeResult(params: OpenHwDeviceReportFirmwareUpgradeResultParams, options?:RequestOptions):APIPromise<OpenHwDeviceReportFirmwareUpgradeResultResponse>
-    /** 上报打印任务状态。status 为 1 时须提供 err_code 和 err_msg。 · POST /cgi-bin/openhw/device/report_printer_job_status
+    /** 上报打印任务状态。status 为 1 时须提供 errcode 和 errmsg。 · POST /cgi-bin/openhw/device/report_printer_job_status
      * DeviceClient · 存档匹配 · 不自动重试
      * @see https://developer.work.weixin.qq.com/document/path/96409
      * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
      */
     reportPrinterJobStatus(params: OpenHwDeviceReportPrinterJobStatusParams, options?:RequestOptions):APIPromise<OpenHwDeviceReportPrinterJobStatusResponse>
     /** 上报打印机状态变更 · POST /cgi-bin/openhw/device/report_printer_status
-     * DeviceClient · 参考契约 · 不自动重试
+     * DeviceClient · 存档匹配 · 不自动重试
      * @see https://developer.work.weixin.qq.com/document/path/96411
      * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
      */
@@ -11228,18 +14239,22 @@ interface DeviceClientAuthResource {
   /** 获取设备调用凭证 · POST /cgi-bin/openhw/get_device_token
    * DeviceClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/96022
+   * @returns 令牌字符串，与业务请求共用缓存。
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   getDeviceAccessToken(options?:RequestOptions):Promise<string>
   /** 获取设备型号调用凭证 · POST /cgi-bin/openhw/get_model_token
    * HardwareClient、DeviceClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/95992
+   * @returns 令牌字符串，与业务请求共用缓存。
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
    */
   getModelAccessToken(options?:RequestOptions):Promise<string>
 }
 export interface DeviceClientResources {
+/** 硬件型号与设备。 */
 readonly hardware: DeviceClientHardwareResource
+/** 访问令牌、身份验证和签名票据。 */
 readonly auth: DeviceClientAuthResource
 }
 interface DownstreamClientAuthResource {
@@ -11275,7 +14290,7 @@ interface DownstreamClientAuthResource {
   getUserInfo(params: AuthGetUserInfoParams, options?:RequestOptions):APIPromise<AuthGetUserInfoResponse>
 }
 interface DownstreamClientMiniProgramsResource {
-  /** 用小程序临时登录码换取用户身份和会话密钥 · GET /cgi-bin/miniprogram/jscode2session
+  /** 用小程序临时登录码换取用户身份和会话密钥。grant_type 固定为 authorization_code。 · GET /cgi-bin/miniprogram/jscode2session
    * WeCom、CustomizedClient、AuthorizedClient、DownstreamClient · 存档匹配 · 不自动重试
    * @see https://developer.work.weixin.qq.com/document/path/91507
    * @throws APIError 企业微信拒绝请求。参数错误抛出 RequestValidationError。
@@ -11289,50 +14304,95 @@ interface DownstreamClientMiniProgramsResource {
   transferSession(params: MiniProgramTransferSessionParams, options?:RequestOptions):APIPromise<MiniProgramTransferSessionResponse>
 }
 export interface DownstreamClientResources {
+/** 部门管理。 */
 readonly departments: WeComDepartmentsResource
+/** 企业微信接口和回调服务器的 IP 段。 */
 readonly network: WeComNetworkResource
+/** 访问令牌、身份验证和签名票据。 */
 readonly auth: DownstreamClientAuthResource
+/** 素材上传和下载。 */
 readonly media: WeComMediaResource
+/** 应用消息与模板卡片。 */
 readonly messages: WeComMessagesResource
+/** 通讯录成员与授权信息。 */
 readonly users: WeComUsersResource
+/** 企业互联与上下游。 */
 readonly corpGroups: WeComCorpGroupsResource
+/** 小程序登录与会话。 */
 readonly miniPrograms: DownstreamClientMiniProgramsResource
+/** 第三方应用与服务商。 */
 readonly service: WeComServiceResource
+/** 应用管理与工作台。 */
 readonly agents: WeComAgentsResource
+/** 应用群聊。 */
 readonly appChats: WeComAppChatsResource
+/** 批量操作与异步任务。 */
 readonly batches: WeComBatchesResource
+/** 通讯录规则。 */
 readonly contactRules: WeComContactRulesResource
+/** 企业管理与应用审批。 */
 readonly corporations: WeComCorporationsResource
+/** 通讯录导出。 */
 readonly exports: WeComExportsResource
+/** 标识转换与升级。 */
 readonly idConvert: WeComIdConvertResource
+/** 应用菜单。 */
 readonly menus: WeComMenusResource
+/** 通讯录标签。 */
 readonly tags: WeComTagsResource
+/** 应用签名票据。 */
 readonly tickets: WeComTicketsResource
+/** 会话内容存档专区。 */
 readonly chatData: WeComChatDataResource
+/** 客户联系、客户群与客户朋友圈。 */
 readonly externalContacts: WeComExternalContactsResource
+/** 微信客服。 */
 readonly customerService: WeComCustomerServiceResource
+/** 会话内容存档。 */
 readonly msgAudit: WeComMsgAuditResource
+/** 打卡规则和记录。 */
 readonly checkIn: WeComCheckInResource
+/** 企业邮箱。 */
 readonly exmail: WeComExmailResource
+/** 健康上报。 */
 readonly health: WeComHealthResource
+/** 员工花名册。 */
 readonly hr: WeComHrResource
+/** 审批、日程、会议室与假期。 */
 readonly oa: WeComOaResource
+/** 上报与网格管理。 */
 readonly reports: WeComReportsResource
+/** 家校通讯录与家校应用。 */
 readonly school: WeComSchoolResource
+/** 待办事项。 */
 readonly todos: WeComTodosResource
+/** 文件内容存档。 */
 readonly docData: WeComDocDataResource
+/** 文档、表格和收集表。 */
 readonly docs: WeComDocsResource
+/** 微盘文件与空间。 */
 readonly drive: WeComDriveResource
+/** 公费电话。 */
 readonly dial: WeComDialResource
+/** 直播。 */
 readonly liveStreams: WeComLiveStreamsResource
+/** 会议与网络研讨会。 */
 readonly meetings: WeComMeetingsResource
+/** 语音电话。 */
 readonly pstnCc: WeComPstnCcResource
+/** 高级功能申请与审批。 */
 readonly advancedFeature: WeComAdvancedFeatureResource
+/** 电子发票。 */
 readonly cards: WeComCardsResource
+/** 对外收款。 */
 readonly externalPay: WeComExternalPayResource
+/** 对外收款账户与账单。 */
 readonly miniAppPay: WeComMiniAppPayResource
+/** 门禁通行规则。 */
 readonly deviceData: WeComDeviceDataResource
+/** 硬件设备参数与打卡数据。 */
 readonly hardwareData: WeComHardwareDataResource
+/** 安全管理与操作日志。 */
 readonly security: WeComSecurityResource
 }
 export interface WebhookClientResources {

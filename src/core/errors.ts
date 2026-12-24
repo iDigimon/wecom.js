@@ -1,4 +1,4 @@
-/** All SDK failures have a stable operation name and never retain raw request or response bodies. */
+/** SDK 错误基类。通过 operation 定位操作，不保留原始请求和响应正文。 */
 export class WeComError extends Error {
   constructor(
     readonly operation: string,
@@ -8,8 +8,11 @@ export class WeComError extends Error {
     this.name = new.target.name
   }
 }
+/** 客户端配置、凭据或缓存不可用。 */
 export class ConfigurationError extends WeComError {}
+/** 当前客户端身份无法执行该操作。 */
 export class PermissionError extends WeComError {}
+/** 请求参数无效，fields 列出相关字段路径。 */
 export class RequestValidationError extends WeComError {
   constructor(
     operation: string,
@@ -18,6 +21,7 @@ export class RequestValidationError extends WeComError {
     super(operation, 'Invalid input for ' + operation + ' (' + fields.join(', ') + ')')
   }
 }
+/** 响应格式、大小或字段未通过校验。 */
 export class ResponseValidationError extends WeComError {
   constructor(
     operation: string,
@@ -31,17 +35,21 @@ export class ResponseValidationError extends WeComError {
     )
   }
 }
+/** 传输层连接或读取失败。 */
 export class ConnectionError extends WeComError {}
+/** 超过调用的总超时。写操作超时后请先核实业务结果。 */
 export class TimeoutError extends WeComError {
   constructor(operation: string) {
     super(operation, 'Request deadline exceeded')
   }
 }
+/** 调用方通过 AbortSignal 取消了请求。 */
 export class AbortError extends WeComError {
   constructor(operation: string) {
     super(operation, 'Request cancelled')
   }
 }
+/** HTTP 层错误，status 为响应状态码。 */
 export class HTTPError extends WeComError {
   constructor(
     operation: string,
@@ -50,7 +58,9 @@ export class HTTPError extends WeComError {
     super(operation, 'HTTP ' + status + ' for ' + operation)
   }
 }
+/** 企业微信返回非零 errcode，HTTP 状态码仍可能为 200。 */
 export class APIError extends WeComError {
+  /** 过滤敏感信息后的错误摘要。 */
   readonly errmsg: string
   constructor(
     operation: string,
@@ -70,6 +80,7 @@ export class APIError extends WeComError {
         : 'WeCom rejected the request'
   }
 }
+/** 回调验证或处理失败，code 标明失败环节。 */
 export class CallbackError extends WeComError {
   constructor(
     readonly code: 'config' | 'signature' | 'identity' | 'decrypt' | 'format' | 'reply' | 'ticket',

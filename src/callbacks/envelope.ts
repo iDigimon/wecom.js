@@ -8,11 +8,16 @@ import {
 import { CallbackError } from '../core/errors.js'
 import { maxBody, raw } from './codec.js'
 
+/** 回调 URL 的查询参数，每个字段只解码一次。 */
 export interface CallbackQuery {
+  /** 原始时间戳字符串。 */
   timestamp: string
+  /** 随机串。 */
   nonce: string
+  /** 企业微信提供的消息签名。 */
   msg_signature: string
 }
+/** 验证回调地址时还需传入加密的 echostr。 */
 export type VerificationQuery = CallbackQuery & { echostr: string }
 
 // Wire format specified by WeCom https://developer.work.weixin.qq.com/document/path/90968

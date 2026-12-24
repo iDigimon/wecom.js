@@ -17,6 +17,11 @@ import {
 } from './events.js'
 import { parse, xml } from './codec.js'
 import { renderReply, type Reply } from './replies.js'
+import type {
+  CallbackIdsByEndpoint,
+  CardCallbackId,
+  MessageCallbackId,
+} from '../generated/callback-fields.js'
 export { CallbackError, MemoryTicketStore }
 export type {
   CallbackEvent,
@@ -30,29 +35,77 @@ export type {
 export type { UnknownEvent } from './events.js'
 export type { CallbackFields } from '../generated/callback-fields.js'
 
-interface Config {
+/** 回调地址的公共配置。票据缓存可与发起请求的客户端共用。 */
+export interface CallbackOptions {
+  /** 在回调地址配置页填写的 Token。 */
   token: string
+  /** 回调地址对应的 43 位 EncodingAESKey。 */
   encodingAESKey: string
+  /** 仅在验证地址的接收方 ID 与日常推送不同时传入。 */
   verifyId?: string
+  /** 个人主体第三方应用设为 true，此时不可传 verifyId。 */
   personal?: boolean
+  /** 用于保存套件或硬件型号的票据，默认使用进程内存。 */
   ticketStore?: TicketStore
 }
+type CorpRole = keyof CallbackIdsByEndpoint['corp']
+type SuiteRole = keyof CallbackIdsByEndpoint['suite']
+type PersonalOptions = { personal: boolean; verifyId?: never }
+/** 企业消息与事件。默认使用自建应用身份。 */
+export type CorpCallbackOptions<R extends CorpRole = CorpRole> = CallbackOptions & {
+  corpId: string
+  role?: R
+} & ({ personal?: false } | ({ role: 'third-party' } & PersonalOptions))
+/** 套件指令回调。默认使用第三方套件身份。 */
+export type SuiteCallbackOptions<R extends SuiteRole = SuiteRole> = CallbackOptions & {
+  suiteId: string
+  role?: R
+} & ({ personal?: false } | ({ role?: 'third-party' } & PersonalOptions))
+/** 硬件型号票据推送。 */
+export type ModelCallbackOptions = CallbackOptions & {
+  modelId: string
+  personal?: false
+  /** 成功写入票据时返回的原始字节，默认返回空正文。 */
+  modelAck?: Uint8Array
+}
+/** POST 推送的查询参数和原始请求体。 */
 export interface CallbackInput {
   query: CallbackQuery
+  /** 未经框架解析或重新序列化的 XML 或 JSON。 */
   body: string | Uint8Array
 }
+/** 可直接写入 HTTP 响应的状态、响应头和正文。 */
 export interface CallbackResponse {
   status: number
   headers: Record<string, string>
   body: Buffer
+  /** 仅在处理票据推送时返回，标明已保存、重复推送或旧票据。 */
   ticketUpdate?: TicketUpdate
 }
-type Handler<T> = (event: T) => Awaitable<Reply | void>
+type CardReply = Extract<Reply, { MsgType: 'update_button' | 'update_template_card' }>
+/** 事件允许的被动回复。不能回复的事件对应 never。 */
+export type ReplyFor<K extends CallbackId> = K extends MessageCallbackId
+  ? Exclude<Reply, CardReply>
+  : K extends CardCallbackId
+    ? CardReply
+    : never
+type Received<E extends Endpoint, R extends CallbackRole> = E extends Endpoint
+  ? CallbackIdsByEndpoint[E][R & keyof CallbackIdsByEndpoint[E]]
+  : never
+type Handled<E extends Endpoint, R extends CallbackRole> = Exclude<
+  Received<E, R>,
+  'suite.suite_ticket' | 'model.model_ticket'
+>
+type HandlerEvent<K extends CallbackId | '*', IDs extends CallbackId> = K extends '*'
+  ? CallbackEvent<IDs>
+  : EventFor<Extract<K, CallbackId>>
+type Handler<T, R = Reply> = (event: T) => Awaitable<R | void>
 function response(body: Buffer, type = 'text/plain'): CallbackResponse {
   return { status: 200, headers: { 'content-type': type + '; charset=utf-8' }, body }
 }
 
-export class Callback {
+/** 使用 forCorp、forSuite 或 forModel 为每个回调地址创建独立的处理器。 */
+export class Callback<E extends Endpoint = Endpoint, R extends CallbackRole = CallbackRole> {
   readonly #receiver: string
   readonly #receiveId: string
   readonly #verifyId: string
@@ -66,7 +119,7 @@ export class Callback {
     endpoint: Endpoint,
     role: CallbackRole,
     receiver: string,
-    opts: Config,
+    opts: CallbackOptions,
     ack?: Uint8Array,
   ) {
     if (
@@ -92,22 +145,28 @@ export class Callback {
     this.ticketStore = opts.ticketStore ?? new MemoryTicketStore()
     this.#modelAck = ack ? Buffer.from(ack) : Buffer.alloc(0)
   }
-  static forCorp(
-    opts: Config & { corpId: string; role?: 'self-built' | 'customized' | 'third-party' },
-  ) {
+  /** 接收企业消息与事件。role 决定 on 和 unwrap 中可见的事件。 */
+  static forCorp<R extends CorpRole = 'self-built'>(
+    opts: CorpCallbackOptions<R>,
+  ): Callback<'corp', R> {
     return new Callback('corp', opts.role ?? 'self-built', opts.corpId, opts)
   }
-  static forSuite(opts: Config & { suiteId: string; role?: 'third-party' | 'customized' }) {
+  /** 接收套件指令。dispatch 会自动保存 suite_ticket。 */
+  static forSuite<R extends SuiteRole = 'third-party'>(
+    opts: SuiteCallbackOptions<R>,
+  ): Callback<'suite', R> {
     return new Callback('suite', opts.role ?? 'third-party', opts.suiteId, opts)
   }
-  static forModel(opts: Config & { modelId: string; modelAck?: Uint8Array }) {
+  /** 接收硬件型号票据，调用 dispatch 时自动写入 ticketStore。 */
+  static forModel(opts: ModelCallbackOptions): Callback<'model', 'hardware'> {
     return new Callback('model', 'hardware', opts.modelId, opts, opts.modelAck)
   }
-  /** Verify URL challenge and write these bytes directly to the HTTP response. */
+  /** 验证回调地址，将返回的字节直接写入 GET 响应正文。 */
   verifyUrl(query: VerificationQuery) {
     return this.#box.open(query, query.echostr, this.#verifyId)
   }
-  /** Verify, decrypt and validate both the envelope and the inner receiver. */
+  /** 验签、解密并校验接收方。仅解析事件，不分发也不保存票据。 */
+  unwrap(input: CallbackInput): CallbackEvent<Received<E, R>>
   unwrap({ query, body }: CallbackInput): CallbackEvent {
     const model = this.#endpoint === 'model'
     const outer = parse(body, model)
@@ -118,14 +177,21 @@ export class Callback {
     const plain = this.#box.open(query, encrypted, this.#receiveId)
     return decodeEvent(this.#endpoint, this.#receiver, this.#role, parse(plain, model))
   }
-  on<K extends CallbackId>(id: K, handler: Handler<EventFor<K>>): this
-  on(id: '*', handler: Handler<CallbackEvent>): this
+  /** 注册事件处理器。同一标识再次注册会替换原处理器。票据由 dispatch 自动处理。
+   * @param id 回调标识。用 `*` 处理未单独注册的事件和未知事件。
+   * @param handler 可按事件类型返回被动回复，无需回复时不返回值。
+   */
+  on<K extends Handled<E, R> | '*'>(
+    id: K,
+    handler: Handler<HandlerEvent<K, Handled<E, R>>, ReplyFor<K extends '*' ? Handled<E, R> : K>>,
+  ): this
   on(id: string, handler: Handler<never>) {
     this.#handlers.set(id, handler as Handler<CallbackEvent>)
     return this
   }
+  /** 验证并分发 POST 推送，自动处理票据和被动回复的加密。 */
   async dispatch(input: CallbackInput): Promise<CallbackResponse> {
-    const event = this.unwrap(input)
+    const event: CallbackEvent = this.unwrap(input)
     if (event.type === 'suite.suite_ticket' || event.type === 'model.model_ticket') {
       const suite = event.type === 'suite.suite_ticket'
       const record = suite

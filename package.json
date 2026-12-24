@@ -1,6 +1,6 @@
 {
   "name": "wecom.js",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "企业微信服务端 Node.js SDK，提供类型化资源、凭据缓存与回调处理。",
   "license": "MIT",
   "repository": {

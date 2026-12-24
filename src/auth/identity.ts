@@ -3,6 +3,7 @@ import { ConfigurationError, PermissionError } from '../core/errors.js'
 import type { Operation, Role, TokenKind } from '../core/operation.js'
 import { digest, validTicket, type Awaitable, type TicketStore } from './store.js'
 
+/** 当前票据，或在取令牌时读取最新票据的同步或异步函数。 */
 export type TicketSource = string | (() => Awaitable<string>)
 export type WithTicket<K extends string> =
   | ({ [P in K]: TicketSource } & { ticketStore?: never })
