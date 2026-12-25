@@ -1,5 +1,19 @@
 # wecom.js
 
+[![NPM version][npm-image]][npm-url]
+[![Node.js CI][ci-image]][ci-url]
+[![codecov][cov-image]][cov-url]
+[![npm download][download-image]][download-url]
+
+[npm-image]: https://img.shields.io/npm/v/wecom.js.svg?style=flat-square
+[npm-url]: https://www.npmjs.com/package/wecom.js
+[ci-image]: https://github.com/iDigimon/wecom.js/actions/workflows/ci.yml/badge.svg
+[ci-url]: https://github.com/iDigimon/wecom.js/actions/workflows/ci.yml
+[cov-image]: https://codecov.io/gh/iDigimon/wecom.js/branch/main/graph/badge.svg
+[cov-url]: https://codecov.io/gh/iDigimon/wecom.js
+[download-image]: https://img.shields.io/npm/dm/wecom.js.svg?style=flat-square
+[download-url]: https://www.npmjs.com/package/wecom.js
+
 在 Node.js 服务端调用企业微信 API，收发应用消息、推送群通知、查询通讯录、上传文件和处理回调。SDK 自带 TypeScript 类型，按客户端身份提供可用方法，并自动获取和缓存访问令牌。
 
 [安装](#安装) · [自建应用](#自建应用) · [群机器人](#群机器人) · [选择客户端](#选择客户端) · [按业务选择资源](#按业务选择资源) · [常用操作](#常用操作) · [自定义接口](#自定义接口) · [接收回调](#接收回调) · [排查问题](#排查问题) · [接口索引](API.md)

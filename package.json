@@ -50,6 +50,7 @@
     "lint": "eslint src scripts tests examples && prettier --check .",
     "format": "prettier --write .",
     "test": "tsx --test --import ./tests/guard.mjs tests/*/*.test.ts",
+    "test:coverage": "tsx --test --enable-source-maps --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-coverage-exclude=\"src/generated/**\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage.lcov --import ./tests/guard.mjs tests/*/*.test.ts",
     "test:types": "tsc --noEmit -p tests/types",
     "test:pack": "node scripts/verify-package.mjs",
     "api:generate": "node scripts/generate.mjs",
